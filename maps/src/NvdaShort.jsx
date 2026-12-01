@@ -1,0 +1,427 @@
+// NvdaShort.jsx: Bassel's Nvidia Short (2026-12-01, his notes 18:11 + 18:25 on the first cut: "mediocre"; animate the chips, the data
+// centers and the stock; keep Huang's real clip ONLY where we say he resigned / came back; show his real statement as proof (date,
+// signature), highlight each sentence as it is read and zoom in). Written by Ocean (Opus).
+// Sources: Huang's message "A Message to Our Company" (nvidianews.nvidia.com, Nov 8 2026, quoted word for word); Nvidia press releases
+// Nov 12 and Nov 23; CNBC Nov 23-24 (stock moves, investigations); Nvidia Q3 FY2027 results. The stock chart is an index (Nov 7 = 100)
+// through the reported moves only: -14% intraday Nov 12, about -33% by Nov 21, +31% on Nov 23.
+// Huang's clip: Narendra Modi's channel via Wikimedia Commons, CC BY 3.0 (credited on screen).
+// 1080x1920, 30 fps; captions live at y 1180-1440 (another layer), so scenes keep that band clear. Pure function of the frame.
+import React from 'react';
+import {AbsoluteFill, OffthreadVideo, interpolate, spring, Easing, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+
+const W = 1080, H = 1920;
+const BG = '#05070A', GREEN = '#76B900', LIME = '#B6FF3B', RED = '#FF3B4E', WHITE = '#FFFFFF', GREY = '#8A93A0', INK = '#05070A', GOLD = '#E8B04A', BLUE = '#3BA4FF';
+const BIG = "'Archivo Black', sans-serif", SMALL = "'Montserrat', sans-serif", SERIF = "Georgia, 'Times New Roman', serif";
+const CL = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'};
+const XF = 6 / 30;
+const lerp = (a, b, p) => a + (b - a) * p;
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const ease = (t, a, d = 0.4, e = Easing.out(Easing.cubic)) => interpolate(t, [a, a + d], [0, 1], {...CL, easing: e});
+const rnd = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const pop = (t, a, fps, cfg) => (t < a ? 0 : spring({frame: Math.round((t - a) * fps), fps, config: cfg || {damping: 12, stiffness: 170, mass: 0.7}}));
+const heavy = {damping: 14, stiffness: 120, mass: 1.1};
+const snap = {damping: 18, stiffness: 260, mass: 0.5};
+const cleanW = (w) => w.toLowerCase().replace(/[^a-z0-9.%']/g, '');
+const makeAt = (lines) => (li, word, nth = 0) => {
+  const L = lines[li];
+  if (!L) return 0;
+  const target = cleanW(word);
+  let k = 0;
+  for (const w of L.words) { if (cleanW(w[0]).startsWith(target)) { if (k === nth) return w[1]; k++; } }
+  return L.t0;
+};
+
+// ---------- background: a dark circuit board, slowly drifting, green traces pulsing ----------
+function Board({t, glow = 0.5}) {
+  return (
+    <svg width={W} height={H} style={{position: 'absolute'}}>
+      <defs>
+        <radialGradient id="nvbg" cx="50%" cy="35%" r="75%"><stop offset="0" stopColor="#0E1A0A" /><stop offset="1" stopColor={BG} /></radialGradient>
+      </defs>
+      <rect width={W} height={H} fill="url(#nvbg)" />
+      {Array.from({length: 26}, (_, i) => {
+        const y = 80 + i * 70, x0 = rnd(i) * 300, len = 300 + rnd(i + 5) * 500;
+        const p = ((t * 0.25 + rnd(i + 9)) % 1);
+        return (
+          <g key={i} opacity={0.5}>
+            <path d={`M${x0},${y} h${len * 0.6} l40,40 h${len * 0.4}`} stroke="#183014" strokeWidth={3} fill="none" />
+            <circle cx={x0 + (len + 40) * p} cy={y + (p > 0.6 ? 40 * clamp01((p - 0.6) / 0.05) : 0)} r={5} fill={GREEN} opacity={glow} />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+function Scene({t, a, b, children, drift = 0.03}) {
+  const o = a <= 0 ? 1 : ease(t, a, XF, Easing.inOut(Easing.quad));
+  const k = 1 + drift * clamp01((t - a) / Math.max(1, b - a));
+  return <AbsoluteFill style={{opacity: o, transform: `scale(${k})`, transformOrigin: '50% 40%'}}>{children}</AbsoluteFill>;
+}
+function Big({t, a, fps, y, children, size = 120, color = WHITE, glow = GREEN, until, x = 540}) {
+  const k = pop(t, a, fps, heavy) * (until !== undefined ? 1 - ease(t, until, 0.3) : 1);
+  if (k <= 0.001) return null;
+  return (
+    <div style={{position: 'absolute', left: x - 520, width: 1040, top: y, textAlign: 'center', fontFamily: BIG, fontSize: size, lineHeight: 1.02, color,
+      transform: `scale(${0.6 + 0.4 * k})`, opacity: Math.min(1, k * 1.4), WebkitTextStroke: `${Math.max(4, size / 22)}px ${INK}`, paintOrder: 'stroke fill',
+      textShadow: `0 0 26px ${glow}, 0 0 60px ${glow}88`}}>{children}</div>
+  );
+}
+function Pill({t, a, fps, x = 540, y, children, bg = GREEN, fg = INK, size = 34, until}) {
+  const k = pop(t, a, fps, snap) * (until !== undefined ? 1 - ease(t, until, 0.25) : 1);
+  if (k <= 0.001) return null;
+  return (
+    <div style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, -50%) scale(${0.5 + 0.5 * k})`, opacity: Math.min(1, k * 1.5), background: bg, color: fg,
+      fontFamily: BIG, fontSize: size, padding: '10px 26px', borderRadius: 14, whiteSpace: 'nowrap', boxShadow: `0 0 24px ${bg}99`}}>{children}</div>
+  );
+}
+function Count({t, a, d = 1.3, from = 0, to, y, size = 150, color = LIME, pre = '', post = '', dec = 0, fps, glow = GREEN, until}) {
+  const p = ease(t, a, d, Easing.out(Easing.cubic));
+  const k = pop(t, a, fps, heavy) * (until !== undefined ? 1 - ease(t, until, 0.3) : 1);
+  if (k <= 0.001) return null;
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top: y, textAlign: 'center', fontFamily: BIG, fontSize: size, color, transform: `scale(${0.7 + 0.3 * k})`,
+      WebkitTextStroke: `${size / 20}px ${INK}`, paintOrder: 'stroke fill', textShadow: `0 0 30px ${glow}, 0 0 70px ${glow}77`}}>{pre}{lerp(from, to, p).toFixed(dec)}{post}</div>
+  );
+}
+// a rubber stamp that slams on its word
+function Stamp({t, a, fps, text, color = RED, y = 300, rot = -8, size = 130}) {
+  if (t < a) return null;
+  const k = spring({frame: Math.round((t - a) * fps), fps, config: {damping: 11, stiffness: 300, mass: 0.6}});
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top: y, display: 'flex', justifyContent: 'center', pointerEvents: 'none'}}>
+      <div style={{transform: `rotate(${rot}deg) scale(${2.2 - 1.2 * k})`, opacity: Math.min(1, k * 2), border: `12px solid ${color}`, borderRadius: 18, padding: '6px 34px',
+        fontFamily: BIG, fontSize: size, color, letterSpacing: 6, background: '#05070Acc', boxShadow: `0 0 40px ${color}66`}}>{text}</div>
+    </div>
+  );
+}
+// Huang's real clip, in a framed window (the clip carries its own name tag)
+function Clip({t, a, src, from = 0, y = 520, h = 608}) {
+  const k = ease(t, a, 0.35);
+  return (
+    <div style={{position: 'absolute', left: 0, top: y, width: W, height: h, overflow: 'hidden', opacity: k, boxShadow: `0 0 0 6px ${GREEN}55, 0 30px 80px #000`}}>
+      <OffthreadVideo src={staticFile(src)} muted startFrom={Math.round(from * 30)} style={{width: W, height: h, objectFit: 'cover', transform: `scale(${1.05 + 0.05 * clamp01((t - a) / 6)})`}} />
+      <div style={{position: 'absolute', right: 14, bottom: 10, fontFamily: SMALL, fontSize: 18, color: '#ffffffaa'}}>Video: Narendra Modi / Wikimedia Commons, CC BY 3.0</div>
+    </div>
+  );
+}
+
+// ---------- the statement, typeset from the real page (word for word) ----------
+const PARAS = [
+  ['p0', 'I owe my family and all of you an apology.'],
+  ['p1', 'I was unfaithful to my wife.', 'My actions hurt her and our children.', 'There is no excuse for what I did.', 'I am deeply sorry.'],
+  ['p2', 'Throughout my life, my family has given me love and support. They deserve my honesty and loyalty. Instead, I let them down and damaged the life we built together.'],
+  ['p3', 'Regarding the national security concerns raised in news reports, NVIDIA’s Board of Directors has initiated an independent investigation.', 'I support the investigation and will cooperate fully.'],
+  ['p4', 'My family bears no responsibility for my choices. I do. Please give them privacy.'],
+];
+// layout of the page in page units (the page is 900 wide); y of each paragraph's top
+const PAGE_W = 900;
+function Statement({t, focus, marks}) {
+  // focus: {x, y, s} camera on the page; marks: {sentenceText: startTime}
+  const {x, y, s} = focus;
+  const mark = (txt) => {
+    const at = marks[txt];
+    if (at === undefined || t < at) return null;
+    return clamp01((t - at) / 0.6);
+  };
+  return (
+    <div style={{position: 'absolute', left: 0, top: 250, width: W, height: 910, overflow: 'hidden'}}>
+     <div style={{position: 'absolute', left: 540, top: 455, width: 0, height: 0}}>
+      <div style={{position: 'absolute', left: 0, top: 0, transform: `scale(${s}) translate(${-x}px, ${-y}px)`, transformOrigin: '0 0'}}>
+        <div style={{position: 'absolute', left: 0, top: 0, width: PAGE_W, background: '#FFFFFF', borderRadius: 10, boxShadow: '0 30px 90px #000', padding: '40px 56px', boxSizing: 'border-box', color: '#1A1A1A'}}>
+          <div style={{display: 'flex', alignItems: 'center', gap: 14, borderBottom: '4px solid #76B900', paddingBottom: 14}}>
+            <div style={{fontFamily: BIG, fontSize: 30, color: '#76B900'}}>NVIDIA</div>
+            <div style={{fontFamily: SMALL, fontSize: 22, fontWeight: 700, color: '#444'}}>Newsroom</div>
+          </div>
+          <div style={{fontFamily: SMALL, fontWeight: 800, fontSize: 44, marginTop: 26}}>A Message to Our Company</div>
+          <div style={{fontFamily: SMALL, fontSize: 24, color: '#555', marginTop: 8, position: 'relative', display: 'inline-block'}}>
+            <Hl k={mark('date')} />NVIDIA founder and CEO Jensen Huang &middot; November 8, 2026
+          </div>
+          {PARAS.map(([id, ...sents]) => (
+            <p key={id} style={{fontFamily: SERIF, fontSize: 30, lineHeight: 1.45, margin: '26px 0 0 0'}}>
+              {sents.map((sx, i) => {
+                const k = mark(sx);
+                return <span key={i} style={{position: 'relative', background: k ? `linear-gradient(90deg, #FFE45C ${k * 100}%, transparent ${k * 100}%)` : 'none', borderRadius: 4}}>{sx}{' '}</span>;
+              })}
+            </p>
+          ))}
+          <div style={{fontFamily: "'Brush Script MT', 'Segoe Script', cursive", fontSize: 64, marginTop: 24, position: 'relative', display: 'inline-block'}}><Hl k={mark('sig')} />Jensen</div>
+        </div>
+      </div>
+     </div>
+    </div>
+  );
+}
+const Hl = ({k}) => (k ? <div style={{position: 'absolute', left: -8, top: -4, height: '110%', width: `calc(${k * 100}% + 16px)`, background: '#FFE45C', borderRadius: 6, zIndex: -1}} /> : null);
+// camera targets on the page (page units)
+const CAM = {all: {x: 450, y: 560, s: 0.78}, head: {x: 450, y: 160, s: 1.15}, sig: {x: 450, y: 1000, s: 1.15}, p1: {x: 450, y: 360, s: 1.15}, p3: {x: 450, y: 760, s: 1.15}};
+const camAt = (t, keys) => {   // keys: [[time, camName]] -> eased move between them
+  let cur = CAM[keys[0][1]];
+  for (let i = 1; i < keys.length; i++) {
+    const [ti, n] = keys[i];
+    const p = ease(t, ti, 0.9, Easing.inOut(Easing.cubic));
+    if (p <= 0) break;
+    const nx = CAM[n];
+    cur = {x: lerp(cur.x, nx.x, p), y: lerp(cur.y, nx.y, p), s: lerp(cur.s, nx.s, p)};
+  }
+  return cur;
+};
+
+// ---------- the stock chart (index, Nov 7 = 100) ----------
+const PTS = [['NOV 7', 100], ['NOV 10', 96], ['NOV 11', 92], ['NOV 12', 79], ['NOV 13', 80], ['NOV 14', 76], ['NOV 17', 74], ['NOV 18', 72], ['NOV 19', 70], ['NOV 20', 68], ['NOV 21', 67], ['NOV 23', 88]];
+function Chart({t, a, upTo, jump, fps}) {
+  // upTo: index of the last point drawn by time t (drawn over [a, a+dur]); jump: time the last point (Nov 23) shoots up
+  const X0 = 110, X1 = 980, Y0 = 520, Y1 = 1080, lo = 60, hi = 105;
+  const px = (i) => X0 + (X1 - X0) * i / (PTS.length - 1), py = (v) => Y1 - (Y1 - Y0) * (v - lo) / (hi - lo);
+  const n = PTS.length - 1;
+  const draw = ease(t, a, 2.2, Easing.inOut(Easing.quad)) * upTo;
+  const j = jump !== undefined ? ease(t, jump, 0.8, Easing.out(Easing.back(1.4))) : 0;
+  const pts = [];
+  for (let i = 0; i <= Math.min(n - 1, Math.floor(draw)); i++) pts.push([px(i), py(PTS[i][1])]);
+  const f = draw - Math.floor(draw), i0 = Math.floor(draw);
+  if (i0 < n - 1 && f > 0) pts.push([lerp(px(i0), px(i0 + 1), f), lerp(py(PTS[i0][1]), py(PTS[i0 + 1][1]), f)]);
+  if (j > 0) pts.push([lerp(px(n - 1), px(n), clamp01(j)), lerp(py(PTS[n - 1][1]), py(PTS[n][1]), j)]);
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  const last = pts[pts.length - 1] || [X0, py(100)];
+  const col = j > 0 ? GREEN : RED;
+  return (
+    <svg width={W} height={H} style={{position: 'absolute'}}>
+      {[100, 90, 80, 70].map((v) => <g key={v}><line x1={X0} x2={X1} y1={py(v)} y2={py(v)} stroke="#ffffff22" strokeDasharray="6 8" /><text x={X0 - 14} y={py(v) + 8} textAnchor="end" fill={GREY} fontFamily={SMALL} fontSize={24}>{v}</text></g>)}
+      {[0, 3, 11].map((i) => <text key={i} x={px(i)} y={Y1 + 46} textAnchor="middle" fill={GREY} fontFamily={SMALL} fontWeight={700} fontSize={24}>{PTS[i][0]}</text>)}
+      <path d={`${d} L${last[0]},${Y1} L${X0},${Y1} Z`} fill={col} opacity={0.12} />
+      <path d={d} stroke={col} strokeWidth={9} fill="none" strokeLinejoin="round" strokeLinecap="round" style={{filter: `drop-shadow(0 0 12px ${col})`}} />
+      <circle cx={last[0]} cy={last[1]} r={14 + 3 * Math.sin(t * 8)} fill={col} />
+      <text x={X0} y={Y0 - 40} fill={WHITE} fontFamily={BIG} fontSize={40}>NVIDIA STOCK</text>
+      <text x={X0} y={Y0 - 8} fill={GREY} fontFamily={SMALL} fontSize={22}>index, Nov 7 = 100 · reported moves (CNBC)</text>
+    </svg>
+  );
+}
+
+// ---------- chips, servers, data center ----------
+function Chip({cx, cy, s = 1, t, lit = 0, rot = 0}) {
+  const N = 12;
+  return (
+    <g transform={`translate(${cx},${cy}) rotate(${rot}) scale(${s})`}>
+      <rect x={-210} y={-210} width={420} height={420} rx={26} fill="#1B1F24" stroke="#3A414A" strokeWidth={6} />
+      {Array.from({length: 4 * 14}, (_, i) => { const side = Math.floor(i / 14), k = i % 14, o = -182 + k * 28; const [x, y, w, h] = side === 0 ? [o, -232, 12, 24] : side === 1 ? [o, 208, 12, 24] : side === 2 ? [-232, o, 24, 12] : [208, o, 24, 12]; return <rect key={i} x={x} y={y} width={w} height={h} fill={GOLD} />; })}
+      <rect x={-150} y={-150} width={300} height={300} rx={10} fill="#0C140A" stroke={GREEN} strokeWidth={4} />
+      {Array.from({length: N * N}, (_, i) => { const r = Math.floor(i / N), c = i % N; const on = lit > 0 && rnd(i + Math.floor(t * 8) * 3) < lit; return <rect key={i} x={-138 + c * 23} y={-138 + r * 23} width={18} height={18} rx={3} fill={on ? LIME : '#1E3A12'} opacity={on ? 1 : 0.8} />; })}
+      <text x={0} y={190} textAnchor="middle" fill={GREEN} fontFamily={BIG} fontSize={28}>GPU</text>
+    </g>
+  );
+}
+function Server({x, y, w = 300, h = 70, t, lit = 1}) {
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} rx={8} fill="#161A1F" stroke="#3A414A" strokeWidth={3} />
+      {Array.from({length: 8}, (_, i) => <rect key={i} x={x + 14 + i * ((w - 28) / 8)} y={y + 14} width={(w - 28) / 8 - 8} height={h - 28} rx={4} fill={rnd(i + Math.floor(t * 6) + x) < lit * 0.8 ? GREEN : '#1E3A12'} />)}
+    </g>
+  );
+}
+
+// ---------- scenes, one per line ----------
+function N0({t, at, fps, a, b}) {
+  return (
+    <Scene t={t} a={a} b={b}><Board t={t} />
+      <Clip t={t} a={a} src="fs/huang-a.mp4" from={0} />
+      <Stamp t={t} a={at(0, 'quit')} fps={fps} text="QUIT" y={210} />
+      <Pill t={t} a={at(0, 'eleven')} fps={fps} y={1190} bg={WHITE} size={40}>11 DAYS LATER</Pill>
+      <Stamp t={t} a={at(0, 'back')} fps={fps} text="BACK" color={GREEN} y={210} rot={6} />
+    </Scene>
+  );
+}
+function N1({t, at, fps, a, b}) {
+  return (
+    <Scene t={t} a={a} b={b}><Board t={t} />
+      <Clip t={t} a={a} src="fs/huang-b.mp4" from={0} />
+      <Pill t={t} a={at(1, 'November')} fps={fps} y={300} bg={WHITE} size={44}>NOV 12, 2026</Pill>
+      <Stamp t={t} a={at(1, 'resigned')} fps={fps} text="RESIGNED" y={380} size={110} />
+    </Scene>
+  );
+}
+function N2({t, at, fps, a, b}) {
+  const cam = camAt(t, [[a, 'all'], [at(2, 'November') - 0.2, 'head'], [at(2, 'message') - 0.1, 'sig']]);
+  return (
+    <Scene t={t} a={a} b={b} drift={0}><Board t={t} glow={0.3} />
+      <Statement t={t} focus={cam} marks={{date: at(2, 'November'), sig: at(2, 'message')}} />
+      <Pill t={t} a={a + 0.3} fps={fps} y={240} bg={GREEN} size={34}>HIS REAL STATEMENT · NVIDIA NEWSROOM</Pill>
+    </Scene>
+  );
+}
+function N3({t, at, fps, a, b}) {
+  const cam = camAt(t, [[a, 'sig'], [a, 'p1']]);
+  return (
+    <Scene t={t} a={a} b={b} drift={0}><Board t={t} glow={0.3} />
+      <Statement t={t} focus={cam} marks={{'I was unfaithful to my wife.': at(3, 'unfaithful') - 0.3, 'There is no excuse for what I did.': at(3, 'excuse') - 0.3, 'I am deeply sorry.': at(3, 'deeply') - 0.3, date: a - 99, sig: a - 99}} />
+    </Scene>
+  );
+}
+function N4({t, at, fps, a, b}) {
+  const cam = camAt(t, [[a, 'p1'], [a, 'p3']]);
+  return (
+    <Scene t={t} a={a} b={b} drift={0}><Board t={t} glow={0.3} />
+      <Statement t={t} focus={cam} marks={{'Regarding the national security concerns raised in news reports, NVIDIA’s Board of Directors has initiated an independent investigation.': at(4, 'national') - 0.2,
+        'I was unfaithful to my wife.': a - 99, 'There is no excuse for what I did.': a - 99, 'I am deeply sorry.': a - 99, date: a - 99, sig: a - 99}} />
+    </Scene>
+  );
+}
+function N5({t, at, fps, a, b}) {
+  return (
+    <Scene t={t} a={a} b={b}><Board t={t} glow={0.25} />
+      <Chart t={t} a={a} upTo={10} fps={fps} />
+      <Big t={t} a={at(5, '14%')} fps={fps} y={220} size={150} color={RED} glow={RED}>-14%</Big>
+      <Pill t={t} a={at(5, '14%') + 0.2} fps={fps} y={400} bg={RED} fg={WHITE} size={32}>IN ONE DAY · NOV 12</Pill>
+      <Pill t={t} a={at(5, 'Colette')} fps={fps} y={1150} bg={WHITE} size={36}>COLETTE KRESS · INTERIM CEO</Pill>
+    </Scene>
+  );
+}
+function N6({t, at, fps, a, b}) {
+  return (
+    <Scene t={t} a={a} b={b}><Board t={t} />
+      <Clip t={t} a={a} src="fs/huang-c.mp4" from={0} />
+      <Pill t={t} a={at(6, 'November')} fps={fps} y={260} bg={WHITE} size={44}>NOV 23, 2026</Pill>
+      <Stamp t={t} a={at(6, 'back')} fps={fps} text="BACK" color={GREEN} y={330} rot={6} />
+      <Pill t={t} a={at(6, 'unanimously')} fps={fps} y={1190} bg={GREEN} size={36}>BOARD VOTE: UNANIMOUS</Pill>
+      {t > at(6, 'government') ? (
+        <div style={{position: 'absolute', left: 90, right: 90, top: 1180, background: '#0B1206ee', border: `3px solid ${GREEN}`, borderRadius: 18, padding: '18px 24px', opacity: ease(t, at(6, 'government'), 0.4),
+          fontFamily: SERIF, fontSize: 34, color: WHITE, textAlign: 'center'}}>&ldquo;his return poses no national security risk&rdquo;<div style={{fontFamily: SMALL, fontSize: 22, color: GREY, marginTop: 6}}>NVIDIA board, Nov 23</div></div>
+      ) : null}
+    </Scene>
+  );
+}
+function N7({t, at, fps, a, b}) {
+  const jump = at(7, 'jumped');
+  return (
+    <Scene t={t} a={a} b={b}><Board t={t} glow={0.25} />
+      <Chart t={t} a={a - 3} upTo={10} jump={jump} fps={fps} />
+      <Big t={t} a={at(7, 'Trump')} fps={fps} y={220} size={84} color={WHITE} glow={BLUE} until={jump - 0.1}>&ldquo;HE DID NOTHING WRONG&rdquo;</Big>
+      <Pill t={t} a={at(7, 'Trump') + 0.2} fps={fps} y={400} bg={BLUE} fg={WHITE} size={30} until={jump - 0.1}>PRESIDENT TRUMP</Pill>
+      <Big t={t} a={jump} fps={fps} y={210} size={150} color={LIME} glow={GREEN}>+31%</Big>
+      <Big t={t} a={at(7, 'nearly')} fps={fps} y={370} size={76} color={LIME}>~$1 TRILLION ADDED</Big>
+    </Scene>
+  );
+}
+function N8({t, at, fps, a, b}) {
+  const cards = [['NVIDIA’S OWN PROBE', 'independent investigation', at(8, 'own')], ['CALIFORNIA', 'state Justice Department', at(8, 'California')], ['CONGRESS', 'Senate hearing, Dec 3', at(8, 'Congress')]];
+  return (
+    <Scene t={t} a={a} b={b}><Board t={t} />
+      <Big t={t} a={a} fps={fps} y={230} size={100} color={WHITE} glow={RED}>STILL UNDER<br />INVESTIGATION</Big>
+      {cards.map(([h, s, ta], i) => {
+        const k = pop(t, ta, fps, snap);
+        return k > 0.001 ? (
+          <div key={h} style={{position: 'absolute', left: 120, right: 120, top: 560 + i * 190, height: 160, background: '#11161C', border: `4px solid ${RED}`, borderRadius: 20, opacity: Math.min(1, k * 1.5),
+            transform: `translateX(${(1 - k) * 300}px)`, display: 'flex', flexDirection: 'column', justifyContent: 'center', paddingLeft: 40}}>
+            <div style={{fontFamily: BIG, fontSize: 50, color: WHITE}}>{h}</div>
+            <div style={{fontFamily: SMALL, fontSize: 28, color: GREY, fontWeight: 700}}>{s}</div>
+          </div>
+        ) : null;
+      })}
+    </Scene>
+  );
+}
+function N9({t, at, fps, a, b}) {
+  const k = pop(t, a, fps, heavy);
+  return (
+    <Scene t={t} a={a} b={b}><Board t={t} glow={0.7} />
+      <Big t={t} a={at(9, 'why')} fps={fps} y={210} size={88} color={WHITE} until={at(9, 'chips') - 0.2}>WHY DOES IT MATTER?</Big>
+      <svg width={W} height={H} style={{position: 'absolute'}}>
+        <g opacity={k}><Chip cx={540} cy={720} s={0.6 + 0.6 * k} rot={-8 + 8 * k + 2 * Math.sin(t)} t={t} lit={t > at(9, 'power') ? 0.75 : 0.15} /></g>
+      </svg>
+      <Big t={t} a={at(9, 'chips')} fps={fps} y={190} size={110} color={LIME}>AI CHIPS</Big>
+    </Scene>
+  );
+}
+function N10({t, at, fps, a, b}) {
+  const cpuOn = at(10, 'few'), gpuOn = at(10, 'thousands'), once = at(10, 'once');
+  return (
+    <Scene t={t} a={a} b={b}><Board t={t} glow={0.3} />
+      <svg width={W} height={H} style={{position: 'absolute'}}>
+        <g opacity={ease(t, a, 0.4)}>
+          <text x={270} y={330} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={44}>CPU</text>
+          <rect x={110} y={360} width={320} height={320} rx={20} fill="#1B1F24" stroke="#3A414A" strokeWidth={5} />
+          {Array.from({length: 8}, (_, i) => { const r = Math.floor(i / 2), c = i % 2; const on = t > cpuOn && Math.floor((t - cpuOn) * 6) % 8 === i; return <rect key={i} x={135 + c * 140} y={380 + r * 72} width={130} height={62} rx={8} fill={on ? BLUE : '#1A2633'} />; })}
+          <text x={270} y={730} textAnchor="middle" fill={GREY} fontFamily={SMALL} fontWeight={700} fontSize={26}>a few big cores, one job at a time</text>
+        </g>
+        <g opacity={ease(t, gpuOn - 0.2, 0.4)}>
+          <text x={810} y={330} textAnchor="middle" fill={LIME} fontFamily={BIG} fontSize={44}>GPU</text>
+          <rect x={650} y={360} width={320} height={320} rx={20} fill="#1B1F24" stroke={GREEN} strokeWidth={5} />
+          {Array.from({length: 24 * 24}, (_, i) => { const r = Math.floor(i / 24), c = i % 24; const on = t > once - 0.2 || (t > gpuOn && rnd(i + Math.floor(t * 10)) < 0.35); return <rect key={i} x={662 + c * 12.4} y={372 + r * 12.4} width={9.5} height={9.5} fill={on ? LIME : '#1E3A12'} />; })}
+          <text x={810} y={730} textAnchor="middle" fill={GREY} fontFamily={SMALL} fontWeight={700} fontSize={26}>thousands of cores, all at once</text>
+        </g>
+      </svg>
+      <Big t={t} a={once} fps={fps} y={820} size={86} color={LIME}>ALL AT ONCE</Big>
+      <Pill t={t} a={at(10, 'training')} fps={fps} y={1040} bg={WHITE} size={36}>= HOW AI IS TRAINED</Pill>
+    </Scene>
+  );
+}
+function N11({t, at, fps, a, b}) {
+  const s1 = at(11, 'servers'), s2 = at(11, 'fill'), s3 = at(11, 'run');
+  const k0 = ease(t, a, 0.4), k1 = ease(t, s1, 0.5), k2 = ease(t, s2, 0.8), k3 = ease(t, s3, 0.5);
+  const camS = lerp(1.6, 1, ease(t, s1, 1.6, Easing.inOut(Easing.cubic))) * lerp(1, 0.75, ease(t, s2, 1.2, Easing.inOut(Easing.cubic)));
+  return (
+    <Scene t={t} a={a} b={b} drift={0}><Board t={t} glow={0.4} />
+      <svg width={W} height={H} style={{position: 'absolute'}}>
+        <g transform={`translate(540,700) scale(${camS}) translate(-540,-700)`}>
+          <g opacity={k0 * (1 - k1 * 0.6)}><Chip cx={540} cy={700} s={0.32} t={t} lit={0.6} /></g>
+          {k1 > 0 ? <g opacity={k1 * (1 - k2)}>{Array.from({length: 6}, (_, i) => <Server key={i} x={390} y={560 + i * 48} w={300} h={40} t={t + i} />)}</g> : null}
+          {k2 > 0 ? <g opacity={k2}>{Array.from({length: 4}, (_, c) => Array.from({length: 2}, (_, r) => <g key={c + '-' + r}>{Array.from({length: 6}, (_, i) => <Server key={i} x={150 + c * 200} y={(r ? 880 : 400) + i * 40} w={180} h={34} t={t + c + r + i} />)}</g>))}</g> : null}
+        </g>
+      </svg>
+      <Pill t={t} a={a + 0.2} fps={fps} y={300} bg={WHITE} size={36} until={s1}>1 CHIP</Pill>
+      <Pill t={t} a={s1} fps={fps} y={300} bg={WHITE} size={36} until={s2}>A SERVER</Pill>
+      <Pill t={t} a={s2} fps={fps} y={300} bg={GREEN} size={40} until={s3}>AN AI DATA CENTER</Pill>
+      {k3 > 0 ? (
+        <div style={{position: 'absolute', left: 170, right: 170, top: 1180, background: '#11161C', border: `3px solid ${GREEN}`, borderRadius: 26, padding: '18px 26px', opacity: k3, transform: `translateY(${(1 - k3) * 40}px)`,
+          fontFamily: SMALL, fontWeight: 800, fontSize: 32, color: WHITE}}>AI chatbots · image tools · search · translation</div>
+      ) : null}
+    </Scene>
+  );
+}
+function N12({t, at, fps, a, b}) {
+  const e80 = at(12, '80%'), rev = at(12, '115.8'), d93 = at(12, '93%');
+  const p = ease(t, e80, 1.2, Easing.out(Easing.cubic)) * 0.8;
+  const R = 200, C = 2 * Math.PI * R;
+  return (
+    <Scene t={t} a={a} b={b}><Board t={t} glow={0.4} />
+      <svg width={W} height={H} style={{position: 'absolute'}}>
+        <g opacity={ease(t, e80 - 0.3, 0.4) * (1 - ease(t, rev - 0.2, 0.3))} transform="rotate(-90 540 650)">
+          <circle cx={540} cy={650} r={R} fill="none" stroke="#1E2A16" strokeWidth={70} />
+          <circle cx={540} cy={650} r={R} fill="none" stroke={GREEN} strokeWidth={70} strokeDasharray={`${C * p} ${C}`} style={{filter: `drop-shadow(0 0 14px ${GREEN})`}} />
+        </g>
+      </svg>
+      <Count t={t} a={e80} fps={fps} y={580} size={120} from={0} to={80} pre="~" post="%" until={rev - 0.3} />
+      <Pill t={t} a={e80 + 0.3} fps={fps} y={920} bg={WHITE} size={30} until={rev - 0.2}>OF THE WORLD'S AI CHIPS (ANALYST ESTIMATES)</Pill>
+      <Count t={t} a={rev} fps={fps} y={300} size={130} from={0} to={115.8} dec={1} pre="$" post="B" />
+      <Pill t={t} a={rev + 0.2} fps={fps} y={490} bg={WHITE} size={32}>REVENUE IN ONE QUARTER</Pill>
+      {t > d93 ? (
+        <div style={{position: 'absolute', left: 140, right: 140, top: 700, height: 80, background: '#1E2A16', borderRadius: 40, overflow: 'hidden'}}>
+          <div style={{width: `${93 * ease(t, d93, 1.0)}%`, height: '100%', background: GREEN, boxShadow: `0 0 30px ${GREEN}`}} />
+        </div>
+      ) : null}
+      <Big t={t} a={d93} fps={fps} y={820} size={90} color={LIME}>93% DATA CENTERS</Big>
+    </Scene>
+  );
+}
+function N13({t, at, fps, a, b}) {
+  return (
+    <Scene t={t} a={a} b={b}><Board t={t} glow={0.8} />
+      <svg width={W} height={H} style={{position: 'absolute'}}><Chip cx={540} cy={720} s={0.95} t={t} lit={0.6} rot={2 * Math.sin(t * 0.7)} /></svg>
+      <Big t={t} a={at(13, 'Should')} fps={fps} y={210} size={92} color={WHITE}>SHOULD HE HAVE<br />COME BACK?</Big>
+      <Pill t={t} a={at(13, 'Tell')} fps={fps} y={1150} bg={GREEN} size={40}>TELL US IN THE COMMENTS</Pill>
+    </Scene>
+  );
+}
+
+export const NvdaPiece = ({lines = [], words = [], seconds = 115}) => {
+  const {fps} = useVideoConfig();
+  const t = useCurrentFrame() / fps;
+  const at = makeAt(lines);
+  const T = (i) => (lines[i] ? lines[i].t0 : seconds);
+  const S = [N0, N1, N2, N3, N4, N5, N6, N7, N8, N9, N10, N11, N12, N13];
+  const scenes = S.map((C, i) => [i ? T(i) : 0, i < S.length - 1 ? T(i + 1) : seconds + 1, C]);
+  return (
+    <AbsoluteFill style={{background: BG}}>
+      {scenes.map(([a, b, C], i) => (t >= a - 0.01 && t < b + XF ? <C key={i} t={t} at={at} fps={fps} a={a} b={b} /> : null))}
+      <AbsoluteFill style={{background: BG, opacity: interpolate(t, [seconds - 0.5, seconds], [0, 1], CL), pointerEvents: 'none'}} />
+    </AbsoluteFill>
+  );
+};
