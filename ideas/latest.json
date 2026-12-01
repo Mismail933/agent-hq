@@ -1,70 +1,136 @@
 {
- "date": "2026-11-27",
- "focus": "reliability",
- "note": "No idea today. Claude Code, the API notes and Anthropic news have nothing new since yesterday. One small YouTube item: custom Shorts thumbnails opened to everyone on Nov 23 (press only). This was a short run, so I did not stretch it into an idea.",
+ "date": "2026-12-01",
+ "focus": "results",
+ "note": "No new idea today. The two things I found were already in my earlier reports: moving the backup Atlas from Haiku 4.5 to Haiku 5.5 (10-08 and 11-08, not decided yet, settings.py still says haiku-4-5) and YouTube's 1 Feb 2027 money rules (10-08). New today: YouTube's own blog now confirms the Feb 2027 rules (A source), and Anthropic's deprecation page shows Haiku 4.5 is past its 'not sooner than 15 Oct 2026' date, so a retirement notice (60 days) could come at any time. Nothing breaks today: Sonnet 4.5, retired on 30 Nov, is not used anywhere in our code.",
  "research": {
-  "searches": 3,
-  "pages_read": 6,
-  "minutes": 8,
+  "searches": 15,
+  "pages_read": 9,
+  "minutes": 20,
   "questions": [
-   "Did Claude Code, the API or Anthropic ship anything that touches claude -p reliability since yesterday?",
-   "Is there a new, safely licensed repo for stuck-job or repeated-failure guards in agent runs?",
-   "Did YouTube change Shorts rules in late November 2026?"
+   "Did Claude Code, the API or Anthropic ship anything since 11-27 that touches claude -p, --json-schema, sessions or routines?",
+   "Does any model we call (settings.py MODELS/PRICES) have a retirement date that hits us?",
+   "Did YouTube change Shorts or Partner Program rules in a way that changes what Omar or Calina should do for the channel?",
+   "Is there a safely licensed, healthy repo that replaces something we built?"
   ],
   "gaps": [
-   "Only 3 searches and 6 pages, under the 15/8 target for a full run.",
-   "No repo was read beyond its search-result line; licence files and issues not opened.",
-   "No official YouTube page found for the Nov 23 custom-thumbnail change; press summaries only."
+   "The YouTube blog post has no wording on originality or inauthentic content; the July 2026 'inauthentic content' clarification only has press coverage (tubefilter, TechCrunch: B), no YouTube page opened.",
+   "Shorts retention benchmarks (e.g. '80%', 'swipe in first 2 s') are creator-blog claims only; no YouTube source found.",
+   "No repo read beyond its search line (licence, issues not opened), so none is rated candidate.",
+   "Claude Code 2.1.329 section was cut off in the fetch."
   ]
  },
  "new_today": [
-  "Claude Code 2.1.332 is still the top version (adds PreSkillShellCommand hook, MCP-server skills beta). Nothing for claude -p.",
-  "Press: custom thumbnails for Shorts now open to all creators (announced Nov 23). Omar's suggest() packaging could mention thumbnails later; unverified (B/C)."
+  "Claude Code 2.1.333: fixes lost piped output at the end of a successful claude -p run (waits up to 30 s); SDK sessions end background jobs once the host is gone; --allowedTools/--tools may refuse to launch with a list given as several values, use one quoted value (check workers.py's command line).",
+  "Claude Code 2.1.330: -p exits 1 (not silent 0) when output goes to a full disk; --json-schema turns no longer fail when many MCP tools have bad schemas; recurring scheduled tasks run up to 30 days (new ones).",
+  "Claude Code 2.1.332: routines renamed 'cloud scheduled tasks' in the UI (/routines still works); MCP-server skills beta.",
+  "API 2026-11-30: Sonnet 4.5 retired; fast mode removed for Opus 4.8. We use neither.",
+  "YouTube blog: from 1 Feb 2027 new YPP applicants need 8,000 h or 20M Shorts views (90 days); Shorts revenue needs 10M qualified Shorts views in a rolling 90 days; split 55% long / 45% Shorts; existing members not affected by the entry bar.",
+  "Press: re-uploaded Shorts lose reach since 1 Oct 2026 (TeamYouTube); our own original animation is not the target (B)."
  ],
  "checked": [
   {
    "title": "Claude Code CHANGELOG",
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
    "tier": "A",
-   "result": "nothing new",
-   "why": "top is 2.1.332, same as yesterday"
+   "result": "used",
+   "why": "2.1.333 is new since 11-27; nothing that breaks our claude -p use"
   },
   {
-   "title": "API release notes",
+   "title": "Claude API release notes",
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
    "tier": "A",
-   "result": "nothing new",
-   "why": "newest entry Nov 23 (Opus 4.5 deprecation, known)"
+   "result": "used",
+   "why": "Sonnet 4.5 retired 30 Nov, Opus 4.8 fast mode removed; neither used by us"
   },
   {
    "title": "Anthropic news",
    "url": "https://www.anthropic.com/news",
    "tier": "A",
    "result": "nothing new",
-   "why": "IPO items; last model news Fable 5.2 on Nov 9"
+   "why": "IPO items; last model news Fable 5.2 on 9 Nov"
   },
   {
-   "title": "GitHub search: claude code hooks reliability",
-   "url": "https://api.github.com/search/repositories?q=claude+code+hooks+reliability",
-   "tier": "B",
-   "result": "rejected",
-   "why": "WhiteBite/dejavu-gates (16 stars), toyaji/anti-stuck (2): tiny, young, we already have job checkpoints and watchdogs"
-  },
-  {
-   "title": "GitHub search: youtube shorts captions ffmpeg",
-   "url": "https://api.github.com/search/repositories?q=youtube+shorts+captions+ffmpeg",
-   "tier": "B",
-   "result": "rejected",
-   "why": "clippers cut other people's videos; neonclipping is AGPL; we write original scripts"
-  },
-  {
-   "title": "WebSearch: YouTube Shorts policy Nov 2026",
-   "url": "https://socialbee.com/blog/youtube-updates/",
-   "tier": "C",
+   "title": "Model deprecations",
+   "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+   "tier": "A",
    "result": "used",
-   "why": "originality change is recommendations only; custom Shorts thumbnails for all; no official page found"
+   "why": "Haiku 4.5 'not sooner than 15 Oct 2026' (past); Opus 4.5 retires 22 Jan 2027; we use Haiku 4.5 only for backup Atlas"
+  },
+  {
+   "title": "API pricing",
+   "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "tier": "A",
+   "result": "used",
+   "why": "Haiku 5.5 $0.10/$0.50 (prompts <=100k), Haiku 4.5 $1/$5; our PRICES_PER_MTOK has no haiku-5-5 key"
+  },
+  {
+   "title": "Haiku 5.5 migration guide",
+   "url": "https://platform.claude.com/docs/en/models/haiku-5-5/migration-guide",
+   "tier": "A",
+   "result": "used",
+   "why": "no prefill, no temperature/top_p/top_k, thinking blocks first, ~30% more tokens; llm.py uses none of the removed settings"
+  },
+  {
+   "title": "YouTube blog: Partner Program updates 2027",
+   "url": "https://blog.youtube/news-and-events/youtube-partner-program-updates-2027-new-opportunities-earn/",
+   "tier": "A",
+   "result": "used",
+   "why": "confirms 1 Feb 2027 rules; already proposed on 10-08"
+  },
+  {
+   "title": "GitHub search: claude code subagents skills",
+   "url": "https://api.github.com/search/repositories?q=claude+code+subagents+skills+pushed:>2026-11-01&sort=stars&order=desc",
+   "tier": "B",
+   "result": "nothing new",
+   "why": "wshobson/agents (MIT, 43k stars) already on watch; others are domain skills (translate, Power BI GPL)"
+  },
+  {
+   "title": "GitHub search: youtube shorts automation",
+   "url": "https://api.github.com/search/repositories?q=youtube+shorts+automation+pushed:>2026-11-01&sort=stars&order=desc",
+   "tier": "B",
+   "result": "rejected",
+   "why": "video-autopilot-kit (MIT, CapCut templates), clip cutters: we have our own pipeline; nothing we lack"
+  },
+  {
+   "title": "Zapier AutomationBench Haiku 5.5 report",
+   "url": "https://zapier.com/benchmarks/claude-haiku5_5-report",
+   "tier": "B",
+   "result": "rejected",
+   "why": "seen only as a search result, not opened; 4.5 vs 5.5 not like-for-like, so not used as evidence"
+  },
+  {
+   "title": "Press: YouTube original-content Shorts update",
+   "url": "https://www.searchenginejournal.com/youtube-original-shorts-reposted-clips-reach/591774/",
+   "tier": "B",
+   "result": "nothing new",
+   "why": "seen only as a search result; targets re-uploads of others' clips, not us"
+  },
+  {
+   "title": "Press: inauthentic content clarification (July 2026)",
+   "url": "https://www.tubefilter.com/2026/07/13/youtube-inauthentic-content-monetization-policy-update/",
+   "tier": "B",
+   "result": "nothing new",
+   "why": "seen only as a search result; sources disagree on naming; already covered by the 10-18 idea"
+  },
+  {
+   "title": "Creator blogs on Shorts hooks and retention",
+   "url": "https://vidiq.com/blog/post/youtube-shorts-algorithm/",
+   "tier": "C",
+   "result": "rejected",
+   "why": "seen only as a search result; unverified numbers, not used"
   }
  ],
- "repo_watch": [],
+ "repo_watch": [
+  {
+   "name": "wshobson/agents",
+   "url": "https://github.com/wshobson/agents",
+   "licence": "MIT",
+   "stars": 43091,
+   "last_commit": "2026-11-30",
+   "verdict": "watch",
+   "fit": "role files to borrow wording from for new hires",
+   "why": "very active; we only borrow text, never install"
+  }
+ ],
  "ideas": []
 }
