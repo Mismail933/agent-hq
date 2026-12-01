@@ -6,9 +6,9 @@ import {FONT_CSS} from './fonts';
 import {Captions} from './FactShort';
 import {AviMeals, AviRoutes, AviAltitude} from './Aviation';
 import {GtaPiece} from './GtaShort'
-import {NvdaPiece} from './NvdaShort';
+import {NvdaPiece, NvdaPiece3} from './NvdaShort';
 
-const PIECES = {meals: AviMeals, routes: AviRoutes, altitude: AviAltitude, gta: GtaPiece, nvda: NvdaPiece};
+const PIECES = {meals: AviMeals, routes: AviRoutes, altitude: AviAltitude, gta: GtaPiece, nvda: NvdaPiece, nvda3: NvdaPiece3};
 
 export const AviShort = ({which = 'meals', lines = [], words = [], seconds = 40}) => {
   const {fps} = useVideoConfig();

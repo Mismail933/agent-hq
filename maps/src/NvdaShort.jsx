@@ -7,7 +7,7 @@
 // Huang's clip: Narendra Modi's channel via Wikimedia Commons, CC BY 3.0 (credited on screen).
 // 1080x1920, 30 fps; captions live at y 1180-1440 (another layer), so scenes keep that band clear. Pure function of the frame.
 import React from 'react';
-import {AbsoluteFill, OffthreadVideo, interpolate, spring, Easing, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Img, OffthreadVideo, Sequence, interpolate, spring, Easing, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 
 const W = 1080, H = 1920;
 const BG = '#05070A', GREEN = '#76B900', LIME = '#B6FF3B', RED = '#FF3B4E', WHITE = '#FFFFFF', GREY = '#8A93A0', INK = '#05070A', GOLD = '#E8B04A', BLUE = '#3BA4FF';
@@ -54,8 +54,38 @@ function Board({t, glow = 0.5}) {
 }
 function Scene({t, a, b, children, drift = 0.03}) {
   const o = a <= 0 ? 1 : ease(t, a, XF, Easing.inOut(Easing.quad));
-  const k = 1 + drift * clamp01((t - a) / Math.max(1, b - a));
-  return <AbsoluteFill style={{opacity: o, transform: `scale(${k})`, transformOrigin: '50% 40%'}}>{children}</AbsoluteFill>;
+  const punch = a <= 0 ? 0 : 0.08 * (1 - ease(t, a, 0.45, Easing.out(Easing.cubic)));   // v3: every cut lands with a small zoom punch
+  const k = 1 + punch + drift * clamp01((t - a) / Math.max(1, b - a));
+  const flash = a <= 0 ? 0 : 0.35 * (1 - ease(t, a, 0.25));
+  return (
+    <AbsoluteFill style={{opacity: o, transform: `scale(${k})`, transformOrigin: '50% 40%'}}>
+      {children}
+      {flash > 0.01 ? <AbsoluteFill style={{background: '#FFFFFF', opacity: flash, pointerEvents: 'none'}} /> : null}
+    </AbsoluteFill>
+  );
+}
+// v3: glowing particles rising
+function Sparks({t, n = 40, color = GREEN}) {
+  return (
+    <svg width={W} height={H} style={{position: 'absolute', pointerEvents: 'none'}}>
+      {Array.from({length: n}, (_, i) => { const sp = 40 + rnd(i) * 120, y = H - ((t * sp + rnd(i + 3) * H) % (H + 100)), x = rnd(i + 7) * W + 30 * Math.sin(t + i);
+        return <circle key={i} cx={x} cy={y} r={2 + rnd(i + 11) * 4} fill={color} opacity={0.25 + 0.5 * rnd(i + 13)} style={{filter: `drop-shadow(0 0 6px ${color})`}} />; })}
+    </svg>
+  );
+}
+// v3: real footage / photo in a big window with a tag and a credit line
+function Real({t, a, src, photo = false, from = 0, y = 380, h = 860, tag, credit, zoom = [1.05, 1.18], shake = 0}) {
+  const k = ease(t, a, 0.3);
+  const z = lerp(zoom[0], zoom[1], clamp01((t - a) / 8));
+  const sx = shake ? shake * Math.sin(t * 47) * Math.max(0, 1 - (t - a) / 1.5) : 0, sy = shake ? shake * Math.cos(t * 53) * Math.max(0, 1 - (t - a) / 1.5) : 0;
+  const st = {width: W, height: h, objectFit: 'cover', transform: `translate(${sx}px, ${sy}px) scale(${z})`};
+  return (
+    <div style={{position: 'absolute', left: 0, top: y, width: W, height: h, overflow: 'hidden', opacity: k, boxShadow: `0 0 0 5px ${GREEN}66, 0 30px 80px #000`}}>
+      {photo ? <Img src={staticFile(src)} style={st} /> : <Sequence from={Math.round(a * 30)} layout="none"><OffthreadVideo src={staticFile(src)} muted startFrom={Math.round(from * 30)} style={st} /></Sequence>}
+      {tag ? <div style={{position: 'absolute', left: 24, top: 22, background: GREEN, color: INK, fontFamily: BIG, fontSize: 30, padding: '6px 16px', borderRadius: 10}}>{tag}</div> : null}
+      {credit ? <div style={{position: 'absolute', right: 14, bottom: 10, fontFamily: SMALL, fontSize: 18, color: '#ffffffbb', textShadow: '0 1px 3px #000'}}>{credit}</div> : null}
+    </div>
+  );
 }
 function Big({t, a, fps, y, children, size = 120, color = WHITE, glow = GREEN, until, x = 540}) {
   const k = pop(t, a, fps, heavy) * (until !== undefined ? 1 - ease(t, until, 0.3) : 1);
@@ -95,12 +125,12 @@ function Stamp({t, a, fps, text, color = RED, y = 300, rot = -8, size = 130}) {
   );
 }
 // Huang's real clip, in a framed window (the clip carries its own name tag)
-function Clip({t, a, src, from = 0, y = 520, h = 608}) {
+function Clip({t, a, src, from = 0, y = 520, h = 608, credit = 'Video: Narendra Modi / Wikimedia Commons, CC BY 3.0'}) {
   const k = ease(t, a, 0.35);
   return (
     <div style={{position: 'absolute', left: 0, top: y, width: W, height: h, overflow: 'hidden', opacity: k, boxShadow: `0 0 0 6px ${GREEN}55, 0 30px 80px #000`}}>
-      <OffthreadVideo src={staticFile(src)} muted startFrom={Math.round(from * 30)} style={{width: W, height: h, objectFit: 'cover', transform: `scale(${1.05 + 0.05 * clamp01((t - a) / 6)})`}} />
-      <div style={{position: 'absolute', right: 14, bottom: 10, fontFamily: SMALL, fontSize: 18, color: '#ffffffaa'}}>Video: Narendra Modi / Wikimedia Commons, CC BY 3.0</div>
+      <Sequence from={Math.round(a * 30)} layout="none"><OffthreadVideo src={staticFile(src)} muted startFrom={Math.round(from * 30)} style={{width: W, height: h, objectFit: 'cover', transform: `scale(${1.05 + 0.05 * clamp01((t - a) / 6)})`}} /></Sequence>
+      <div style={{position: 'absolute', right: 14, bottom: 10, fontFamily: SMALL, fontSize: 18, color: '#ffffffaa'}}>{credit}</div>
     </div>
   );
 }
@@ -274,10 +304,10 @@ function N5({t, at, fps, a, b}) {
     </Scene>
   );
 }
-function N6({t, at, fps, a, b}) {
+function N6({t, at, fps, a, b, clip = 'fs/huang-c.mp4', cfrom = 0, credit}) {
   return (
     <Scene t={t} a={a} b={b}><Board t={t} />
-      <Clip t={t} a={a} src="fs/huang-c.mp4" from={0} />
+      {clip === 'fs/huang-computex.mp4' && t > a + 4.5 ? <Real t={t} a={a + 4.5} src="fs/summit.jpg" photo y={520} h={608} credit="Summit supercomputer: Oak Ridge National Laboratory, CC BY 2.0" zoom={[1.0, 1.15]} /> : <Clip t={t} a={a} src={clip} from={cfrom} credit={credit} />}
       <Pill t={t} a={at(6, 'November')} fps={fps} y={260} bg={WHITE} size={44}>NOV 23, 2026</Pill>
       <Stamp t={t} a={at(6, 'back')} fps={fps} text="BACK" color={GREEN} y={330} rot={6} />
       <Pill t={t} a={at(6, 'unanimously')} fps={fps} y={1190} bg={GREEN} size={36}>BOARD VOTE: UNANIMOUS</Pill>
@@ -422,6 +452,101 @@ export const NvdaPiece = ({lines = [], words = [], seconds = 115}) => {
     <AbsoluteFill style={{background: BG}}>
       {scenes.map(([a, b, C], i) => (t >= a - 0.01 && t < b + XF ? <C key={i} t={t} at={at} fps={fps} a={a} b={b} /> : null))}
       <AbsoluteFill style={{background: BG, opacity: interpolate(t, [seconds - 0.5, seconds], [0, 1], CL), pointerEvents: 'none'}} />
+    </AbsoluteFill>
+  );
+};
+
+// ================= v3 (Bassel 12-01 19:24 + 22:44): new hook + his impact, real data center / GPU footage, the Computex clip for his
+// return, no comments ending, punchier animation. Lines: 0 hook, 1 impact, 2 resigned, 3-5 statement, 6 stock down, 7 back, 8 stock up,
+// 9 investigations, 10 chips, 11 cpu/gpu, 12 data centers, 13 numbers, 14 end.
+const DC_CREDIT = 'Data center: Lawrence Systems / Wikimedia Commons, CC BY 3.0';
+function V0({t, at, fps, a, b}) {
+  const shook = at(0, 'shook');
+  return (
+    <Scene t={t} a={a} b={b}><Board t={t} />
+      <Real t={t} a={a} src="fs/dc-a.mp4" from={0} y={300} h={900} shake={t > shook ? 26 : 0} credit={DC_CREDIT} />
+      {t > shook ? <AbsoluteFill style={{background: RED, opacity: 0.25 * Math.max(0, 1 - (t - shook) / 1.2), mixBlendMode: 'screen'}} /> : null}
+      <Stamp t={t} a={at(0, 'resigned')} fps={fps} text="CEO RESIGNED" y={420} size={100} />
+      <Big t={t} a={shook} fps={fps} y={740} size={92} color={WHITE} glow={RED}>THE AI WORLD<br />SHOOK</Big>
+      <Pill t={t} a={at(0, 'How')} fps={fps} y={1160} bg={WHITE} size={42}>HOW DID THAT HAPPEN?</Pill>
+      <Sparks t={t} color={RED} n={30} />
+    </Scene>
+  );
+}
+function V1({t, at, fps, a, b}) {
+  const k = pop(t, a, fps, heavy), co = at(1, 'co-founded'), most = at(1, 'most');
+  const ry = 25 * Math.sin(t * 0.9), rx = 12 * Math.cos(t * 0.7);
+  return (
+    <Scene t={t} a={a} b={b}><Board t={t} glow={0.8} /><Sparks t={t} />
+      <div style={{position: 'absolute', left: 0, top: 380, width: W, height: 720, perspective: 1200}}>
+        <div style={{width: W, height: 720, transform: `rotateY(${ry}deg) rotateX(${rx}deg) scale(${0.6 + 0.4 * k})`, transformStyle: 'preserve-3d'}}>
+          <svg width={W} height={720}><Chip cx={540} cy={360} s={1.25} t={t} lit={t > most ? 0.85 : 0.3} /></svg>
+        </div>
+      </div>
+      <Big t={t} a={a + 0.1} fps={fps} y={190} size={110} color={LIME}>JENSEN HUANG</Big>
+      <Count t={t} a={co} fps={fps} y={1110} size={84} from={1950} to={1993} pre="CO-FOUNDED " until={most - 0.2} />
+      <Big t={t} a={most} fps={fps} y={1110} size={70} color={WHITE}>MOST OF THE WORLD'S AI CHIPS</Big>
+    </Scene>
+  );
+}
+const shiftAt = (at, d) => (li, w, n) => at(li + d, w, n);   // the v2 scenes read old line numbers: v3 line = old + 1
+function V10({t, at, fps, a, b}) {
+  const chips = at(9, 'chips');
+  return (
+    <Scene t={t} a={a} b={b}><Board t={t} glow={0.7} /><Sparks t={t} />
+      <Big t={t} a={at(9, 'why')} fps={fps} y={200} size={88} color={WHITE} until={chips - 0.2}>WHY DOES IT MATTER?</Big>
+      {t >= chips - 0.1 && t < chips + 3.2 ? <Real t={t} a={chips - 0.1} src="fs/h100.png" photo y={420} h={700} tag="REAL NVIDIA H100 GPU" credit="Photo: Geekerwan / Wikimedia Commons, CC BY 3.0" zoom={[1.0, 1.12]} /> : null}
+      {t >= chips + 3.0 ? (
+        <svg width={W} height={H} style={{position: 'absolute'}}><g opacity={ease(t, chips + 3.0, 0.4)}><Chip cx={540} cy={760} s={1.05} rot={3 * Math.sin(t)} t={t} lit={0.8} /></g></svg>
+      ) : null}
+      <Big t={t} a={chips} fps={fps} y={200} size={110} color={LIME}>AI CHIPS</Big>
+    </Scene>
+  );
+}
+function V12({t, at, fps, a, b}) {
+  const s1 = at(11, 'servers'), s2 = at(11, 'fill'), s3 = at(11, 'run');
+  return (
+    <Scene t={t} a={a} b={b}><Board t={t} />
+      <Real t={t} a={a} src="fs/rtx5090.mp4" from={0} y={380} h={800} tag="THE CHIPS" credit="Video: ZMASLO / Wikimedia Commons, CC BY 3.0" />
+      {t >= s1 ? <Real t={t} a={s1} src="fs/supermuc.mp4" from={96} y={380} h={800} tag="INTO SERVERS" credit="Video: IBM Research / Wikimedia Commons, CC BY 3.0" /> : null}
+      {t >= s2 ? <Real t={t} a={s2} src="fs/supermuc.mp4" from={69} y={380} h={800} tag="A REAL DATA CENTER" credit="Video: IBM Research / Wikimedia Commons, CC BY 3.0" /> : null}
+      {t >= s3 ? <Real t={t} a={s3} src="fs/frontier.jpg" photo y={380} h={800} tag="RUNNING THE AI YOU USE" credit="Frontier supercomputer: Oak Ridge National Laboratory, CC BY 2.0" zoom={[1.0, 1.15]} /> : null}
+      <Sparks t={t} n={20} />
+    </Scene>
+  );
+}
+function V13(p) {
+  const {t, a} = p;
+  return (
+    <AbsoluteFill>
+      <N12 {...p} />
+    </AbsoluteFill>
+  );
+}
+function V14({t, at, fps, a, b}) {
+  return (
+    <Scene t={t} a={a} b={b}><Board t={t} />
+      <Real t={t} a={a} src="fs/supermuc.mp4" from={98} y={300} h={900} credit="Video: IBM Research / Wikimedia Commons, CC BY 3.0" zoom={[1.1, 1.25]} />
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, #05070A00 30%, #05070Aee 75%)'}} />
+      <Big t={t} a={at(13, 'whole')} fps={fps} y={760} size={96} color={LIME}>THE WHOLE AI WORLD<br />FEELS IT</Big>
+      <Sparks t={t} />
+    </Scene>
+  );
+}
+const sh = (C, extra = {}) => (p) => <C {...p} {...extra} at={shiftAt(p.at, 1)} />;
+export const NvdaPiece3 = ({lines = [], words = [], seconds = 118}) => {
+  const {fps} = useVideoConfig();
+  const t = useCurrentFrame() / fps;
+  const at = makeAt(lines);
+  const T = (i) => (lines[i] ? lines[i].t0 : seconds);
+  const S = [V0, N1, N2, N3, N4, N5,
+             (p) => <N6 {...p} clip="fs/huang-computex.mp4" cfrom={12} credit={'Video: \uB208\uC7C1\uC774 (Computex 2025) / Wikimedia Commons, CC BY 3.0'} />,
+             N7, N8, V10, N10, V12, V13, V14];
+  const scenes = S.map((C, i) => [i ? T(i) : 0, i < S.length - 1 ? T(i + 1) : seconds + 1, C]);
+  return (
+    <AbsoluteFill style={{background: BG}}>
+      {scenes.map(([a, b, C], i) => (t >= a - 0.01 && t < b + XF ? <C key={i} t={t} at={at} fps={fps} a={a} b={b} /> : null))}
+      <AbsoluteFill style={{background: BG, opacity: interpolate(t, [seconds - 0.6, seconds], [0, 1], CL), pointerEvents: 'none'}} />
     </AbsoluteFill>
   );
 };
