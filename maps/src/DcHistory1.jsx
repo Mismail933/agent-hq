@@ -555,3 +555,6 @@ export const DcHistory1 = ({lines = [], words = [], seconds = 151}) => {
     </AbsoluteFill>
   );
 };
+
+// shared with the later chapters (one continuous film, one look)
+export {Grid, Photo, Film, Slides, Tag, Chip, Scene, Rack, Credit, makeAt, ease, inout, pop, clamp01, lerp, rnd, CC, ORNL, W, H, BG, BLUE, CYAN, AMBER, WHITE, GREY, RED, BIG, SMALL, CL, XF};
