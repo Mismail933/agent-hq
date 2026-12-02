@@ -1,0 +1,471 @@
+// DcHistory1.jsx: Bassel's long video "The Hidden Factories Behind AI", Chapter 1: How We Got Here (2026-12-02; his voice note 10:17
+// "start on the long version ... nice animations, wherever you can put actual footage put them"). Written by Ocean (Opus), never Fable.
+// 1920x1080, 30 fps; the captions (AviHistShort) sit from y 935 down, so every picture keeps its words and labels above y 900.
+// Real pictures and film (Wikimedia Commons, credited on screen and in the description): ENIAC (US Army, public domain), IBM System/360
+// (public domain), Google's first production servers (Steve Jurvetson; Marcin Wichary, CC BY 2.0), Google's Council Bluffs data center
+// (Chad Davis, CC BY 2.0), a server room (Carl Lender, CC BY 2.0), The National Archives' server room (CC BY 3.0), a backup generator
+// (Jemimus, CC BY 2.0), data center film (Lawrence Systems, CC BY 3.0), SuperMUC (IBM Research, CC BY 3.0).
+// Facts: see content/project-6/long/dc-ch1/script.json "sources". Pure function of the frame.
+import React from 'react';
+import {AbsoluteFill, Img, OffthreadVideo, Sequence, interpolate, spring, Easing, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+
+const W = 1920, H = 1080;
+const BG = '#060B14', BLUE = '#3BA4FF', CYAN = '#5FE3FF', AMBER = '#FFB547', WHITE = '#FFFFFF', GREY = '#8A97A8', RED = '#FF5468';
+const BIG = "'Archivo Black', sans-serif", SMALL = "'Montserrat', sans-serif";
+const CL = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'};
+const XF = 0.4;
+const lerp = (a, b, p) => a + (b - a) * p;
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const ease = (t, a, d = 0.5, e = Easing.out(Easing.cubic)) => interpolate(t, [a, a + d], [0, 1], {...CL, easing: e});
+const inout = (t, a, d) => interpolate(t, [a, a + d], [0, 1], {...CL, easing: Easing.inOut(Easing.cubic)});
+const rnd = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const pop = (t, a, fps) => (t < a ? 0 : spring({frame: Math.round((t - a) * fps), fps, config: {damping: 13, stiffness: 150, mass: 0.8}}));
+const cleanW = (w) => w.toLowerCase().replace(/[^a-z0-9.%']/g, '');
+const makeAt = (lines) => (li, word, nth = 0) => {
+  const L = lines[li];
+  if (!L) return 0;
+  const target = cleanW(word);
+  let k = 0;
+  for (const w of L.words || []) { if (cleanW(w[0]).startsWith(target)) { if (k === nth) return w[1]; k++; } }
+  return L.t0;
+};
+
+// ---------- shared pieces ----------
+function Grid({t, tint = BLUE, o = 0.5}) {
+  return (
+    <svg width={W} height={H} style={{position: 'absolute'}}>
+      <defs><radialGradient id="dcbg" cx="50%" cy="40%" r="80%"><stop offset="0" stopColor="#0C1A2E" /><stop offset="1" stopColor={BG} /></radialGradient></defs>
+      <rect width={W} height={H} fill="url(#dcbg)" />
+      <g opacity={o * 0.35} stroke={tint} strokeWidth={1}>
+        {Array.from({length: 25}, (_, i) => <line key={'v' + i} x1={i * 80 - ((t * 12) % 80)} y1={0} x2={i * 80 - ((t * 12) % 80)} y2={H} />)}
+        {Array.from({length: 15}, (_, i) => <line key={'h' + i} x1={0} y1={i * 80} x2={W} y2={i * 80} />)}
+      </g>
+    </svg>
+  );
+}
+// a full-frame real photo with a slow move; darkened at the bottom so the captions read
+function Photo({t, a, src, zoom = [1.04, 1.14], origin = '50% 50%', credit, fit = 'cover', dur = 8, pos = '50% 50%'}) {
+  const z = lerp(zoom[0], zoom[1], clamp01((t - a) / dur));
+  return (
+    <AbsoluteFill style={{overflow: 'hidden', background: '#000'}}>
+      <Img src={staticFile(src)} style={{width: W, height: H, objectFit: fit, objectPosition: pos, transformOrigin: origin, transform: `scale(${z})`}} />
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0) 62%, rgba(0,0,0,0.78) 100%)'}} />
+      {credit ? <Credit text={credit} /> : null}
+    </AbsoluteFill>
+  );
+}
+function Film({t, a, src, from = 0, zoom = [1.02, 1.1], credit, dur = 8, origin = '50% 50%'}) {
+  const z = lerp(zoom[0], zoom[1], clamp01((t - a) / dur));
+  return (
+    <AbsoluteFill style={{overflow: 'hidden', background: '#000'}}>
+      <Sequence from={Math.round(a * 30)} layout="none">
+        <OffthreadVideo src={staticFile(src)} muted startFrom={Math.round(from * 30)} style={{width: W, height: H, objectFit: 'cover', transformOrigin: origin, transform: `scale(${z})`}} />
+      </Sequence>
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0) 62%, rgba(0,0,0,0.78) 100%)'}} />
+      {credit ? <Credit text={credit} /> : null}
+    </AbsoluteFill>
+  );
+}
+const Credit = ({text}) => (
+  <div style={{position: 'absolute', right: 22, top: 18, fontFamily: SMALL, fontSize: 19, color: '#ffffffc0', textShadow: '0 1px 4px #000'}}>{text}</div>
+);
+// a small place/date tag (top left); Bassel wants little writing, so tags are short
+function Tag({t, a, until, children, color = AMBER}) {
+  const k = ease(t, a, 0.4) * (until !== undefined ? 1 - ease(t, until, 0.3) : 1);
+  if (k <= 0.01) return null;
+  return (
+    <div style={{position: 'absolute', left: 40, top: 36, opacity: k, transform: `translateX(${(1 - k) * -30}px)`, display: 'flex', alignItems: 'center', gap: 14}}>
+      <div style={{width: 8, height: 46, background: color}} />
+      <div style={{fontFamily: BIG, fontSize: 38, color: WHITE, letterSpacing: 1, textShadow: '0 2px 10px #000'}}>{children}</div>
+    </div>
+  );
+}
+function Chip({t, a, x, y, children, color = CYAN, fps, size = 44}) {
+  const k = pop(t, a, fps);
+  if (k <= 0.01) return null;
+  return (
+    <div style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, -50%) scale(${0.5 + 0.5 * k})`, opacity: Math.min(1, k * 1.5),
+      background: 'rgba(6,11,20,0.82)', border: `3px solid ${color}`, borderRadius: 14, padding: '10px 24px', fontFamily: BIG, fontSize: size, color: WHITE, whiteSpace: 'nowrap',
+      boxShadow: `0 0 30px ${color}55`}}>{children}</div>
+  );
+}
+function Scene({t, a, b, children, fadeIn = true}) {
+  const o = (fadeIn ? ease(t, a - XF, XF, Easing.linear) : 1) * (1 - ease(t, b, XF, Easing.linear));
+  return <AbsoluteFill style={{opacity: o}}>{children}</AbsoluteFill>;
+}
+
+// ---------- drawn pieces ----------
+function Phone({x, y, s = 1, children}) {
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`}>
+      <rect x={-170} y={-330} width={340} height={660} rx={46} fill="#111A27" stroke="#3A4A60" strokeWidth={6} />
+      <rect x={-150} y={-300} width={300} height={600} rx={30} fill="#0A111C" />
+      <rect x={-40} y={-318} width={80} height={10} rx={5} fill="#2A3648" />
+      {children}
+    </g>
+  );
+}
+function Bubble({x, y, w, text, k, me}) {
+  if (k <= 0) return null;
+  const lines = text.split('|');
+  return (
+    <g opacity={Math.min(1, k * 1.5)} transform={`translate(${x},${y + (1 - k) * 20})`}>
+      <rect x={me ? -w : 0} y={0} width={w} height={34 + lines.length * 30} rx={18} fill={me ? BLUE : '#22303F'} />
+      {lines.map((l, i) => <text key={i} x={me ? -w + 18 : 18} y={34 + i * 30} fill={WHITE} fontFamily={SMALL} fontSize={21} fontWeight={700}>{l}</text>)}
+    </g>
+  );
+}
+function Rack({x, y, w = 90, h = 260, t, seed = 0, lit = 1}) {
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <rect width={w} height={h} rx={6} fill="#141E2C" stroke="#33445A" strokeWidth={3} />
+      {Array.from({length: Math.floor(h / 22)}, (_, i) => (
+        <g key={i}>
+          <rect x={8} y={8 + i * 22} width={w - 16} height={16} rx={3} fill="#0B121C" />
+          <circle cx={w - 18} cy={16 + i * 22} r={3.5} fill={rnd(seed * 31 + i + Math.floor(t * 6)) < 0.55 * lit ? CYAN : '#1B2A3A'} />
+          <circle cx={w - 30} cy={16 + i * 22} r={3.5} fill={rnd(seed * 17 + i * 3 + Math.floor(t * 4)) < 0.35 * lit ? AMBER : '#1B2A3A'} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+// ---------- scenes (one per line of the voice) ----------
+function S0({t, at, a, b, fps}) {  // You type a question into an AI, and a second later, the answer appears.
+  const q = 'How do data centers work?';
+  const typed = q.slice(0, Math.floor(clamp01((t - a - 0.2) / 1.6) * q.length));
+  const ans = ease(t, at(0, 'answer') - 0.1, 0.4);
+  const dots = t > a + 1.9 && ans <= 0 ? '• • •'.slice(0, 1 + (Math.floor(t * 4) % 3) * 2) : '';
+  return (
+    <Scene t={t} a={a} b={b} fadeIn={false}><Grid t={t} />
+      <svg width={W} height={H} style={{position: 'absolute'}}>
+        <Phone x={960} y={455} s={1.3 + 0.03 * clamp01((t - a) / 5)}>
+          <text x={0} y={-250} textAnchor="middle" fill={GREY} fontFamily={SMALL} fontSize={20} fontWeight={700}>AI ASSISTANT</text>
+          <Bubble x={135} y={-200} w={270} text={typed + (typed.length < q.length && Math.floor(t * 3) % 2 ? '|' : '')} k={t > a + 0.2 ? 1 : 0} me />
+          {dots ? <text x={-130} y={-90} fill={GREY} fontFamily={SMALL} fontSize={30}>{dots}</text> : null}
+          <Bubble x={-135} y={-120} w={270} text={'Inside a data center,|thousands of servers|work together, cooled|and powered day and|night...'} k={ans} />
+        </Phone>
+      </svg>
+    </Scene>
+  );
+}
+function S1({t, at, a, b}) {  // ...comes from a building you will probably never see...
+  return (
+    <Scene t={t} a={a} b={b}>
+      <Photo t={t} a={a} src="fs/dc/google-council-bluffs.jpg" zoom={[1.0, 1.16]} origin="45% 55%" dur={10} credit="Photo: Chad Davis / Wikimedia Commons, CC BY 2.0" />
+      <Tag t={t} a={at(1, 'building') - 0.2}>A GOOGLE DATA CENTER · IOWA</Tag>
+    </Scene>
+  );
+}
+function S2({t, at, a, b, fps}) {  // These buildings are called data centers. ... 1.5% of all the electricity in the world.
+  const ring = ease(t, at(2, 'one') - 0.1, 1.6, Easing.out(Easing.cubic));
+  const showRing = t > at(2, 'Together') - 0.3;
+  const R = 230, C = 2 * Math.PI * R;
+  return (
+    <Scene t={t} a={a} b={b}>
+      <Photo t={t} a={a} src="fs/dc/server-room-tna.jpg" zoom={[1.18, 1.02]} dur={8} credit="Photo: The National Archives (UK) / Wikimedia Commons, CC BY 3.0" />
+      <AbsoluteFill style={{background: 'rgba(6,11,20,0.72)', opacity: ease(t, at(2, 'Together') - 0.3, 0.5)}} />
+      {showRing ? (
+        <svg width={W} height={H} style={{position: 'absolute'}}>
+          <g transform="translate(960,440)">
+            <circle r={R} fill="none" stroke="#1E2C3E" strokeWidth={46} />
+            <circle r={R} fill="none" stroke={AMBER} strokeWidth={46} strokeDasharray={`${C * 0.015 * ring * 3} ${C}`} transform="rotate(-90)" />
+            <text y={30} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={110}>{(1.5 * ring).toFixed(1)}%</text>
+            <text y={100} textAnchor="middle" fill={GREY} fontFamily={SMALL} fontWeight={700} fontSize={26} letterSpacing={2}>OF THE WORLD'S ELECTRICITY</text>
+          </g>
+        </svg>
+      ) : null}
+      <Tag t={t} a={at(2, 'centers') - 0.3} until={at(2, 'Together') - 0.2}>DATA CENTERS</Tag>
+    </Scene>
+  );
+}
+// the timeline of the chapter: years light up as the story reaches them
+const YEARS = [[1946, 'ENIAC'], [1964, 'MAINFRAMES'], [1969, 'ARPANET'], [1991, 'THE WEB'], [2006, 'THE CLOUD'], [2022, 'AI']];
+function Timeline({t, upto, y = 470, k = 1, focus}) {
+  const x0 = 220, x1 = 1700;
+  const px = (yr) => x0 + (x1 - x0) * YEARS.findIndex((Y) => Y[0] === yr) / (YEARS.length - 1);
+  return (
+    <svg width={W} height={H} style={{position: 'absolute', opacity: k}}>
+      <line x1={x0} y1={y} x2={x1} y2={y} stroke="#2A3A50" strokeWidth={6} strokeLinecap="round" />
+      <line x1={x0} y1={y} x2={lerp(x0, x1, clamp01(upto))} y2={y} stroke={CYAN} strokeWidth={6} strokeLinecap="round" />
+      {YEARS.map(([yr, lab], i) => {
+        const on = YEARS.findIndex((Y) => Y[0] === yr) / (YEARS.length - 1) <= upto + 0.001;
+        const f = focus === yr;
+        return (
+          <g key={yr} transform={`translate(${px(yr)},${y})`}>
+            <circle r={f ? 20 : 14} fill={on ? (f ? AMBER : CYAN) : '#1A2738'} stroke={on ? WHITE : '#2A3A50'} strokeWidth={3} />
+            <text y={-42} textAnchor="middle" fill={on ? WHITE : '#3E5068'} fontFamily={BIG} fontSize={f ? 46 : 36}>{yr}</text>
+            <text y={60} textAnchor="middle" fill={on ? (f ? AMBER : GREY) : '#2E3E52'} fontFamily={SMALL} fontWeight={800} fontSize={22} letterSpacing={2}>{lab}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+function S3({t, a, b}) {  // So how did we get here?
+  const k = ease(t, a, 1.6, Easing.inOut(Easing.cubic));
+  return (
+    <Scene t={t} a={a} b={b}><Grid t={t} />
+      <Timeline t={t} upto={k} k={ease(t, a, 0.4)} />
+    </Scene>
+  );
+}
+function S4({t, at, a, b, fps}) {  // ENIAC, 1946
+  const sw = at(4, 'weighed') - 0.2;
+  return (
+    <Scene t={t} a={a} b={b}>
+      {t < sw + 3.2
+        ? <Photo t={t} a={a} src="fs/dc/eniac-beck-snyder.jpg" zoom={[1.02, 1.12]} origin="30% 50%" dur={9} credit="Photo: US Army / Wikimedia Commons, public domain" />
+        : <Photo t={t} a={sw + 3.2} src="fs/dc/eniac-tube.jpg" fit="cover" pos="50% 30%" zoom={[1.05, 1.18]} origin="60% 35%" dur={8} credit="Photo: US Army / Wikimedia Commons, public domain" />}
+      <Tag t={t} a={a + 0.3}>ENIAC · PHILADELPHIA · 1946</Tag>
+      <Chip t={t} a={at(4, 'thirty') - 0.05} x={1580} y={360} fps={fps}>~30 TONS</Chip>
+      <Chip t={t} a={at(4, 'eighteen') - 0.05} x={1580} y={480} fps={fps} color={AMBER}>~18,000 TUBES</Chip>
+      <Chip t={t} a={at(4, 'room') - 0.05} x={1580} y={600} fps={fps} color={WHITE}>A WHOLE ROOM</Chip>
+    </Scene>
+  );
+}
+function S5({t, a, b}) {  // And that idea, a room built around a computer, never went away.
+  const k = ease(t, a, 1.2, Easing.inOut(Easing.cubic));
+  return (
+    <Scene t={t} a={a} b={b}><Grid t={t} />
+      <svg width={W} height={H} style={{position: 'absolute'}}>
+        {/* a room with a computer in it, the room drawn round it */}
+        <g transform="translate(960,470)" opacity={k}>
+          <rect x={-420} y={-250} width={840} height={440} fill="none" stroke={CYAN} strokeWidth={5} strokeDasharray={`${2600 * k} 2600`} />
+          <line x1={-420} y1={190} x2={420} y2={190} stroke="#2A3A50" strokeWidth={4} />
+          {[-300, -150, 0, 150, 300].map((x, i) => <Rack key={i} x={x - 55} y={-150} w={110} h={320} t={t} seed={i} lit={0.5} />)}
+        </g>
+      </svg>
+    </Scene>
+  );
+}
+function S6({t, at, a, b, fps}) {  // 1960s mainframes, IBM System/360
+  return (
+    <Scene t={t} a={a} b={b}>
+      <Photo t={t} a={a} src="fs/dc/ibm-360.png" zoom={[2.02, 2.12]} origin="100% 0%" dur={12} credit="Photo: IBM System/360 / Wikimedia Commons, public domain" />
+      <Tag t={t} a={a + 0.3}>THE 1960s · MAINFRAMES</Tag>
+      <Chip t={t} a={at(6, 'cooled') - 0.05} x={420} y={760} fps={fps} size={34}>COOLED ROOMS</Chip>
+      <Chip t={t} a={at(6, 'raised') - 0.05} x={860} y={760} fps={fps} size={34} color={AMBER}>RAISED FLOORS</Chip>
+      <Chip t={t} a={at(6, 'special') - 0.05} x={1300} y={760} fps={fps} size={34} color={WHITE}>SPECIAL POWER</Chip>
+    </Scene>
+  );
+}
+function S7({t, at, a, b}) {  // 1969, ARPANET: two computers in California
+  const send = at(7, 'exchanged') - 0.1;
+  const p = clamp01((t - send) / 1.4);
+  const ax = 660, ay = 600, bx = 1260, by = 300;
+  const grow = ease(t, at(7, 'internet') - 0.2, 1.4);
+  return (
+    <Scene t={t} a={a} b={b}><Grid t={t} o={0.35} />
+      <svg width={W} height={H} style={{position: 'absolute'}}>
+        {/* the net that grew from it: more nodes join */}
+        {Array.from({length: 26}, (_, i) => {
+          const x = 200 + rnd(i * 3) * 1520, y = 120 + rnd(i * 7 + 1) * 700;
+          const j = (i * 5 + 3) % 26, x2 = 200 + rnd(j * 3) * 1520, y2 = 120 + rnd(j * 7 + 1) * 700;
+          const g = clamp01(grow * 26 - i);
+          return g > 0 ? <g key={i} opacity={g}><line x1={x} y1={y} x2={x2} y2={y2} stroke={BLUE} strokeWidth={2} opacity={0.6} /><circle cx={x} cy={y} r={8} fill={CYAN} /></g> : null;
+        })}
+        <line x1={ax} y1={ay} x2={bx} y2={by} stroke={CYAN} strokeWidth={5} strokeDasharray={`${700 * ease(t, a + 0.3, 0.8)} 700`} />
+        {[[ax, ay, 'UCLA'], [bx, by, 'STANFORD RESEARCH INSTITUTE']].map(([x, y, n]) => (
+          <g key={n} transform={`translate(${x},${y}) scale(1.4)`}>
+            <rect x={-60} y={-45} width={120} height={80} rx={8} fill="#141E2C" stroke={CYAN} strokeWidth={4} />
+            <rect x={-44} y={-32} width={88} height={48} rx={4} fill="#0B2234" />
+            <text y={n === 'UCLA' ? 80 : -62} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={26}>{n}</text>
+          </g>
+        ))}
+        {p > 0 && p < 1 ? <circle cx={lerp(ax, bx, p)} cy={lerp(ay, by, p)} r={14} fill={AMBER} /> : null}
+      </svg>
+      <Tag t={t} a={a + 0.3}>CALIFORNIA · 1969 · ARPANET</Tag>
+    </Scene>
+  );
+}
+function S8({t, at, a, b}) {  // 1991, the first website at CERN
+  const k = ease(t, a + 0.2, 0.6);
+  const lines = ['World Wide Web', 'The WorldWideWeb (W3) is a wide-area', 'hypermedia information retrieval', 'initiative aiming to give universal', 'access to a large universe of documents.'];
+  const shown = clamp01((t - at(8, 'website')) / 2.2) * lines.length;
+  return (
+    <Scene t={t} a={a} b={b}><Grid t={t} o={0.3} />
+      <div style={{position: 'absolute', left: 360, top: 120, width: 1200, height: 660, opacity: k, transform: `scale(${0.92 + 0.08 * k})`,
+        background: '#F2F2F2', borderRadius: 14, overflow: 'hidden', boxShadow: '0 30px 90px #000'}}>
+        <div style={{height: 64, background: '#C9CED6', display: 'flex', alignItems: 'center', padding: '0 24px', gap: 12}}>
+          {[RED, AMBER, '#3CCB5A'].map((c) => <div key={c} style={{width: 18, height: 18, borderRadius: 9, background: c}} />)}
+          <div style={{marginLeft: 20, flex: 1, height: 38, background: WHITE, borderRadius: 8, fontFamily: SMALL, fontSize: 24, display: 'flex', alignItems: 'center', padding: '0 16px', color: '#333'}}>http://info.cern.ch</div>
+        </div>
+        <div style={{padding: '40px 60px', fontFamily: 'Georgia, serif', color: '#111'}}>
+          {lines.map((l, i) => (shown > i ? <div key={i} style={{fontSize: i ? 34 : 64, fontWeight: i ? 400 : 700, marginBottom: i ? 8 : 26, color: i ? '#222' : '#000'}}>{l}</div> : null))}
+        </div>
+      </div>
+      <Tag t={t} a={a + 0.3}>CERN · 1991</Tag>
+      <div style={{position: 'absolute', right: 22, top: 18, fontFamily: SMALL, fontSize: 19, color: '#ffffffa0'}}>The first website's opening words (CERN)</div>
+    </Scene>
+  );
+}
+function S9({t, at, a, b}) {  // servers: offices and closets, then shared buildings with air conditioning and backup power
+  const shared = at(9, 'renting') - 0.2, gen = at(9, 'backup') - 0.3;
+  return (
+    <Scene t={t} a={a} b={b}>
+      {t < shared
+        ? <Photo t={t} a={a} src="fs/dc/server-room.jpg" zoom={[1.0, 1.1]} origin="55% 50%" dur={9} credit="Photo: Carl Lender / Wikimedia Commons, CC BY 2.0" />
+        : t < gen
+          ? <Photo t={t} a={shared} src="fs/dc/centaur-server-room.jpg" zoom={[1.02, 1.14]} origin="50% 50%" dur={6} credit="Photo: VIA Gallery / Wikimedia Commons, CC BY 2.0" />
+          : <Photo t={t} a={gen} src="fs/dc/backup-generator.jpg" zoom={[1.0, 1.1]} origin="40% 55%" dur={6} credit="Photo: Jemimus / Wikimedia Commons, CC BY 2.0" />}
+      <Tag t={t} a={a + 0.2} until={shared - 0.2}>A SERVER ROOM</Tag>
+      <Tag t={t} a={shared + 0.2} until={gen - 0.2}>SHARED SERVER BUILDINGS</Tag>
+      <Tag t={t} a={gen + 0.2}>BACKUP POWER</Tag>
+    </Scene>
+  );
+}
+function S10({t, at, a, b}) {  // Google's homemade servers
+  const sw = at(10, 'stacked') - 0.2;
+  return (
+    <Scene t={t} a={a} b={b}>
+      {t < sw
+        ? <Photo t={t} a={a} src="fs/dc/google-corkboard.jpg" zoom={[1.02, 1.14]} origin="50% 40%" dur={6} credit="Photo: Marcin Wichary / Wikimedia Commons, CC BY 2.0" />
+        : <Photo t={t} a={sw} src="fs/dc/google-first-server.jpg" fit="cover" pos="50% 35%" zoom={[1.0, 1.1]} origin="50% 30%" dur={6} credit="Photo: Steve Jurvetson / Wikimedia Commons, CC BY 2.0" />}
+      <Tag t={t} a={a + 0.3}>GOOGLE'S EARLY SERVERS · LATE 1990s</Tag>
+    </Scene>
+  );
+}
+function S11({t, at, a, b, fps}) {  // 2006: The Dalles, Oregon, by the Columbia River's hydro power
+  const k = ease(t, a, 0.8);
+  const dam = ease(t, at(11, 'hydroelectric') - 0.2, 0.6);
+  const flow = clamp01((t - at(11, 'hydroelectric')) / 1.2);
+  return (
+    <Scene t={t} a={a} b={b}><Grid t={t} o={0.25} />
+      <svg width={W} height={H} style={{position: 'absolute'}}>
+        {/* the Columbia River, drawn on, and the town by it */}
+        <path d="M 0 520 C 300 470 520 600 760 540 S 1200 430 1440 500 S 1760 560 1920 520" fill="none" stroke={BLUE} strokeWidth={46} strokeLinecap="round"
+          strokeDasharray={`${2400 * k} 2400`} opacity={0.85} />
+        <text x={1500} y={620} fill={BLUE} fontFamily={SMALL} fontWeight={800} fontSize={26} letterSpacing={3} opacity={k}>COLUMBIA RIVER</text>
+        {/* the dam */}
+        <g transform="translate(560,545)" opacity={dam}>
+          <rect x={-22} y={-90} width={44} height={180} rx={6} fill="#8FA3B8" />
+          <text y={-110} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={28}>HYDRO DAM</text>
+        </g>
+        {/* the data center */}
+        <g transform="translate(1100,300)" opacity={ease(t, at(11, 'Google') - 0.2, 0.6)}>
+          <rect x={-170} y={-70} width={340} height={140} rx={10} fill="#1B2838" stroke={CYAN} strokeWidth={4} />
+          {[-120, -60, 0, 60, 120].map((x) => <rect key={x} x={x - 20} y={-40} width={40} height={80} rx={4} fill="#0B1522" stroke="#2D4560" />)}
+          <text y={-100} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={32}>THE DALLES, OREGON</text>
+        </g>
+        {/* power flowing from the dam to the building */}
+        {flow > 0 ? Array.from({length: 6}, (_, i) => {
+          const q = ((t * 0.9 + i / 6) % 1);
+          return <circle key={i} cx={lerp(580, 1100, q)} cy={lerp(470, 380, q) - Math.sin(q * Math.PI) * 60} r={9} fill={AMBER} opacity={flow} />;
+        }) : null}
+      </svg>
+      <Tag t={t} a={a + 0.3}>2006</Tag>
+    </Scene>
+  );
+}
+function S12({t, at, a, b, fps}) {  // Amazon rents computers by the hour: the cloud
+  const c = ease(t, at(12, 'cloud') - 0.3, 0.8);
+  const rent = at(12, 'Anyone') - 0.2;
+  return (
+    <Scene t={t} a={a} b={b}><Grid t={t} />
+      <svg width={W} height={H} style={{position: 'absolute'}}>
+        {Array.from({length: 7}, (_, i) => <Rack key={i} x={420 + i * 160} y={430} w={110} h={300} t={t} seed={i + 3} />)}
+        {/* users around the world plugging in */}
+        {Array.from({length: 10}, (_, i) => {
+          const k = clamp01((t - rent - i * 0.18) / 0.5);
+          const x = 160 + (i % 5) * 400, y = i < 5 ? 150 : 820;
+          return k > 0 ? <g key={i} opacity={k}><circle cx={x} cy={y} r={26} fill="#22303F" stroke={CYAN} strokeWidth={3} />
+            <line x1={x} y1={y + (i < 5 ? 26 : -26)} x2={960} y2={580} stroke={CYAN} strokeWidth={2} strokeDasharray="8 10" strokeDashoffset={-t * 60} opacity={0.6} /></g> : null;
+        })}
+        <g opacity={c} transform={`translate(960,330) scale(${0.8 + 0.2 * c})`}>
+          <path d="M -260 60 C -330 60 -340 -40 -270 -55 C -270 -140 -150 -170 -100 -110 C -60 -200 90 -200 120 -110 C 200 -160 300 -90 270 -20 C 340 -10 340 70 260 70 Z" fill="rgba(95,227,255,0.12)" stroke={CYAN} strokeWidth={6} />
+          <text y={20} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={64}>THE CLOUD</text>
+        </g>
+      </svg>
+      <Tag t={t} a={a + 0.3}>AMAZON · 2006</Tag>
+    </Scene>
+  );
+}
+function S13({t, a, b}) {  // Your photos, your emails, your videos moved into these buildings
+  return (
+    <Scene t={t} a={a} b={b}>
+      <Photo t={t} a={a} src="fs/summit.jpg" zoom={[1.04, 1.16]} dur={6} credit="Photo: Oak Ridge National Laboratory / Wikimedia Commons, CC BY 2.0" />
+      {Array.from({length: 18}, (_, i) => {
+        const s = a + 0.2 + i * 0.22;
+        const q = clamp01((t - s) / 1.4);
+        if (q <= 0 || q >= 1) return null;
+        const x0 = rnd(i) < 0.5 ? -80 : W + 80, y0 = 120 + rnd(i + 9) * 650;
+        const x = lerp(x0, 960, Easing.in(Easing.cubic)(q)), y = lerp(y0, 470, q);
+        return <svg key={i} width={120} height={120} viewBox="-60 -60 120 120" style={{position: 'absolute', left: x - 60, top: y - 60, transform: `scale(${1.2 - q})`, opacity: 1 - q * 0.6}}><Icon kind={i % 4} /></svg>;
+      })}
+    </Scene>
+  );
+}
+function Icon({kind}) {   // photo, email, video, music: white on a blue tile
+  return (
+    <g>
+      <rect x={-52} y={-52} width={104} height={104} rx={22} fill={['#2D7FF9', '#F0A030', '#E8455A', '#7B5CF5'][kind]} stroke={WHITE} strokeWidth={4} />
+      {kind === 0 ? <g fill="none" stroke={WHITE} strokeWidth={6}><rect x={-30} y={-22} width={60} height={44} rx={6} /><path d="M -26 18 L -6 -4 L 8 10 L 16 2 L 28 16" /><circle cx={14} cy={-10} r={5} fill={WHITE} /></g> : null}
+      {kind === 1 ? <g fill="none" stroke={WHITE} strokeWidth={6}><rect x={-32} y={-22} width={64} height={44} rx={5} /><path d="M -32 -20 L 0 6 L 32 -20" /></g> : null}
+      {kind === 2 ? <path d="M -16 -26 L 28 0 L -16 26 Z" fill={WHITE} /> : null}
+      {kind === 3 ? <g fill={WHITE}><circle cx={-14} cy={20} r={11} /><circle cx={20} cy={14} r={11} /><path d="M -5 20 L -5 -26 L 29 -32 L 29 14 L 23 14 L 23 -22 L 1 -18 L 1 20 Z" /></g> : null}
+    </g>
+  );
+}
+function S14({t, at, a, b, fps}) {  // ChatGPT, November 2022; ~100 million monthly users two months later
+  const cnt = clamp01((t - at(14, 'hundred') + 1.2) / 1.6);
+  const n = Math.round(100 * Easing.out(Easing.cubic)(cnt));
+  return (
+    <Scene t={t} a={a} b={b}><Grid t={t} />
+      <svg width={W} height={H} style={{position: 'absolute'}}>
+        <Phone x={600} y={455} s={1.3}>
+          <text x={0} y={-250} textAnchor="middle" fill={GREY} fontFamily={SMALL} fontSize={20} fontWeight={700}>CHATGPT · NOV 2022</text>
+          <Bubble x={135} y={-200} w={250} text={'Write me a poem|about the sea'} k={ease(t, a + 0.3, 0.4)} me />
+          <Bubble x={-135} y={-100} w={270} text={'The sea is wide,|the sea is deep...'} k={ease(t, a + 1.3, 0.4)} />
+        </Phone>
+        <g transform="translate(1320,420)" opacity={ease(t, at(14, 'About') - 0.3, 0.5)}>
+          <text textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={170}>~{n}M</text>
+          <text y={70} textAnchor="middle" fill={GREY} fontFamily={SMALL} fontWeight={800} fontSize={30} letterSpacing={2}>MONTHLY USERS</text>
+          <text y={118} textAnchor="middle" fill={AMBER} fontFamily={SMALL} fontWeight={800} fontSize={30} letterSpacing={2}>ABOUT 2 MONTHS IN (ESTIMATE)</text>
+        </g>
+      </svg>
+    </Scene>
+  );
+}
+function S15({t, at, a, b}) {  // AI needs far more computing... the race to build bigger data centers
+  const race = at(15, 'race') - 0.2;
+  const cols = 3 + Math.floor(clamp01((t - race) / 3.2) * 11);
+  return (
+    <Scene t={t} a={a} b={b}><Grid t={t} />
+      <svg width={W} height={H} style={{position: 'absolute'}}>
+        {Array.from({length: 14}, (_, i) => {
+          const on = i < cols;
+          const k = on ? clamp01((t - race - (i - 3) * 0.28) / 0.4) : 0;
+          const x = 960 + (i - 6.5) * 128;
+          return (i < 3 || k > 0) ? <g key={i} opacity={i < 3 ? 1 : k} transform={`translate(0,${(1 - (i < 3 ? 1 : k)) * 40})`}><Rack x={x - 50} y={300} w={100} h={360} t={t} seed={i + 11} /></g> : null;
+        })}
+        <line x1={120} y1={680} x2={1800} y2={680} stroke="#2A3A50" strokeWidth={4} />
+      </svg>
+      <Tag t={t} a={race}>THE RACE TO BUILD</Tag>
+    </Scene>
+  );
+}
+function S16({t, a, b}) {  // But what is actually inside one of these buildings?
+  return (
+    <Scene t={t} a={a} b={b}>
+      <Photo t={t} a={a} src="fs/frontier.jpg" zoom={[1.0, 1.3]} origin="50% 50%" dur={6} credit="Photo: Oak Ridge National Laboratory / Wikimedia Commons, CC BY 2.0" />
+    </Scene>
+  );
+}
+
+const SCENES = [S0, S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16];
+export const DcHistory1 = ({lines = [], words = [], seconds = 151}) => {
+  const {fps} = useVideoConfig();
+  const t = useCurrentFrame() / fps;
+  const at = makeAt(lines);
+  const T = (i) => (lines[i] ? lines[i].t0 - 0.25 : seconds);
+  return (
+    <AbsoluteFill style={{background: BG}}>
+      {SCENES.map((C, i) => {
+        const a = i ? T(i) : 0, b = i < SCENES.length - 1 ? T(i + 1) : seconds + 1;
+        return t >= a - XF && t < b + XF ? <C key={i} t={t} at={at} fps={fps} a={a} b={b} /> : null;
+      })}
+      {/* no fade at the end: Bassel 11:40, the four chapters are one continuous film */}
+    </AbsoluteFill>
+  );
+};
