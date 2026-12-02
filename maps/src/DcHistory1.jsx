@@ -66,6 +66,28 @@ function Film({t, a, src, from = 0, zoom = [1.02, 1.1], credit, dur = 8, origin 
     </AbsoluteFill>
   );
 }
+const VARIANTS = [null, {zoom: [1.55, 1.4], origin: '28% 38%'}, {zoom: [1.4, 1.55], origin: '72% 62%'}, {zoom: [1.6, 1.45], origin: '60% 30%'}];
+function Slides({t, a, b, pics, each = 2.5}) {   // a new picture every `each` s; when the line is longer, the same pictures come back in new crops
+  const n = pics.length;
+  const idx = Math.max(0, Math.floor((t - a) / each));
+  const at0 = (k) => {
+    const P = pics[k % n], v = VARIANTS[Math.floor(k / n) % VARIANTS.length];
+    return v ? {...P, zoom: v.zoom, origin: v.origin} : {...P, zoom: P.zoom || (k % 2 ? [1.14, 1.02] : [1.02, 1.14])};
+  };
+  const P = at0(idx), a0 = a + idx * each;
+  const k = ease(t, a0, 0.18, Easing.linear);
+  const Q = idx > 0 ? at0(idx - 1) : null;
+  return (
+    <AbsoluteFill>
+      {Q && k < 1 ? <Photo t={t} a={a0 - each} src={Q.src} zoom={Q.zoom} origin={Q.origin} pos={Q.pos} dur={each + 0.2} credit={Q.credit} /> : null}
+      <AbsoluteFill style={{opacity: idx ? k : 1}}>
+        <Photo t={t} a={a0} src={P.src} zoom={P.zoom} origin={P.origin} pos={P.pos} dur={each + 0.2} credit={P.credit} />
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+}
+const CC = (who, lic = 'CC BY 2.0') => `Photo: ${who} / Wikimedia Commons, ${lic}`;
+const ARMY = 'Photo: US Army / Wikimedia Commons, public domain', ORNL = CC('Oak Ridge National Laboratory');
 const Credit = ({text}) => (
   <div style={{position: 'absolute', right: 22, top: 18, fontFamily: SMALL, fontSize: 19, color: '#ffffffc0', textShadow: '0 1px 4px #000'}}>{text}</div>
 );
@@ -132,7 +154,7 @@ function Rack({x, y, w = 90, h = 260, t, seed = 0, lit = 1}) {
 
 // ---------- scenes (one per line of the voice) ----------
 function S0({t, at, a, b, fps}) {  // You type a question into an AI, and a second later, the answer appears.
-  const q = 'How do data centers work?';
+  const q = 'How do data|centers work?';
   const typed = q.slice(0, Math.floor(clamp01((t - a - 0.2) / 1.6) * q.length));
   const ans = ease(t, at(0, 'answer') - 0.1, 0.4);
   const dots = t > a + 1.9 && ans <= 0 ? '• • •'.slice(0, 1 + (Math.floor(t * 4) % 3) * 2) : '';
@@ -141,7 +163,7 @@ function S0({t, at, a, b, fps}) {  // You type a question into an AI, and a seco
       <svg width={W} height={H} style={{position: 'absolute'}}>
         <Phone x={960} y={455} s={1.3 + 0.03 * clamp01((t - a) / 5)}>
           <text x={0} y={-250} textAnchor="middle" fill={GREY} fontFamily={SMALL} fontSize={20} fontWeight={700}>AI ASSISTANT</text>
-          <Bubble x={135} y={-200} w={270} text={typed + (typed.length < q.length && Math.floor(t * 3) % 2 ? '|' : '')} k={t > a + 0.2 ? 1 : 0} me />
+          <Bubble x={135} y={-200} w={200} text={typed + (typed.length < q.length && Math.floor(t * 3) % 2 ? '_' : '')} k={t > a + 0.2 ? 1 : 0} me />
           {dots ? <text x={-130} y={-90} fill={GREY} fontFamily={SMALL} fontSize={30}>{dots}</text> : null}
           <Bubble x={-135} y={-120} w={270} text={'Inside a data center,|thousands of servers|work together, cooled|and powered day and|night...'} k={ans} />
         </Phone>
@@ -152,8 +174,12 @@ function S0({t, at, a, b, fps}) {  // You type a question into an AI, and a seco
 function S1({t, at, a, b}) {  // ...comes from a building you will probably never see...
   return (
     <Scene t={t} a={a} b={b}>
-      <Photo t={t} a={a} src="fs/dc/google-council-bluffs.jpg" zoom={[1.0, 1.16]} origin="45% 55%" dur={10} credit="Photo: Chad Davis / Wikimedia Commons, CC BY 2.0" />
-      <Tag t={t} a={at(1, 'building') - 0.2}>A GOOGLE DATA CENTER · IOWA</Tag>
+      <Slides t={t} a={a} b={b} pics={[
+        {src: 'fs/dc/google-council-bluffs.jpg', credit: CC('Chad Davis'), zoom: [1.0, 1.1]},
+        {src: 'fs/dc/google-council-bluffs.jpg', credit: CC('Chad Davis'), zoom: [1.9, 1.7], origin: '45% 60%'},
+        {src: 'fs/dc/kraken-1.jpg', credit: ORNL},
+        {src: 'fs/dc/jaguar-2.jpg', credit: ORNL}]} />
+      <Tag t={t} a={at(1, 'building') - 0.2} until={a + 4.8}>A GOOGLE DATA CENTER · IOWA</Tag>
     </Scene>
   );
 }
@@ -163,7 +189,10 @@ function S2({t, at, a, b, fps}) {  // These buildings are called data centers. .
   const R = 230, C = 2 * Math.PI * R;
   return (
     <Scene t={t} a={a} b={b}>
-      <Photo t={t} a={a} src="fs/dc/server-room-tna.jpg" zoom={[1.18, 1.02]} dur={8} credit="Photo: The National Archives (UK) / Wikimedia Commons, CC BY 3.0" />
+      <Slides t={t} a={a} b={b} pics={[
+        {src: 'fs/dc/server-room-tna.jpg', credit: CC('The National Archives (UK)', 'CC BY 3.0')},
+        {src: 'fs/dc/datacenter-pd.jpg', credit: 'Photo: Wikimedia Commons, public domain'},
+        {src: 'fs/dc/datacenter-racks.jpg', credit: CC('Carl Lender')}]} />
       <AbsoluteFill style={{background: 'rgba(6,11,20,0.72)', opacity: ease(t, at(2, 'Together') - 0.3, 0.5)}} />
       {showRing ? (
         <svg width={W} height={H} style={{position: 'absolute'}}>
@@ -211,38 +240,82 @@ function S3({t, a, b}) {  // So how did we get here?
   );
 }
 function S4({t, at, a, b, fps}) {  // ENIAC, 1946
-  const sw = at(4, 'weighed') - 0.2;
+  const lay = at(4, 'entire') - 0.3;
   return (
     <Scene t={t} a={a} b={b}>
-      {t < sw + 3.2
-        ? <Photo t={t} a={a} src="fs/dc/eniac-beck-snyder.jpg" zoom={[1.02, 1.12]} origin="30% 50%" dur={9} credit="Photo: US Army / Wikimedia Commons, public domain" />
-        : <Photo t={t} a={sw + 3.2} src="fs/dc/eniac-tube.jpg" fit="cover" pos="50% 30%" zoom={[1.05, 1.18]} origin="60% 35%" dur={8} credit="Photo: US Army / Wikimedia Commons, public domain" />}
-      <Tag t={t} a={a + 0.3}>ENIAC · PHILADELPHIA · 1946</Tag>
+      <Slides t={t} a={a} b={lay} pics={[
+        {src: 'fs/dc/eniac-classic.jpg', credit: ARMY},
+        {src: 'fs/dc/eniac-arl-01.png', credit: ARMY},
+        {src: 'fs/dc/eniac-beck-snyder.jpg', credit: ARMY},
+        {src: 'fs/dc/eniac-arl-02.png', credit: ARMY, pos: '50% 35%'},
+        {src: 'fs/dc/eniac-tube.jpg', credit: ARMY, pos: '50% 30%'},
+        {src: 'fs/dc/eniac-arl-04.png', credit: ARMY}]} />
+      <Tag t={t} a={a + 0.3} until={lay - 0.2}>ENIAC · PHILADELPHIA · 1946</Tag>
       <Chip t={t} a={at(4, 'thirty') - 0.05} x={1580} y={360} fps={fps}>~30 TONS</Chip>
       <Chip t={t} a={at(4, 'eighteen') - 0.05} x={1580} y={480} fps={fps} color={AMBER}>~18,000 TUBES</Chip>
-      <Chip t={t} a={at(4, 'room') - 0.05} x={1580} y={600} fps={fps} color={WHITE}>A WHOLE ROOM</Chip>
+      {t > lay ? <AbsoluteFill style={{opacity: ease(t, lay, 0.35, Easing.linear)}}><EniacRoom t={t} a={lay} /></AbsoluteFill> : null}
     </Scene>
   );
 }
-function S5({t, a, b}) {  // And that idea, a room built around a computer, never went away.
-  const k = ease(t, a, 1.2, Easing.inOut(Easing.cubic));
+// ENIAC's room, seen from above (simplified): about 40 panels in a U along the walls, the portable function tables and the IBM card
+// machines in the middle. Labels only, nothing spoken (Bassel 13:12). Panels per Penn / the Army's ENIAC description.
+const ROOM_PARTS = [
+  {n: 'INITIATING UNIT', side: 'L', k: 0}, {n: 'CYCLING UNIT', side: 'L', k: 1}, {n: 'MASTER PROGRAMMER', side: 'L', k: 2},
+  {n: '20 ACCUMULATORS', side: 'B', k: 0, wide: true}, {n: 'MULTIPLIER', side: 'B', k: 1}, {n: 'DIVIDER & SQUARE ROOT', side: 'R', k: 0},
+  {n: 'CONSTANT TRANSMITTER', side: 'R', k: 1}, {n: 'FUNCTION TABLES', side: 'M', k: 0}, {n: 'IBM CARD MACHINES', side: 'M', k: 1},
+];
+function EniacRoom({t, a}) {
+  const X0 = 230, X1 = 1690, Y0 = 120, Y1 = 830;   // the room: about 30 x 50 feet
+  const pan = (side, i) => {   // the panel strip for a part
+    if (side === 'L') return [X0 + 24, Y0 + 50 + i * 190, 60, 160];
+    if (side === 'R') return [X1 - 84, Y0 + 50 + i * 250, 60, 220];
+    if (side === 'B') return i === 0 ? [X0 + 110, Y1 - 84, 820, 60] : [X0 + 970, Y1 - 84, 300, 60];
+    return i === 0 ? [X0 + 470, Y0 + 300, 230, 80] : [X0 + 760, Y0 + 300, 230, 80];
+  };
+  const lab = (side, i, x, y, w, h) => side === 'L' ? [x + w + 18, y + h / 2, 'start'] : side === 'R' ? [x - 18, y + h / 2, 'end'] : side === 'B' ? [x + w / 2, y - 22, 'middle'] : [x + w / 2, y + h + 40, 'middle'];
   return (
-    <Scene t={t} a={a} b={b}><Grid t={t} />
+    <AbsoluteFill style={{background: BG}}>
+      <Grid t={t} o={0.25} />
       <svg width={W} height={H} style={{position: 'absolute'}}>
-        {/* a room with a computer in it, the room drawn round it */}
-        <g transform="translate(960,470)" opacity={k}>
-          <rect x={-420} y={-250} width={840} height={440} fill="none" stroke={CYAN} strokeWidth={5} strokeDasharray={`${2600 * k} 2600`} />
-          <line x1={-420} y1={190} x2={420} y2={190} stroke="#2A3A50" strokeWidth={4} />
-          {[-300, -150, 0, 150, 300].map((x, i) => <Rack key={i} x={x - 55} y={-150} w={110} h={320} t={t} seed={i} lit={0.5} />)}
-        </g>
+        <rect x={X0} y={Y0} width={X1 - X0} height={Y1 - Y0} fill="#0B1626" stroke={GREY} strokeWidth={5} strokeDasharray={`${3400 * ease(t, a, 1.0)} 3400`} />
+        <text x={(X0 + X1) / 2} y={Y0 - 26} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={36} opacity={ease(t, a + 0.3, 0.5)}>ENIAC'S ROOM · PHILADELPHIA</text>
+        <text x={(X0 + X1) / 2} y={Y1 + 40} textAnchor="middle" fill={GREY} fontFamily={SMALL} fontWeight={700} fontSize={22} letterSpacing={2} opacity={ease(t, a + 0.3, 0.5)}>SEEN FROM ABOVE · SIMPLIFIED · ABOUT 9 x 15 METRES</text>
+        {ROOM_PARTS.map((P, i) => {
+          const k = ease(t, a + 0.6 + i * 0.32, 0.35);
+          if (k <= 0) return null;
+          const [x, y, w, h] = pan(P.side, P.k);
+          const [lx, ly, an] = lab(P.side, P.k, x, y, w, h);
+          const col = P.side === 'M' ? AMBER : CYAN;
+          return (
+            <g key={P.n} opacity={k}>
+              <rect x={x} y={y} width={w} height={h} rx={4} fill={col + '33'} stroke={col} strokeWidth={3} />
+              {Array.from({length: Math.max(2, Math.round((w > h ? w : h) / 26))}, (_, j) => w > h
+                ? <line key={j} x1={x + 13 + j * 26} y1={y + 6} x2={x + 13 + j * 26} y2={y + h - 6} stroke={col} strokeWidth={1.5} opacity={0.5} />
+                : <line key={j} x1={x + 6} y1={y + 13 + j * 26} x2={x + w - 6} y2={y + 13 + j * 26} stroke={col} strokeWidth={1.5} opacity={0.5} />)}
+              <text x={lx} y={ly + 10} textAnchor={an} fill={WHITE} fontFamily={BIG} fontSize={28}>{P.n}</text>
+            </g>
+          );
+        })}
       </svg>
+    </AbsoluteFill>
+  );
+}
+function S5({t, at, a, b}) {  // And that idea, a room built around a computer, never went away.
+  return (
+    <Scene t={t} a={a} b={b} fadeIn={false}>
+      <EniacRoom t={t} a={at(4, 'entire') - 0.3} />
     </Scene>
   );
 }
 function S6({t, at, a, b, fps}) {  // 1960s mainframes, IBM System/360
   return (
     <Scene t={t} a={a} b={b}>
-      <Photo t={t} a={a} src="fs/dc/ibm-360.png" zoom={[2.02, 2.12]} origin="100% 0%" dur={12} credit="Photo: IBM System/360 / Wikimedia Commons, public domain" />
+      <Slides t={t} a={a} b={b} pics={[
+        {src: 'fs/dc/ibm-360.png', zoom: [2.02, 2.14], origin: '100% 0%', credit: 'Photo: Wikimedia Commons, public domain'},
+        {src: 'fs/dc/ibm-360.png', zoom: [2.14, 2.02], origin: '0% 0%', credit: 'Photo: Wikimedia Commons, public domain'},
+        {src: 'fs/dc/ibm-360-controls.png', credit: 'Photo: John Sauter / Wikimedia Commons, public domain'},
+        {src: 'fs/dc/ibm-360.png', zoom: [2.02, 2.14], origin: '100% 100%', credit: 'Photo: Wikimedia Commons, public domain'},
+        {src: 'fs/dc/ibm-360.png', zoom: [2.14, 2.02], origin: '0% 100%', credit: 'Photo: Wikimedia Commons, public domain'}]} />
       <Tag t={t} a={a + 0.3}>THE 1960s · MAINFRAMES</Tag>
       <Chip t={t} a={at(6, 'cooled') - 0.05} x={420} y={760} fps={fps} size={34}>COOLED ROOMS</Chip>
       <Chip t={t} a={at(6, 'raised') - 0.05} x={860} y={760} fps={fps} size={34} color={AMBER}>RAISED FLOORS</Chip>
@@ -304,24 +377,29 @@ function S9({t, at, a, b}) {  // servers: offices and closets, then shared build
   const shared = at(9, 'renting') - 0.2, gen = at(9, 'backup') - 0.3;
   return (
     <Scene t={t} a={a} b={b}>
-      {t < shared
-        ? <Photo t={t} a={a} src="fs/dc/server-room.jpg" zoom={[1.0, 1.1]} origin="55% 50%" dur={9} credit="Photo: Carl Lender / Wikimedia Commons, CC BY 2.0" />
-        : t < gen
-          ? <Photo t={t} a={shared} src="fs/dc/centaur-server-room.jpg" zoom={[1.02, 1.14]} origin="50% 50%" dur={6} credit="Photo: VIA Gallery / Wikimedia Commons, CC BY 2.0" />
-          : <Photo t={t} a={gen} src="fs/dc/backup-generator.jpg" zoom={[1.0, 1.1]} origin="40% 55%" dur={6} credit="Photo: Jemimus / Wikimedia Commons, CC BY 2.0" />}
+      {t < shared ? <Slides t={t} a={a} b={shared} pics={[
+        {src: 'fs/dc/server-room.jpg', credit: CC('Carl Lender')},
+        {src: 'fs/dc/server-room.jpg', zoom: [1.8, 1.65], origin: '75% 35%', credit: CC('Carl Lender')}]} />
+        : t < gen ? <Slides t={t} a={shared} b={gen} pics={[
+          {src: 'fs/dc/centaur-server-room.jpg', credit: CC('VIA Gallery')},
+          {src: 'fs/dc/centaur-server-room.jpg', zoom: [1.7, 1.55], origin: '35% 50%', credit: CC('VIA Gallery')}]} />
+        : <Slides t={t} a={gen} b={b} pics={[
+          {src: 'fs/dc/backup-generator.jpg', credit: CC('Jemimus')},
+          {src: 'fs/dc/backup-generator.jpg', zoom: [1.7, 1.55], origin: '45% 60%', credit: CC('Jemimus')}]} />}
       <Tag t={t} a={a + 0.2} until={shared - 0.2}>A SERVER ROOM</Tag>
       <Tag t={t} a={shared + 0.2} until={gen - 0.2}>SHARED SERVER BUILDINGS</Tag>
       <Tag t={t} a={gen + 0.2}>BACKUP POWER</Tag>
     </Scene>
   );
 }
-function S10({t, at, a, b}) {  // Google's homemade servers
-  const sw = at(10, 'stacked') - 0.2;
+function S10({t, a, b}) {  // Google's homemade servers
   return (
     <Scene t={t} a={a} b={b}>
-      {t < sw
-        ? <Photo t={t} a={a} src="fs/dc/google-corkboard.jpg" zoom={[1.02, 1.14]} origin="50% 40%" dur={6} credit="Photo: Marcin Wichary / Wikimedia Commons, CC BY 2.0" />
-        : <Photo t={t} a={sw} src="fs/dc/google-first-server.jpg" fit="cover" pos="50% 35%" zoom={[1.0, 1.1]} origin="50% 30%" dur={6} credit="Photo: Steve Jurvetson / Wikimedia Commons, CC BY 2.0" />}
+      <Slides t={t} a={a} b={b} pics={[
+        {src: 'fs/dc/google-corkboard.jpg', credit: CC('Marcin Wichary')},
+        {src: 'fs/dc/google-first-server-pitti.jpg', pos: '50% 40%', credit: CC('Erik Pitti')},
+        {src: 'fs/dc/google-first-server.jpg', pos: '50% 35%', credit: CC('Steve Jurvetson')},
+        {src: 'fs/dc/google-corkboard.jpg', zoom: [1.9, 1.75], origin: '40% 45%', credit: CC('Marcin Wichary')}]} />
       <Tag t={t} a={a + 0.3}>GOOGLE'S EARLY SERVERS · LATE 1990s</Tag>
     </Scene>
   );
@@ -384,7 +462,7 @@ function S12({t, at, a, b, fps}) {  // Amazon rents computers by the hour: the c
 function S13({t, a, b}) {  // Your photos, your emails, your videos moved into these buildings
   return (
     <Scene t={t} a={a} b={b}>
-      <Photo t={t} a={a} src="fs/summit.jpg" zoom={[1.04, 1.16]} dur={6} credit="Photo: Oak Ridge National Laboratory / Wikimedia Commons, CC BY 2.0" />
+      <Slides t={t} a={a} b={b} pics={[{src: 'fs/summit.jpg', credit: ORNL}, {src: 'fs/dc/summit-2.jpg', credit: ORNL}]} />
       {Array.from({length: 18}, (_, i) => {
         const s = a + 0.2 + i * 0.22;
         const q = clamp01((t - s) / 1.4);
@@ -429,26 +507,34 @@ function S14({t, at, a, b, fps}) {  // ChatGPT, November 2022; ~100 million mont
 }
 function S15({t, at, a, b}) {  // AI needs far more computing... the race to build bigger data centers
   const race = at(15, 'race') - 0.2;
-  const cols = 3 + Math.floor(clamp01((t - race) / 3.2) * 11);
+  if (t >= race + 1.6) {
+    return (
+      <Scene t={t} a={a} b={b}>
+        <Slides t={t} a={race + 1.6} b={b} each={2.2} pics={[{src: 'fs/dc/titan-1.jpg', credit: ORNL}, {src: 'fs/dc/kraken-2.jpg', credit: ORNL}, {src: 'fs/dc/titan-2.jpg', credit: ORNL}]} />
+        <Tag t={t} a={race + 1.8}>THE RACE TO BUILD</Tag>
+      </Scene>
+    );
+  }
+  const z = 1 + 0.25 * clamp01((t - a) / (race + 1.6 - a));
   return (
     <Scene t={t} a={a} b={b}><Grid t={t} />
       <svg width={W} height={H} style={{position: 'absolute'}}>
-        {Array.from({length: 14}, (_, i) => {
-          const on = i < cols;
-          const k = on ? clamp01((t - race - (i - 3) * 0.28) / 0.4) : 0;
-          const x = 960 + (i - 6.5) * 128;
-          return (i < 3 || k > 0) ? <g key={i} opacity={i < 3 ? 1 : k} transform={`translate(0,${(1 - (i < 3 ? 1 : k)) * 40})`}><Rack x={x - 50} y={300} w={100} h={360} t={t} seed={i + 11} /></g> : null;
-        })}
-        <line x1={120} y1={680} x2={1800} y2={680} stroke="#2A3A50" strokeWidth={4} />
+        <g transform={`translate(960,480) scale(${z}) translate(-960,-480)`}>
+          {Array.from({length: 14}, (_, i) => {
+            const k = i < 3 ? 1 : clamp01((t - a - 0.6 - (i - 3) * 0.12) / 0.3);
+            const x = 960 + (i - 6.5) * 128;
+            return k > 0 ? <g key={i} opacity={k} transform={`translate(0,${(1 - k) * 60})`}><Rack x={x - 50} y={300} w={100} h={360} t={t} seed={i + 11} /></g> : null;
+          })}
+          <line x1={120} y1={680} x2={1800} y2={680} stroke="#2A3A50" strokeWidth={4} />
+        </g>
       </svg>
-      <Tag t={t} a={race}>THE RACE TO BUILD</Tag>
     </Scene>
   );
 }
 function S16({t, a, b}) {  // But what is actually inside one of these buildings?
   return (
     <Scene t={t} a={a} b={b}>
-      <Photo t={t} a={a} src="fs/frontier.jpg" zoom={[1.0, 1.3]} origin="50% 50%" dur={6} credit="Photo: Oak Ridge National Laboratory / Wikimedia Commons, CC BY 2.0" />
+      <Slides t={t} a={a} b={b} each={2.4} pics={[{src: 'fs/frontier.jpg', credit: ORNL, zoom: [1.0, 1.18]}, {src: 'fs/dc/jaguar-2.jpg', credit: ORNL, zoom: [1.5, 1.8], origin: '40% 55%'}]} />
     </Scene>
   );
 }
