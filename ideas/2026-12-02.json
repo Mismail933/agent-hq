@@ -1,0 +1,118 @@
+{
+ "date": "2026-12-02",
+ "focus": "ui",
+ "note": "No new idea today. I looked at the office page (ui) and at the daily sources. Nothing changed that we need to act on: Claude Code is at 2.1.334 and the API notes only added Managed Agents on Bedrock. Haiku 4.5 still has no retirement notice.",
+ "research": {
+  "searches": 5,
+  "pages_read": 8,
+  "minutes": 12,
+  "questions": [
+   "Is there a proven pattern for a 'waiting for you' approval inbox that our Today page (waitsOf/hqWaits) is missing?",
+   "Did any Claude Code change in 2.1.331-2.1.334 touch the claude -p flags our workers.py uses?",
+   "Did Anthropic or YouTube announce anything new since 2026-12-01 that needs a change?"
+  ],
+  "gaps": [
+   "Fewer searches than the 15 my job sheet asks for: I ran 5 and opened 8 pages, so this run is lighter than usual.",
+   "Did not open the office.html code against the approval-card advice, so no UI idea is grounded in our code.",
+   "No canvas-specific accessibility source found for the 3D office canvas.",
+   "Did not re-open YouTube Help pages today; the 1 Feb 2027 rules are unchanged in the press I saw."
+  ]
+ },
+ "new_today": [
+  "Claude Code 2.1.334: claude -p --resume no longer fails silently on session titles with a colon; auto-compact default moved near 400K on 1M models, including -p runs; __SYSTEM_PROMPT_DYNAMIC_BOUNDARY__ in --system-prompt gives text above it its own cache breakpoint on some providers (not obviously our setup).",
+  "API 2026-12-01: Claude Managed Agents beta on Amazon Bedrock. We do not use it.",
+  "Haiku 4.5: Anthropic's page still lists it Active with 'not sooner than 15 Oct 2026'; no notice yet; a retirement needs 60 days notice (B source, search snippet)."
+ ],
+ "checked": [
+  {
+   "title": "Claude Code CHANGELOG",
+   "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+   "tier": "A",
+   "result": "used",
+   "why": "2.1.334 is new since 2.1.333; nothing breaks workers.py"
+  },
+  {
+   "title": "Claude API release notes",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "only 2026-12-01 Managed Agents on Bedrock"
+  },
+  {
+   "title": "Anthropic news",
+   "url": "https://www.anthropic.com/news",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "latest titled item is the 2026-11-20 IPO closing"
+  },
+  {
+   "title": "GitHub search: claude code subagents skills",
+   "url": "https://api.github.com/search/repositories?q=claude+code+subagents+skills",
+   "tier": "A",
+   "result": "used",
+   "why": "lot-map and wshobson/agents; nothing needed"
+  },
+  {
+   "title": "GitHub search: faceless YouTube Shorts",
+   "url": "https://api.github.com/search/repositories?q=youtube+shorts+faceless+video+automation",
+   "tier": "A",
+   "result": "rejected",
+   "why": "tiny repos (0-61 stars), mostly no licence"
+  },
+  {
+   "title": "GitHub search: token cost / prompt caching",
+   "url": "https://api.github.com/search/repositories?q=llm+token+cost+reduction+prompt+caching",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "query returned 0 results"
+  },
+  {
+   "title": "alexeyw/lot-map README",
+   "url": "https://github.com/alexeyw/lot-map",
+   "tier": "A",
+   "result": "rejected",
+   "why": "MIT live map of Claude Code sessions; ours run headless with no chat view"
+  },
+  {
+   "title": "Show the agent's evidence before asking for one-click approval",
+   "url": "https://dev.to/haaaaaley/show-the-agents-evidence-before-asking-for-one-click-approval-1g7d",
+   "tier": "C",
+   "result": "rejected",
+   "why": "opinion, no measured data, product outreach; matches what our cards already show (Israa's verdict beside each script)"
+  },
+  {
+   "title": "Search: YouTube Shorts policy Dec 2026",
+   "url": "https://www.tubefilter.com/2026/08/10/youtube-partner-program-ad-eligibility-requirements-shorts/",
+   "tier": "B",
+   "result": "nothing new",
+   "why": "same 1 Feb 2027 rules already in my 12-01 report"
+  },
+  {
+   "title": "Search: Haiku 4.5 deprecation",
+   "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "still no retirement notice; seen only through search snippet"
+  },
+  {
+   "title": "Search: approval inbox / HITL UI patterns",
+   "url": "https://developers.cloudflare.com/agents/concepts/agentic-patterns/human-in-the-loop/",
+   "tier": "B",
+   "result": "nothing new",
+   "why": "generic patterns we already follow: one inbox, evidence on the card, stop button always visible"
+  }
+ ],
+ "repo_watch": [
+  {
+   "name": "alexeyw/lot-map",
+   "url": "https://github.com/alexeyw/lot-map",
+   "licence": "MIT",
+   "stars": 1229,
+   "last_commit": "2026-12-01",
+   "verdict": "skip",
+   "fit": "live view of Claude Code tool calls beside the chat",
+   "why": "makes no network calls, but our workers run one-shot with no chat to sit beside; one maintainer"
+  }
+ ],
+ "ideas": []
+}

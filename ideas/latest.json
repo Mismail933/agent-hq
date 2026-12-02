@@ -1,31 +1,27 @@
 {
- "date": "2026-12-01",
- "focus": "results",
- "note": "No new idea today. The two things I found were already in my earlier reports: moving the backup Atlas from Haiku 4.5 to Haiku 5.5 (10-08 and 11-08, not decided yet, settings.py still says haiku-4-5) and YouTube's 1 Feb 2027 money rules (10-08). New today: YouTube's own blog now confirms the Feb 2027 rules (A source), and Anthropic's deprecation page shows Haiku 4.5 is past its 'not sooner than 15 Oct 2026' date, so a retirement notice (60 days) could come at any time. Nothing breaks today: Sonnet 4.5, retired on 30 Nov, is not used anywhere in our code.",
+ "date": "2026-12-02",
+ "focus": "ui",
+ "note": "No new idea today. I looked at the office page (ui) and at the daily sources. Nothing changed that we need to act on: Claude Code is at 2.1.334 and the API notes only added Managed Agents on Bedrock. Haiku 4.5 still has no retirement notice.",
  "research": {
-  "searches": 15,
-  "pages_read": 9,
-  "minutes": 20,
+  "searches": 5,
+  "pages_read": 8,
+  "minutes": 12,
   "questions": [
-   "Did Claude Code, the API or Anthropic ship anything since 11-27 that touches claude -p, --json-schema, sessions or routines?",
-   "Does any model we call (settings.py MODELS/PRICES) have a retirement date that hits us?",
-   "Did YouTube change Shorts or Partner Program rules in a way that changes what Omar or Calina should do for the channel?",
-   "Is there a safely licensed, healthy repo that replaces something we built?"
+   "Is there a proven pattern for a 'waiting for you' approval inbox that our Today page (waitsOf/hqWaits) is missing?",
+   "Did any Claude Code change in 2.1.331-2.1.334 touch the claude -p flags our workers.py uses?",
+   "Did Anthropic or YouTube announce anything new since 2026-12-01 that needs a change?"
   ],
   "gaps": [
-   "The YouTube blog post has no wording on originality or inauthentic content; the July 2026 'inauthentic content' clarification only has press coverage (tubefilter, TechCrunch: B), no YouTube page opened.",
-   "Shorts retention benchmarks (e.g. '80%', 'swipe in first 2 s') are creator-blog claims only; no YouTube source found.",
-   "No repo read beyond its search line (licence, issues not opened), so none is rated candidate.",
-   "Claude Code 2.1.329 section was cut off in the fetch."
+   "Fewer searches than the 15 my job sheet asks for: I ran 5 and opened 8 pages, so this run is lighter than usual.",
+   "Did not open the office.html code against the approval-card advice, so no UI idea is grounded in our code.",
+   "No canvas-specific accessibility source found for the 3D office canvas.",
+   "Did not re-open YouTube Help pages today; the 1 Feb 2027 rules are unchanged in the press I saw."
   ]
  },
  "new_today": [
-  "Claude Code 2.1.333: fixes lost piped output at the end of a successful claude -p run (waits up to 30 s); SDK sessions end background jobs once the host is gone; --allowedTools/--tools may refuse to launch with a list given as several values, use one quoted value (check workers.py's command line).",
-  "Claude Code 2.1.330: -p exits 1 (not silent 0) when output goes to a full disk; --json-schema turns no longer fail when many MCP tools have bad schemas; recurring scheduled tasks run up to 30 days (new ones).",
-  "Claude Code 2.1.332: routines renamed 'cloud scheduled tasks' in the UI (/routines still works); MCP-server skills beta.",
-  "API 2026-11-30: Sonnet 4.5 retired; fast mode removed for Opus 4.8. We use neither.",
-  "YouTube blog: from 1 Feb 2027 new YPP applicants need 8,000 h or 20M Shorts views (90 days); Shorts revenue needs 10M qualified Shorts views in a rolling 90 days; split 55% long / 45% Shorts; existing members not affected by the entry bar.",
-  "Press: re-uploaded Shorts lose reach since 1 Oct 2026 (TeamYouTube); our own original animation is not the target (B)."
+  "Claude Code 2.1.334: claude -p --resume no longer fails silently on session titles with a colon; auto-compact default moved near 400K on 1M models, including -p runs; __SYSTEM_PROMPT_DYNAMIC_BOUNDARY__ in --system-prompt gives text above it its own cache breakpoint on some providers (not obviously our setup).",
+  "API 2026-12-01: Claude Managed Agents beta on Amazon Bedrock. We do not use it.",
+  "Haiku 4.5: Anthropic's page still lists it Active with 'not sooner than 15 Oct 2026'; no notice yet; a retirement needs 60 days notice (B source, search snippet)."
  ],
  "checked": [
   {
@@ -33,103 +29,89 @@
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
    "tier": "A",
    "result": "used",
-   "why": "2.1.333 is new since 11-27; nothing that breaks our claude -p use"
+   "why": "2.1.334 is new since 2.1.333; nothing breaks workers.py"
   },
   {
    "title": "Claude API release notes",
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
    "tier": "A",
-   "result": "used",
-   "why": "Sonnet 4.5 retired 30 Nov, Opus 4.8 fast mode removed; neither used by us"
+   "result": "nothing new",
+   "why": "only 2026-12-01 Managed Agents on Bedrock"
   },
   {
    "title": "Anthropic news",
    "url": "https://www.anthropic.com/news",
    "tier": "A",
    "result": "nothing new",
-   "why": "IPO items; last model news Fable 5.2 on 9 Nov"
-  },
-  {
-   "title": "Model deprecations",
-   "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-   "tier": "A",
-   "result": "used",
-   "why": "Haiku 4.5 'not sooner than 15 Oct 2026' (past); Opus 4.5 retires 22 Jan 2027; we use Haiku 4.5 only for backup Atlas"
-  },
-  {
-   "title": "API pricing",
-   "url": "https://platform.claude.com/docs/en/about-claude/pricing",
-   "tier": "A",
-   "result": "used",
-   "why": "Haiku 5.5 $0.10/$0.50 (prompts <=100k), Haiku 4.5 $1/$5; our PRICES_PER_MTOK has no haiku-5-5 key"
-  },
-  {
-   "title": "Haiku 5.5 migration guide",
-   "url": "https://platform.claude.com/docs/en/models/haiku-5-5/migration-guide",
-   "tier": "A",
-   "result": "used",
-   "why": "no prefill, no temperature/top_p/top_k, thinking blocks first, ~30% more tokens; llm.py uses none of the removed settings"
-  },
-  {
-   "title": "YouTube blog: Partner Program updates 2027",
-   "url": "https://blog.youtube/news-and-events/youtube-partner-program-updates-2027-new-opportunities-earn/",
-   "tier": "A",
-   "result": "used",
-   "why": "confirms 1 Feb 2027 rules; already proposed on 10-08"
+   "why": "latest titled item is the 2026-11-20 IPO closing"
   },
   {
    "title": "GitHub search: claude code subagents skills",
-   "url": "https://api.github.com/search/repositories?q=claude+code+subagents+skills+pushed:>2026-11-01&sort=stars&order=desc",
-   "tier": "B",
-   "result": "nothing new",
-   "why": "wshobson/agents (MIT, 43k stars) already on watch; others are domain skills (translate, Power BI GPL)"
+   "url": "https://api.github.com/search/repositories?q=claude+code+subagents+skills",
+   "tier": "A",
+   "result": "used",
+   "why": "lot-map and wshobson/agents; nothing needed"
   },
   {
-   "title": "GitHub search: youtube shorts automation",
-   "url": "https://api.github.com/search/repositories?q=youtube+shorts+automation+pushed:>2026-11-01&sort=stars&order=desc",
-   "tier": "B",
+   "title": "GitHub search: faceless YouTube Shorts",
+   "url": "https://api.github.com/search/repositories?q=youtube+shorts+faceless+video+automation",
+   "tier": "A",
    "result": "rejected",
-   "why": "video-autopilot-kit (MIT, CapCut templates), clip cutters: we have our own pipeline; nothing we lack"
+   "why": "tiny repos (0-61 stars), mostly no licence"
   },
   {
-   "title": "Zapier AutomationBench Haiku 5.5 report",
-   "url": "https://zapier.com/benchmarks/claude-haiku5_5-report",
-   "tier": "B",
+   "title": "GitHub search: token cost / prompt caching",
+   "url": "https://api.github.com/search/repositories?q=llm+token+cost+reduction+prompt+caching",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "query returned 0 results"
+  },
+  {
+   "title": "alexeyw/lot-map README",
+   "url": "https://github.com/alexeyw/lot-map",
+   "tier": "A",
    "result": "rejected",
-   "why": "seen only as a search result, not opened; 4.5 vs 5.5 not like-for-like, so not used as evidence"
+   "why": "MIT live map of Claude Code sessions; ours run headless with no chat view"
   },
   {
-   "title": "Press: YouTube original-content Shorts update",
-   "url": "https://www.searchenginejournal.com/youtube-original-shorts-reposted-clips-reach/591774/",
-   "tier": "B",
-   "result": "nothing new",
-   "why": "seen only as a search result; targets re-uploads of others' clips, not us"
-  },
-  {
-   "title": "Press: inauthentic content clarification (July 2026)",
-   "url": "https://www.tubefilter.com/2026/07/13/youtube-inauthentic-content-monetization-policy-update/",
-   "tier": "B",
-   "result": "nothing new",
-   "why": "seen only as a search result; sources disagree on naming; already covered by the 10-18 idea"
-  },
-  {
-   "title": "Creator blogs on Shorts hooks and retention",
-   "url": "https://vidiq.com/blog/post/youtube-shorts-algorithm/",
+   "title": "Show the agent's evidence before asking for one-click approval",
+   "url": "https://dev.to/haaaaaley/show-the-agents-evidence-before-asking-for-one-click-approval-1g7d",
    "tier": "C",
    "result": "rejected",
-   "why": "seen only as a search result; unverified numbers, not used"
+   "why": "opinion, no measured data, product outreach; matches what our cards already show (Israa's verdict beside each script)"
+  },
+  {
+   "title": "Search: YouTube Shorts policy Dec 2026",
+   "url": "https://www.tubefilter.com/2026/08/10/youtube-partner-program-ad-eligibility-requirements-shorts/",
+   "tier": "B",
+   "result": "nothing new",
+   "why": "same 1 Feb 2027 rules already in my 12-01 report"
+  },
+  {
+   "title": "Search: Haiku 4.5 deprecation",
+   "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "still no retirement notice; seen only through search snippet"
+  },
+  {
+   "title": "Search: approval inbox / HITL UI patterns",
+   "url": "https://developers.cloudflare.com/agents/concepts/agentic-patterns/human-in-the-loop/",
+   "tier": "B",
+   "result": "nothing new",
+   "why": "generic patterns we already follow: one inbox, evidence on the card, stop button always visible"
   }
  ],
  "repo_watch": [
   {
-   "name": "wshobson/agents",
-   "url": "https://github.com/wshobson/agents",
+   "name": "alexeyw/lot-map",
+   "url": "https://github.com/alexeyw/lot-map",
    "licence": "MIT",
-   "stars": 43091,
-   "last_commit": "2026-11-30",
-   "verdict": "watch",
-   "fit": "role files to borrow wording from for new hires",
-   "why": "very active; we only borrow text, never install"
+   "stars": 1229,
+   "last_commit": "2026-12-01",
+   "verdict": "skip",
+   "fit": "live view of Claude Code tool calls beside the chat",
+   "why": "makes no network calls, but our workers run one-shot with no chat to sit beside; one maintainer"
   }
  ],
  "ideas": []

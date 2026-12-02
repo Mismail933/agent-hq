@@ -2,18 +2,18 @@
  "sources": {
   "claude-code-changelog": {
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
-   "last_seen": "2.1.333",
-   "checked": "2026-12-01"
+   "last_seen": "2.1.334",
+   "checked": "2026-12-02"
   },
   "api-release-notes": {
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
-   "last_seen": "2026-11-30 Sonnet 4.5 retired, Opus 4.8 fast mode removed; 2026-11-23 Opus 4.5 deprecated (retires 2027-01-22)",
-   "checked": "2026-12-01"
+   "last_seen": "2026-12-01 Managed Agents on Bedrock; 2026-11-30 Sonnet 4.5 retired",
+   "checked": "2026-12-02"
   },
   "anthropic-news": {
    "url": "https://www.anthropic.com/news",
    "last_seen": "2026-11-20 IPO closing",
-   "checked": "2026-12-01"
+   "checked": "2026-12-02"
   },
   "youtube-ypp-help": {
    "url": "https://support.google.com/youtube/answer/72851",
@@ -273,6 +273,13 @@
    "verdict": "skip",
    "checked": "2026-11-22",
    "note": "licence NOASSERTION; overlaps control_plane.py"
+  },
+  "alexeyw/lot-map": {
+   "stars": 1229,
+   "last_commit": "2026-12-01",
+   "verdict": "skip",
+   "checked": "2026-12-02",
+   "note": "MIT session map for Claude Code chat; no fit for headless workers"
   }
  },
  "issues": {
