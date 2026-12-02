@@ -74,11 +74,11 @@ function Sparks({t, n = 40, color = GREEN}) {
   );
 }
 // v3: real footage / photo in a big window with a tag and a credit line
-function Real({t, a, src, photo = false, from = 0, y = 380, h = 860, tag, credit, zoom = [1.05, 1.18], shake = 0}) {
+function Real({t, a, src, photo = false, from = 0, y = 380, h = 860, tag, credit, zoom = [1.05, 1.18], shake = 0, origin = '50% 50%'}) {
   const k = ease(t, a, 0.3);
   const z = lerp(zoom[0], zoom[1], clamp01((t - a) / 8));
   const sx = shake ? shake * Math.sin(t * 47) * Math.max(0, 1 - (t - a) / 1.5) : 0, sy = shake ? shake * Math.cos(t * 53) * Math.max(0, 1 - (t - a) / 1.5) : 0;
-  const st = {width: W, height: h, objectFit: 'cover', transform: `translate(${sx}px, ${sy}px) scale(${z})`};
+  const st = {width: W, height: h, objectFit: 'cover', transformOrigin: origin, transform: `translate(${sx}px, ${sy}px) scale(${z})`};
   return (
     <div style={{position: 'absolute', left: 0, top: y, width: W, height: h, overflow: 'hidden', opacity: k, boxShadow: `0 0 0 5px ${GREEN}66, 0 30px 80px #000`}}>
       {photo ? <Img src={staticFile(src)} style={st} /> : <Sequence from={Math.round(a * 30)} layout="none"><OffthreadVideo src={staticFile(src)} muted startFrom={Math.round(from * 30)} style={st} /></Sequence>}
@@ -125,11 +125,11 @@ function Stamp({t, a, fps, text, color = RED, y = 300, rot = -8, size = 130}) {
   );
 }
 // Huang's real clip, in a framed window (the clip carries its own name tag)
-function Clip({t, a, src, from = 0, y = 520, h = 608, credit = 'Video: Narendra Modi / Wikimedia Commons, CC BY 3.0'}) {
+function Clip({t, a, src, from = 0, y = 520, h = 608, credit = 'Video: Narendra Modi / Wikimedia Commons, CC BY 3.0', crop = 1, origin = '50% 18%'}) {
   const k = ease(t, a, 0.35);
   return (
     <div style={{position: 'absolute', left: 0, top: y, width: W, height: h, overflow: 'hidden', opacity: k, boxShadow: `0 0 0 6px ${GREEN}55, 0 30px 80px #000`}}>
-      <Sequence from={Math.round(a * 30)} layout="none"><OffthreadVideo src={staticFile(src)} muted startFrom={Math.round(from * 30)} style={{width: W, height: h, objectFit: 'cover', transform: `scale(${1.05 + 0.05 * clamp01((t - a) / 6)})`}} /></Sequence>
+      <Sequence from={Math.round(a * 30)} layout="none"><OffthreadVideo src={staticFile(src)} muted startFrom={Math.round(from * 30)} style={{width: W, height: h, objectFit: 'cover', transformOrigin: origin, transform: `scale(${crop * (1.05 + 0.05 * clamp01((t - a) / 6))})`}} /></Sequence>
       <div style={{position: 'absolute', right: 14, bottom: 10, fontFamily: SMALL, fontSize: 18, color: '#ffffffaa'}}>{credit}</div>
     </div>
   );
@@ -304,10 +304,10 @@ function N5({t, at, fps, a, b}) {
     </Scene>
   );
 }
-function N6({t, at, fps, a, b, clip = 'fs/huang-c.mp4', cfrom = 0, credit}) {
+function N6({t, at, fps, a, b, clip = 'fs/huang-c.mp4', cfrom = 0, credit, crop = 1}) {
   return (
     <Scene t={t} a={a} b={b}><Board t={t} />
-      {clip === 'fs/huang-computex.mp4' && t > a + 4.5 ? <Real t={t} a={a + 4.5} src="fs/summit.jpg" photo y={520} h={608} credit="Summit supercomputer: Oak Ridge National Laboratory, CC BY 2.0" zoom={[1.0, 1.15]} /> : <Clip t={t} a={a} src={clip} from={cfrom} credit={credit} />}
+      {clip === 'fs/huang-computex.mp4' && t > a + 4.5 ? <Real t={t} a={a + 4.5} src="fs/summit.jpg" photo y={520} h={608} credit="Summit supercomputer: Oak Ridge National Laboratory, CC BY 2.0" zoom={[1.0, 1.15]} /> : <Clip t={t} a={a} src={clip} from={cfrom} credit={credit} crop={crop} />}
       <Pill t={t} a={at(6, 'November')} fps={fps} y={260} bg={WHITE} size={44}>NOV 23, 2026</Pill>
       <Stamp t={t} a={at(6, 'back')} fps={fps} text="BACK" color={GREEN} y={330} rot={6} />
       <Pill t={t} a={at(6, 'unanimously')} fps={fps} y={1190} bg={GREEN} size={36}>BOARD VOTE: UNANIMOUS</Pill>
@@ -323,8 +323,6 @@ function N7({t, at, fps, a, b}) {
   return (
     <Scene t={t} a={a} b={b}><Board t={t} glow={0.25} />
       <Chart t={t} a={a - 3} upTo={10} jump={jump} fps={fps} />
-      <Big t={t} a={at(7, 'Trump')} fps={fps} y={220} size={84} color={WHITE} glow={BLUE} until={jump - 0.1}>&ldquo;HE DID NOTHING WRONG&rdquo;</Big>
-      <Pill t={t} a={at(7, 'Trump') + 0.2} fps={fps} y={400} bg={BLUE} fg={WHITE} size={30} until={jump - 0.1}>PRESIDENT TRUMP</Pill>
       <Big t={t} a={jump} fps={fps} y={210} size={150} color={LIME} glow={GREEN}>+31%</Big>
       <Big t={t} a={at(7, 'nearly')} fps={fps} y={370} size={76} color={LIME}>~$1 TRILLION ADDED</Big>
     </Scene>
@@ -464,11 +462,8 @@ function V0({t, at, fps, a, b}) {
   const shook = at(0, 'shook');
   return (
     <Scene t={t} a={a} b={b}><Board t={t} />
-      <Real t={t} a={a} src="fs/dc-a.mp4" from={0} y={300} h={900} shake={t > shook ? 26 : 0} credit={DC_CREDIT} />
+      <Real t={t} a={a} src="fs/dc-a.mp4" from={0} y={300} h={900} shake={t > shook ? 26 : 0} credit={DC_CREDIT} zoom={[1.32, 1.42]} origin="72% 12%" />
       {t > shook ? <AbsoluteFill style={{background: RED, opacity: 0.25 * Math.max(0, 1 - (t - shook) / 1.2), mixBlendMode: 'screen'}} /> : null}
-      <Stamp t={t} a={at(0, 'resigned')} fps={fps} text="CEO RESIGNED" y={420} size={100} />
-      <Big t={t} a={shook} fps={fps} y={740} size={92} color={WHITE} glow={RED}>THE AI WORLD<br />SHOOK</Big>
-      <Pill t={t} a={at(0, 'How')} fps={fps} y={1160} bg={WHITE} size={42}>HOW DID THAT HAPPEN?</Pill>
       <Sparks t={t} color={RED} n={30} />
     </Scene>
   );
@@ -507,10 +502,10 @@ function V12({t, at, fps, a, b}) {
   const s1 = at(11, 'servers'), s2 = at(11, 'fill'), s3 = at(11, 'run');
   return (
     <Scene t={t} a={a} b={b}><Board t={t} />
-      <Real t={t} a={a} src="fs/rtx5090.mp4" from={0} y={380} h={800} tag="THE CHIPS" credit="Video: ZMASLO / Wikimedia Commons, CC BY 3.0" />
-      {t >= s1 ? <Real t={t} a={s1} src="fs/supermuc.mp4" from={96} y={380} h={800} tag="INTO SERVERS" credit="Video: IBM Research / Wikimedia Commons, CC BY 3.0" /> : null}
-      {t >= s2 ? <Real t={t} a={s2} src="fs/supermuc.mp4" from={69} y={380} h={800} tag="A REAL DATA CENTER" credit="Video: IBM Research / Wikimedia Commons, CC BY 3.0" /> : null}
-      {t >= s3 ? <Real t={t} a={s3} src="fs/frontier.jpg" photo y={380} h={800} tag="RUNNING THE AI YOU USE" credit="Frontier supercomputer: Oak Ridge National Laboratory, CC BY 2.0" zoom={[1.0, 1.15]} /> : null}
+      <Real t={t} a={a} src="fs/rtx5090.mp4" from={0} y={360} h={780} tag="THE CHIPS" credit="Video: ZMASLO / Wikimedia Commons, CC BY 3.0" />
+      {t >= s1 ? <Real t={t} a={s1} src="fs/supermuc.mp4" from={96} y={360} h={780} tag="INTO SERVERS" credit="Video: IBM Research / Wikimedia Commons, CC BY 3.0" /> : null}
+      {t >= s2 ? <Real t={t} a={s2} src="fs/supermuc.mp4" from={69} y={360} h={780} tag="A REAL DATA CENTER" credit="Video: IBM Research / Wikimedia Commons, CC BY 3.0" /> : null}
+      {t >= s3 ? <Real t={t} a={s3} src="fs/frontier.jpg" photo y={360} h={780} tag="RUNNING THE AI YOU USE" credit="Frontier supercomputer: Oak Ridge National Laboratory, CC BY 2.0" zoom={[1.0, 1.15]} /> : null}
       <Sparks t={t} n={20} />
     </Scene>
   );
@@ -542,6 +537,81 @@ export const NvdaPiece3 = ({lines = [], words = [], seconds = 118}) => {
   const S = [V0, N1, N2, N3, N4, N5,
              (p) => <N6 {...p} clip="fs/huang-computex.mp4" cfrom={12} credit={'Video: \uB208\uC7C1\uC774 (Computex 2025) / Wikimedia Commons, CC BY 3.0'} />,
              N7, N8, V10, N10, V12, V13, V14];
+  const scenes = S.map((C, i) => [i ? T(i) : 0, i < S.length - 1 ? T(i + 1) : seconds + 1, C]);
+  return (
+    <AbsoluteFill style={{background: BG}}>
+      {scenes.map(([a, b, C], i) => (t >= a - 0.01 && t < b + XF ? <C key={i} t={t} at={at} fps={fps} a={a} b={b} /> : null))}
+      <AbsoluteFill style={{background: BG, opacity: interpolate(t, [seconds - 0.6, seconds], [0, 1], CL), pointerEvents: 'none'}} />
+    </AbsoluteFill>
+  );
+};
+
+// ================= v4 (Bassel 12-02 00:38/00:39): less text, Korean subs cropped off, what a server is made of (labelled animation),
+// Huang on screen at the end with no words. Lines: 0 hook ... 11 data centers, 12 inside a server, 13 numbers, 14 end.
+function Part({x, y, w, h, fill, stroke = '#3A414A', k, children}) {
+  if (k <= 0) return null;
+  return <g opacity={Math.min(1, k * 1.4)} transform={`translate(${x + w / 2},${y + h / 2}) scale(${0.85 + 0.15 * k}) translate(${-x - w / 2},${-y - h / 2})`}>
+    <rect x={x} y={y} width={w} height={h} rx={10} fill={fill} stroke={stroke} strokeWidth={4} />{children}</g>;
+}
+function Label({x, y, tx, ty, text, k, color = LIME}) {
+  if (k <= 0) return null;
+  const p = clamp01(k * 1.3), bw = text.length * 22 + 24, ex = x > tx + bw ? tx + bw - 10 : tx - 10, ey = ty - 10;
+  return (
+    <g opacity={p}>
+      <line x1={x} y1={y} x2={lerp(x, ex, p)} y2={lerp(y, ey, p)} stroke={color} strokeWidth={4} />
+      <circle cx={x} cy={y} r={9} fill={color} />
+      <rect x={tx - 10} y={ty - 34} width={bw} height={50} rx={10} fill={INK} stroke={color} strokeWidth={3} />
+      <text x={tx + 2} y={ty} fill={color} fontFamily={BIG} fontSize={30}>{text}</text>
+    </g>
+  );
+}
+function V12s({t, at, fps, a, b}) {
+  const kg = ease(t, at(12, 'eight') - 0.1, 0.5), kc = ease(t, at(12, 'CPUs') - 0.1, 0.5), km = ease(t, at(12, 'memory') - 0.1, 0.5),
+        kn = ease(t, at(12, 'network') - 0.1, 0.5), kf = ease(t, at(12, 'cooling') - 0.1, 0.5), kp = ease(t, at(12, 'power') - 0.1, 0.5);
+  const k0 = ease(t, a, 0.4);
+  // a top-down AI server (8-GPU board, 2 CPUs, memory, NICs, fans, power supplies); chassis 140..940 x 360..1120
+  return (
+    <Scene t={t} a={a} b={b} drift={0.02}><Board t={t} glow={0.3} />
+      <Big t={t} a={a} fps={fps} y={190} size={78} color={WHITE}>INSIDE AN AI SERVER</Big>
+      <svg width={W} height={H} style={{position: 'absolute'}}>
+        <g opacity={k0} transform="translate(540,740) scale(0.82) translate(-540,-740)">
+          <rect x={140} y={360} width={800} height={760} rx={18} fill="#14181D" stroke="#4A525C" strokeWidth={6} />
+          {kf > 0 ? Array.from({length: 6}, (_, i) => <g key={i} opacity={kf}><circle cx={200 + i * 136} cy={400} r={30} fill="#0B0E12" stroke="#4A525C" strokeWidth={4} />
+            <g transform={`translate(${200 + i * 136},400) rotate(${t * 720 + i * 30})`}>{[0, 1, 2, 3].map((q) => <rect key={q} x={-4} y={-26} width={8} height={24} fill={BLUE} transform={`rotate(${q * 90})`} />)}</g></g>) : null}
+          {Array.from({length: 8}, (_, i) => { const c = i % 4, r = Math.floor(i / 4); const on = t > at(12, 'math') && rnd(i + Math.floor(t * 8)) < 0.6;
+            return <Part key={i} x={170 + c * 150} y={460 + r * 200} w={130} h={180} fill="#0C140A" stroke={GREEN} k={ease(t, at(12, 'eight') - 0.1 + i * 0.06, 0.4)}>
+              <rect x={190 + c * 150} y={480 + r * 200} width={90} height={90} rx={6} fill={on ? LIME : '#1E3A12'} /><text x={235 + c * 150} y={612 + r * 200} textAnchor="middle" fill={GREEN} fontFamily={BIG} fontSize={22}>GPU</text></Part>; })}
+          {[0, 1].map((i) => <Part key={i} x={790} y={470 + i * 190} w={130} h={130} fill="#101826" stroke={BLUE} k={ease(t, at(12, 'CPUs') - 0.1 + i * 0.1, 0.4)}><text x={855} y={548 + i * 190} textAnchor="middle" fill={BLUE} fontFamily={BIG} fontSize={26}>CPU</text></Part>)}
+          {Array.from({length: 8}, (_, i) => <Part key={i} x={175 + i * 70} y={880} w={40} h={110} fill="#1B2A12" stroke={GOLD} k={ease(t, at(12, 'memory') - 0.1 + i * 0.04, 0.35)} />)}
+          {[0, 1, 2].map((i) => <Part key={i} x={790 + (i % 2) * 70} y={860 + Math.floor(i / 2) * 70} w={60} h={50} fill="#1A1020" stroke={RED} k={ease(t, at(12, 'network') - 0.1 + i * 0.08, 0.35)} />)}
+          {[0, 1].map((i) => <Part key={i} x={175 + i * 380} y={1020} w={340} h={70} fill="#202020" stroke="#9AA3AD" k={ease(t, at(12, 'power') - 0.1 + i * 0.1, 0.4)}><text x={345 + i * 380} y={1066} textAnchor="middle" fill="#9AA3AD" fontFamily={BIG} fontSize={24}>PSU</text></Part>)}
+        </g>
+        {/* short names in the side margins, a line to each part */}
+        <Label k={kf} x={261} y={461} tx={25} ty={395} text="COOLING" color={BLUE} />
+        <Label k={kg} x={290} y={560} tx={25} ty={600} text="GPUs" />
+        <Label k={km} x={343} y={900} tx={25} ty={930} text="MEMORY" color={GOLD} />
+        <Label k={kc} x={798} y={572} tx={890} ty={560} text="CPUs" color={BLUE} />
+        <Label k={kn} x={819} y={859} tx={890} ty={880} text="NETWORK" color={RED} />
+        <Label k={kp} x={692} y={998} tx={890} ty={1110} text="POWER" color={'#C9D1DA'} />
+      </svg>
+    </Scene>
+  );
+}
+function V14h({t, at, fps, a, b}) {
+  return (
+    <Scene t={t} a={a} b={b}><Board t={t} /><Sparks t={t} n={24} />
+      <Clip t={t} a={a} src="fs/huang-b.mp4" from={3} y={420} h={700} crop={1.7} origin="86% 38%" />
+    </Scene>
+  );
+}
+export const NvdaPiece4 = ({lines = [], words = [], seconds = 122}) => {
+  const {fps} = useVideoConfig();
+  const t = useCurrentFrame() / fps;
+  const at = makeAt(lines);
+  const T = (i) => (lines[i] ? lines[i].t0 : seconds);
+  const S = [V0, N1, N2, N3, N4, N5,
+             (p) => <N6 {...p} clip="fs/huang-computex.mp4" cfrom={12} crop={1.3} credit={'Video: \uB208\uC7C1\uC774 (Computex 2025) / Wikimedia Commons, CC BY 3.0'} />,
+             N7, N8, V10, N10, V12, V12s, (p) => <V13 {...p} at={shiftAt(p.at, 1)} />, V14h];
   const scenes = S.map((C, i) => [i ? T(i) : 0, i < S.length - 1 ? T(i + 1) : seconds + 1, C]);
   return (
     <AbsoluteFill style={{background: BG}}>
