@@ -270,14 +270,14 @@ function EniacRoom({t, a}) {
     if (side === 'L') return [X0 + 24, Y0 + 50 + i * 190, 60, 160];
     if (side === 'R') return [X1 - 84, Y0 + 50 + i * 250, 60, 220];
     if (side === 'B') return i === 0 ? [X0 + 110, Y1 - 84, 820, 60] : [X0 + 970, Y1 - 84, 300, 60];
-    return i === 0 ? [X0 + 470, Y0 + 300, 230, 80] : [X0 + 760, Y0 + 300, 230, 80];
+    return i === 0 ? [X0 + 600, Y0 + 170, 260, 80] : [X0 + 600, Y0 + 400, 260, 80];   // a clear column in the middle (labels never meet the wall labels)
   };
   const lab = (side, i, x, y, w, h) => side === 'L' ? [x + w + 18, y + h / 2, 'start'] : side === 'R' ? [x - 18, y + h / 2, 'end'] : side === 'B' ? [x + w / 2, y - 22, 'middle'] : [x + w / 2, y + h + 40, 'middle'];
   return (
     <AbsoluteFill style={{background: BG}}>
       <Grid t={t} o={0.25} />
       <svg width={W} height={H} style={{position: 'absolute'}}>
-        <rect x={X0} y={Y0} width={X1 - X0} height={Y1 - Y0} fill="#0B1626" stroke={GREY} strokeWidth={5} strokeDasharray={`${3400 * ease(t, a, 1.0)} 3400`} />
+        <rect x={X0} y={Y0} width={X1 - X0} height={Y1 - Y0} fill="#0B1626" stroke={GREY} strokeWidth={5} strokeDasharray={`${4400 * ease(t, a, 1.0)} 4400`} />
         <text x={(X0 + X1) / 2} y={Y0 - 26} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={36} opacity={ease(t, a + 0.3, 0.5)}>ENIAC'S ROOM · PHILADELPHIA</text>
         <text x={(X0 + X1) / 2} y={Y1 + 40} textAnchor="middle" fill={GREY} fontFamily={SMALL} fontWeight={700} fontSize={22} letterSpacing={2} opacity={ease(t, a + 0.3, 0.5)}>SEEN FROM ABOVE · SIMPLIFIED · ABOUT 9 x 15 METRES</text>
         {ROOM_PARTS.map((P, i) => {
