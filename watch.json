@@ -2,18 +2,18 @@
  "sources": {
   "claude-code-changelog": {
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
-   "last_seen": "2.1.334",
-   "checked": "2026-12-02"
+   "last_seen": "2.1.335",
+   "checked": "2026-12-03"
   },
   "api-release-notes": {
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
-   "last_seen": "2026-12-01 Managed Agents on Bedrock; 2026-11-30 Sonnet 4.5 retired",
-   "checked": "2026-12-02"
+   "last_seen": "2026-12-01 Managed Agents on Bedrock; Nov 30 Sonnet 4.5 retired, Opus 4.8 fast mode removed; Opus 4.5 retires 2027-01-22",
+   "checked": "2026-12-03"
   },
   "anthropic-news": {
    "url": "https://www.anthropic.com/news",
-   "last_seen": "2026-11-20 IPO closing",
-   "checked": "2026-12-02"
+   "last_seen": "2026-12-02 post-quantum statement; 2026-11-09 Fable 5.2/Mythos 5.2",
+   "checked": "2026-12-03"
   },
   "youtube-ypp-help": {
    "url": "https://support.google.com/youtube/answer/72851",
@@ -198,11 +198,11 @@
    "note": "MIT; picks the best of several tries of a task"
   },
   "eat-pray-ai/yutu": {
-   "stars": 729,
-   "last_commit": "2026-11-18",
+   "stars": 741,
+   "last_commit": "2026-12-03",
    "verdict": "watch",
-   "checked": "2026-11-20",
-   "note": "YouTube CLI/MCP, Apache-2.0; only relevant if uploads are ever automated"
+   "checked": "2026-12-03",
+   "note": "Apache-2.0 YouTube CLI/MCP; we are read-only on YouTube, no need now"
   },
   "Hao0321/video-autopilot-kit": {
    "stars": 2317,
