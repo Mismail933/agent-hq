@@ -2,18 +2,18 @@
  "sources": {
   "claude-code-changelog": {
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
-   "last_seen": "2.1.335",
-   "checked": "2026-12-03"
+   "last_seen": "2.1.336",
+   "checked": "2026-12-04"
   },
   "api-release-notes": {
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
-   "last_seen": "2026-12-01 Managed Agents on Bedrock; Nov 30 Sonnet 4.5 retired, Opus 4.8 fast mode removed; Opus 4.5 retires 2027-01-22",
-   "checked": "2026-12-03"
+   "last_seen": "2026-12-03 Terraform provider beta; earlier as before",
+   "checked": "2026-12-04"
   },
   "anthropic-news": {
    "url": "https://www.anthropic.com/news",
    "last_seen": "2026-12-02 post-quantum statement; 2026-11-09 Fable 5.2/Mythos 5.2",
-   "checked": "2026-12-03"
+   "checked": "2026-12-04"
   },
   "youtube-ypp-help": {
    "url": "https://support.google.com/youtube/answer/72851",
