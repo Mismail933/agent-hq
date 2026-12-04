@@ -33,6 +33,7 @@ function Shot({s, fps}) {
   const FH = Math.round(W / (s.aspect || 16 / 9)), FY = s.fy_box ?? 640;
   const [fz0, fz1] = s.zoom || [1.0, 1.05];
   const fz = fz0 + (fz1 - fz0) * p;
+  if (s.kind === 'anim') return <AbsoluteFill style={{opacity: fade}}><Equator s={s} fps={fps} /></AbsoluteFill>;
   return (
     <AbsoluteFill style={{opacity: fade, background: '#000'}}>
       {s.fit ? <>
@@ -48,6 +49,71 @@ function Shot({s, fps}) {
                      fontFamily: 'Montserrat', fontWeight: 700, fontSize: 26, color: '#F2F2F2', letterSpacing: 1,
                      opacity: interpolate(f, [4, 12], [0, 1], clamp)}}>{s.tag || 'AI recreation'}</div>
       ) : null}
+    </AbsoluteFill>
+  );
+}
+
+// Equator diagram (Bassel 12-04: real footage everywhere except "why the equator is better to launch"): a spinning globe, the
+// equator drawn on, speed arrows (equator vs 60 N) from cue 'speed', Kourou, and a rocket thrown east from cue 'boost'.
+function Equator({s, fps}) {
+  const f = useCurrentFrame(), t = f / fps;
+  const cx = 540, cy = 820, r = 330, D = Math.PI / 180;
+  const c = s.cues || {};
+  const tS = c.speed ?? 1.2, tB = c.boost ?? 3.5;
+  const rot = t * 22;
+  const ease = (x, a, b) => interpolate(x, [a, b], [0, 1], {...clamp, easing: Easing.inOut(Easing.cubic)});
+  const meridians = [];
+  for (let i = 0; i < 12; i++) {
+    const L = ((i * 30 + rot) % 360) * D;
+    if (Math.cos(L) <= 0) continue;
+    const pts = [];
+    for (let ph = -90; ph <= 90; ph += 6) pts.push(`${(cx + r * Math.cos(ph * D) * Math.sin(L)).toFixed(1)},${(cy - r * Math.sin(ph * D)).toFixed(1)}`);
+    meridians.push(<polyline key={i} points={pts.join(' ')} fill="none" stroke="rgba(170,220,255,0.28)" strokeWidth={2} />);
+  }
+  const par = [-60, -30, 30, 60].map((ph) => <line key={ph} x1={cx - r * Math.cos(ph * D)} x2={cx + r * Math.cos(ph * D)} y1={cy - r * Math.sin(ph * D)} y2={cy - r * Math.sin(ph * D)} stroke="rgba(170,220,255,0.28)" strokeWidth={2} />);
+  const eqDraw = ease(t, 0.1, 1.0);
+  const a1 = ease(t, tS, tS + 0.8), a2 = ease(t, tS + 0.6, tS + 1.4);
+  const y60 = cy - r * Math.sin(60 * D);
+  const arrow = (x, y, len, k, col) => k <= 0 ? null : (
+    <g opacity={Math.min(1, k * 3)}>
+      <line x1={x} y1={y} x2={x + len * k} y2={y} stroke={col} strokeWidth={14} strokeLinecap="round" />
+      <polygon points={`${x + len * k + 34},${y} ${x + len * k - 4},${y - 26} ${x + len * k - 4},${y + 26}`} fill={col} />
+    </g>);
+  const kx = cx - 150, ky = cy - r * Math.sin(5 * D);
+  // the rocket: up from Kourou, bending east, out past the globe's edge
+  const b = ease(t, tB, tB + 2.6);
+  const P0 = [kx, ky], P1 = [kx + 40, ky - 420], P2 = [cx + r + 30, cy - r - 230];
+  const bz = (u, i) => (1 - u) * (1 - u) * P0[i] + 2 * u * (1 - u) * P1[i] + u * u * P2[i];
+  const dz = (u, i) => 2 * (1 - u) * (P1[i] - P0[i]) + 2 * u * (P2[i] - P1[i]);
+  const trail = [];
+  for (let u = 0; u <= b; u += 0.02) trail.push(`${bz(u, 0).toFixed(1)},${bz(u, 1).toFixed(1)}`);
+  const ang = Math.atan2(dz(b, 1), dz(b, 0)) / D + 90;
+  const lbl = {fontFamily: TH.font, fill: '#fff', stroke: '#111', strokeWidth: 9, paintOrder: 'stroke'};
+  return (
+    <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 40%, #0d2345 0%, #050b18 70%)'}}>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
+        {Array.from({length: 70}, (_, i) => <circle key={i} cx={(i * 397) % W} cy={(i * 631) % 1250} r={i % 5 === 0 ? 2.4 : 1.3} fill="#fff" opacity={0.35 + 0.3 * Math.sin(i + t * 2)} />)}
+        <defs><radialGradient id="eqo" cx="40%" cy="35%" r="70%"><stop offset="0%" stopColor="#2f7fd0" /><stop offset="100%" stopColor="#0b2d63" /></radialGradient></defs>
+        <circle cx={cx} cy={cy} r={r + 14} fill="rgba(90,170,255,0.12)" />
+        <circle cx={cx} cy={cy} r={r} fill="url(#eqo)" />
+        {par}{meridians}
+        <line x1={cx - r} y1={cy} x2={cx - r + 2 * r * eqDraw} y2={cy} stroke={TH.accent} strokeWidth={8} />
+        <text x={cx} y={cy + 62} textAnchor="middle" fontSize={44} {...lbl} opacity={eqDraw}>EQUATOR</text>
+        {arrow(cx - 40, cy - 92, 300, a1, TH.accent)}
+        <text x={cx + 120} y={cy - 130} textAnchor="middle" fontSize={46} {...lbl} fill={TH.accent} opacity={a1}>≈1,040 MPH</text>
+        {arrow(cx - 40, y60 + 40, 120, a2, '#9fd3ff')}
+        <text x={cx + 40} y={y60 + 8} textAnchor="middle" fontSize={34} {...lbl} fill="#9fd3ff" opacity={a2}>FURTHER NORTH: SLOWER</text>
+        <circle cx={kx} cy={ky} r={13} fill="#ff4d4d" stroke="#fff" strokeWidth={4} />
+        <text x={kx - 20} y={ky - 26} textAnchor="end" fontSize={34} {...lbl}>KOUROU</text>
+        {b > 0 ? <>
+          <polyline points={trail.join(' ')} fill="none" stroke={TH.accent} strokeWidth={10} strokeLinecap="round" opacity={0.9} />
+          <g transform={`translate(${bz(b, 0)},${bz(b, 1)}) rotate(${ang})`}>
+            <path d="M0,-46 C12,-30 12,10 10,24 L-10,24 C-12,10 -12,-30 0,-46 Z" fill="#f4f4f4" stroke="#111" strokeWidth={3} />
+            <path d={`M-8,24 L0,${44 + 10 * Math.sin(t * 40)} L8,24 Z`} fill="#ff9a2e" />
+          </g>
+          <text x={cx - 60} y={cy - r - 150} textAnchor="middle" fontSize={52} {...lbl} fill={TH.accent} opacity={ease(t, tB + 1.4, tB + 1.9)}>FREE BOOST EAST</text>
+        </> : null}
+      </svg>
     </AbsoluteFill>
   );
 }

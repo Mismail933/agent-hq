@@ -103,6 +103,11 @@ def make(folder):
     shots, pops = [], []
     for s, l in zip(spec["lines"], lines):
         for j, sh in enumerate(s.get("shots") or []):
+            if sh.get("anim"):   # a drawn diagram (FactShort Equator); cues = {name: word} -> seconds inside the shot
+                a = l["t0"] - 0.05 if (j == 0 and not sh.get("on")) else cue(l, sh.get("on"))
+                shots.append({**{k: v for k, v in sh.items() if k not in ("on", "cues")}, "kind": "anim", "a": round(max(0.0, a), 3),
+                              "cues": {k: round(cue(l, w) - a, 3) for k, w in (sh.get("cues") or {}).items()}})
+                continue
             src = L / sh["src"]
             dst = pub / src.name
             if not dst.exists() or dst.stat().st_size != src.stat().st_size:

@@ -442,6 +442,10 @@ Agents never spend money without the owner's explicit approval.
   that spring in, `hook` {text "A|B", dur}; captions 3 words, the spoken word yellow, timed by faster-whisper on the voice (`align`);
   FREE voice Kokoro am_michael only (`maplong.voice`); music per topic (Kevin MacLeod, CC BY, ~/.agent-hq-anim/music/kevin-macleod),
   a quiet whoosh on each cut and a pop on each pop; `--stills 1,4,9` = stills only. Content: content/project-6/long/fs-<topic>/.
+  2.84.29: a FactShort shot `{"anim": "equator", "cues": {"speed": word, "boost": word}}` = the drawn equator diagram (spinning globe,
+  speed arrows, Kourou, a rocket thrown east); Bassel's Sahara + Amazon Short (long/fs-sahara). C: is nearly full: Remotion copies the
+  map app's whole public/ (6.7 GB) per render (ENOSPC mid-render); render with `--public-dir` = a folder of hard links to just the
+  Short's files (scratchpad render_sahara.py pattern).
   Gemini video: the app's mode picker must be on "3.1 Pro" (Hydrogen answered 'something went wrong'); Portrait 9:16 in the menu.
   2.84.5 Bassel's aviation samples (11-16, his three topics: pilots' meals, busiest routes, why ~10 km): `maps/src/Aviation.jsx` (AviMeals,
   AviRoutes, AviAltitude) written by Fable from ~/fable-avi/BRIEF.md (+ REVIEW-N.md), real maps from geo.json + d3-geo; `AviShort.jsx` =
