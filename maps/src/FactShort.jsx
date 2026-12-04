@@ -33,6 +33,23 @@ function Shot({s, fps}) {
   const FH = Math.round(W / (s.aspect || 16 / 9)), FY = s.fy_box ?? 640;
   const [fz0, fz1] = s.zoom || [1.0, 1.05];
   const fz = fz0 + (fz1 - fz0) * p;
+  // split (Bassel 12-04): two moving clips stacked, top and bottom halves, each with a small place tag; a thin line between
+  if (s.split) {
+    const half = (c, top) => (
+      <div style={{position: 'absolute', left: 0, top: top ? 0 : H / 2, width: W, height: H / 2, overflow: 'hidden'}}>
+        <OffthreadVideo src={staticFile(c.src)} muted startFrom={Math.round((c.from || 0) * fps)}
+          style={{position: 'absolute', width: W, height: H / 2, objectFit: 'cover', objectPosition: `${c.fx ?? 50}% ${c.fy ?? 50}%`,
+                  transform: `scale(${(c.zoom || [1.05, 1.15])[0] + ((c.zoom || [1.05, 1.15])[1] - (c.zoom || [1.05, 1.15])[0]) * p})`, transformOrigin: `${c.fx ?? 50}% ${c.fy ?? 50}%`}} />
+        {c.tag ? <div style={{position: 'absolute', left: 44, top: top ? 150 : 40, padding: '8px 16px', borderRadius: 10, background: 'rgba(0,0,0,0.55)',
+                             fontFamily: 'Montserrat', fontWeight: 700, fontSize: 30, color: '#F2F2F2', letterSpacing: 1,
+                             opacity: interpolate(f, [4, 12], [0, 1], clamp)}}>{c.tag}</div> : null}
+      </div>);
+    return (
+      <AbsoluteFill style={{opacity: fade, background: '#000'}}>
+        {half(s.split[0], true)}{half(s.split[1], false)}
+        <div style={{position: 'absolute', left: 0, top: H / 2 - 3, width: W, height: 6, background: '#fff', opacity: 0.85}} />
+      </AbsoluteFill>);
+  }
   if (s.kind === 'anim') return <AbsoluteFill style={{opacity: fade}}><Equator s={s} fps={fps} /></AbsoluteFill>;
   return (
     <AbsoluteFill style={{opacity: fade, background: '#000'}}>

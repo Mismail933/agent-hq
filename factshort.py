@@ -108,6 +108,16 @@ def make(folder):
                 shots.append({**{k: v for k, v in sh.items() if k not in ("on", "cues")}, "kind": "anim", "a": round(max(0.0, a), 3),
                               "cues": {k: round(cue(l, w) - a, 3) for k, w in (sh.get("cues") or {}).items()}})
                 continue
+            if sh.get("split"):   # two clips stacked (FactShort split)
+                for c in sh["split"]:
+                    s2 = L / c["src"]
+                    d2 = pub / s2.name
+                    if not d2.exists() or d2.stat().st_size != s2.stat().st_size:
+                        shutil.copy(s2, d2)
+                a = l["t0"] - 0.05 if (j == 0 and not sh.get("on")) else cue(l, sh.get("on"))
+                shots.append({**{k: v for k, v in sh.items() if k != "on"}, "split": [{**c, "src": f"fs/{Path(c['src']).name}"} for c in sh["split"]],
+                              "kind": "split", "a": round(max(0.0, a), 3)})
+                continue
             src = L / sh["src"]
             dst = pub / src.name
             if not dst.exists() or dst.stat().st_size != src.stat().st_size:
