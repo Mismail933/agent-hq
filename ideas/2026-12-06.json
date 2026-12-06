@@ -1,0 +1,44 @@
+{
+ "date": "2026-12-06",
+ "focus": "tools",
+ "note": "Nothing worth your time today. No new Claude Code release since 2.1.337 and no new API changes since 12-04. This was a short sweep, not a deep run.",
+ "research": {
+  "searches": 0,
+  "pages_read": 3,
+  "minutes": 5,
+  "questions": [
+   "Did Claude Code, the API or Anthropic news change anything for our claude -p workers since yesterday?"
+  ],
+  "gaps": [
+   "No GitHub repo search and no topic research done today (short run)."
+  ]
+ },
+ "new_today": [
+  "Anthropic news 2026-12-05: joint Anthropic/OpenAI cryptography statement (no effect on us)"
+ ],
+ "checked": [
+  {
+   "title": "Claude Code CHANGELOG",
+   "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "newest still 2.1.337"
+  },
+  {
+   "title": "Claude API release notes",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "newest entry 2026-12-04 (file checks beta), already seen"
+  },
+  {
+   "title": "Anthropic news",
+   "url": "https://www.anthropic.com/news",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "only a 12-05 cryptography statement"
+  }
+ ],
+ "repo_watch": [],
+ "ideas": []
+}
