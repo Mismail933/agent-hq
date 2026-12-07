@@ -7,6 +7,7 @@
 import React from 'react';
 import {AbsoluteFill, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
 import {FONT_CSS} from './fonts';
+import {Cyclones} from './Cyclones';
 
 const W = 1080, H = 1920;
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'};
@@ -50,7 +51,7 @@ function Shot({s, fps}) {
         <div style={{position: 'absolute', left: 0, top: H / 2 - 3, width: W, height: 6, background: '#fff', opacity: 0.85}} />
       </AbsoluteFill>);
   }
-  if (s.kind === 'anim') return <AbsoluteFill style={{opacity: fade}}><Equator s={s} fps={fps} /></AbsoluteFill>;
+  if (s.kind === 'anim') return <AbsoluteFill style={{opacity: fade}}>{s.anim === 'cyclones' ? <Cyclones s={s} fps={fps} /> : <Equator s={s} fps={fps} />}</AbsoluteFill>;
   return (
     <AbsoluteFill style={{opacity: fade, background: '#000'}}>
       {s.fit ? <>

@@ -103,6 +103,10 @@ def make(folder):
     shots, pops = [], []
     for s, l in zip(spec["lines"], lines):
         for j, sh in enumerate(s.get("shots") or []):
+            if sh.get("anim") == "cyclones":   # Cyclones.jsx reads every storm track (NOAA IBTrACS, made by ibtracs_prep) from public/fs
+                tj = Path.home() / ".agent-hq-anim" / "geo" / "ibtracs" / "tracks.json"
+                if tj.exists() and (not (pub / "cyclones.json").exists() or (pub / "cyclones.json").stat().st_size != tj.stat().st_size):
+                    shutil.copy(tj, pub / "cyclones.json")
             if sh.get("anim"):   # a drawn diagram (FactShort Equator); cues = {name: word} -> seconds inside the shot
                 a = l["t0"] - 0.05 if (j == 0 and not sh.get("on")) else cue(l, sh.get("on"))
                 shots.append({**{k: v for k, v in sh.items() if k not in ("on", "cues")}, "kind": "anim", "a": round(max(0.0, a), 3),
