@@ -35,11 +35,12 @@ export function Cyclones({s, fps}) {
   }, []);
 
   // camera: slow spin while the storms draw in, then turn to the Indian Ocean on the equator, then close in
-  const spin = 40 - t * 9;   // degrees of rotate[0]
-  const kEq = ease(t, tEq, tEq + 1.6), kNow = ease(t, tNow - 0.2, tNow + 1.6);
-  const lam = spin + (-82 - spin) * kEq;   // rotate[0] = -lon of the centre
-  const phi = -18 * (1 - kEq);
-  const R = 430 * (1 + 1.25 * kNow), C = [540, 860];
+  // Bassel 12-07 17:02: always on the equator, turning from America across the Pacific to Asia (never Africa), slower, closer.
+  // rotate[0] = -lon of the centre, increasing = turning west: 100 (100 W) -> 210 (150 E) while they draw, 254 (Vamei, 106 E), 276 (82 E)
+  const kEq = ease(t, tEq, tEq + 2.4), kVa = ease(t, tVa - 0.4, tVa + 1.8), kNow = ease(t, tNow - 0.4, tNow + 2.2);
+  const lam = 100 + 110 * ease(t, 0, tAll + 0.5) + 44 * kVa + 22 * kNow;
+  const phi = 0;
+  const R = 500 * (1 + 1.0 * kNow), C = [540, 900];
   const proj = geoOrthographic().rotate([lam, phi, 0]).scale(R).translate(C).clipAngle(90);
   const years = DATA ? [DATA.years[0], Math.min(2026, DATA.years[1])] : [1842, 2026];   // IBTrACS lists the southern 2027 season (from July 2026) as 2027
   const yr = years[0] + (years[1] - years[0]) * ease(t, 0.3, tAll);
@@ -59,21 +60,21 @@ export function Cyclones({s, fps}) {
     g.beginPath(); path(LAND_FC); g.fillStyle = '#26364a'; g.fill(); g.strokeStyle = '#4b6584'; g.lineWidth = 1.2; g.stroke();
     if (!DATA) return;
     // every track up to the year shown; the newest ones brighter; all dim once the story moves on
-    const dim = 1 - 0.55 * ease(t, tEq, tEq + 1.2) - 0.25 * ease(t, tNow, tNow + 1);
+    const dim = 1 - 0.5 * ease(t, tEq, tEq + 2) - 0.25 * ease(t, tNow, tNow + 2);
     g.globalCompositeOperation = 'lighter';
-    g.lineWidth = 1.6 * (R / 430) ** 0.5; g.lineJoin = 'round'; g.lineCap = 'round';
+    g.lineWidth = 1.3 * (R / 500) ** 0.5; g.lineJoin = 'round'; g.lineCap = 'round';
     for (const tr of DATA.tracks) {
       if (tr[0] > yr && yr < years[1]) break;
       const fresh = Math.max(0, 1 - (yr - tr[0]) / 6);
       const coords = [];
       for (let k = 2; k < tr.length; k += 2) coords.push([tr[k], tr[k + 1]]);
       g.beginPath(); path({type: 'LineString', coordinates: coords});
-      g.strokeStyle = `rgba(${CAT_COL(tr[1])},${((0.09 + 0.45 * fresh) * dim).toFixed(3)})`;
+      g.strokeStyle = `rgba(${CAT_COL(tr[1])},${((0.06 + 0.22 * fresh) * dim).toFixed(3)})`;
       g.stroke();
     }
     g.globalCompositeOperation = 'source-over';
     // the equator glows from its cue on
-    const kG = ease(t, tEq + 0.6, tEq + 1.8);
+    const kG = ease(t, tEq + 0.4, tEq + 2.2);
     if (kG > 0) {
       const eq = {type: 'LineString', coordinates: Array.from({length: 73}, (_, i) => [-180 + i * 5, 0])};
       for (const [w, a] of [[26, 0.12], [12, 0.3], [5, 1]]) {
@@ -81,7 +82,7 @@ export function Cyclones({s, fps}) {
       }
     }
     // Vamei 2001
-    const kV = ease(t, tVa, tVa + 1) * (1 - 0.6 * ease(t, tNow, tNow + 1));
+    const kV = ease(t, tVa + 0.6, tVa + 2) * (1 - 0.6 * ease(t, tNow, tNow + 1.5));
     const va = DATA.tracks.find((tr) => tr[0] === VAMEI.season && Math.abs(tr[2] - VAMEI.lon) < 0.2 && Math.abs(tr[3] - VAMEI.lat) < 0.2);
     if (va && kV > 0) {
       const coords = []; for (let k = 2; k < va.length; k += 2) coords.push([va[k], va[k + 1]]);
@@ -89,7 +90,7 @@ export function Cyclones({s, fps}) {
       g.strokeStyle = `rgba(255,255,255,${kV})`; g.lineWidth = 7; g.stroke();
     }
     // the forecast, dashed, drawn on from its cue
-    const kF = ease(t, tFc, tFc + 2.2);
+    const kF = ease(t, tFc, tFc + 3.2);
     if (kF > 0) {
       const n = 1 + (FORECAST.length - 1) * kF, pts = FORECAST.slice(0, Math.floor(n) + 1);
       const last = Math.min(FORECAST.length - 1, Math.floor(n));
@@ -104,9 +105,9 @@ export function Cyclones({s, fps}) {
 
   const lbl = {fontFamily: 'Archivo Black', fill: '#fff', stroke: '#0a0f1a', strokeWidth: 10, paintOrder: 'stroke', textAnchor: 'middle'};
   const at = (lon, lat) => proj([lon, lat]);
-  const kV = ease(t, tVa, tVa + 1) * (1 - ease(t, tNow, tNow + 0.8));
+  const kV = ease(t, tVa + 0.8, tVa + 2) * (1 - ease(t, tNow, tNow + 1.2));
   const vp = at(VAMEI.lon, VAMEI.lat);
-  const kN = ease(t, tNow + 0.8, tNow + 1.6), kF = ease(t, tFc + 1.2, tFc + 2);
+  const kN = ease(t, tNow + 1.4, tNow + 2.4), kF = ease(t, tFc + 2.2, tFc + 3);
   const spinOf = (k) => (t * 160 * k) % 360;
   return (
     <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 42%, #0b1d3a 0%, #03070f 72%)'}}>
@@ -117,17 +118,17 @@ export function Cyclones({s, fps}) {
       <svg width={W} height={H} style={{position: 'absolute'}}>
         {/* the counter while the storms draw in */}
         <g opacity={1 - ease(t, tEq, tEq + 0.8)}>
-          <text x={540} y={300} fontSize={110} {...lbl} fill="#FFD23F">{Math.round(yr)}</text>
-          <text x={540} y={390} fontSize={56} {...lbl}>{nShown.toLocaleString('en-US')} STORMS</text>
+          <text x={540} y={250} fontSize={100} {...lbl} fill="#FFD23F">{Math.round(yr)}</text>
+          <text x={540} y={325} fontSize={50} {...lbl}>{nShown.toLocaleString('en-US')} STORMS</text>
         </g>
         {/* the legend, small, under the globe */}
-        <g opacity={ease(t, 0.5, 1.2) * (1 - ease(t, tEq, tEq + 0.8))} fontFamily="Montserrat" fontWeight={700} fontSize={26} fill="#dfe8f5">
+        <g opacity={ease(t, 0.5, 1.2) * (1 - ease(t, tEq, tEq + 1.2))} fontFamily="Montserrat" fontWeight={700} fontSize={26} fill="#dfe8f5">
           {[['TROPICAL STORM', '255,235,120'], ['CAT 1-2', '255,170,40'], ['CAT 3-5', '255,70,60']].map(([n, col], i) => (
-            <g key={n} transform={`translate(${110 + i * 330}, 1350)`}>
+            <g key={n} transform={`translate(${110 + i * 330}, 140)`}>
               <rect x={-14} y={-14} width={28} height={8} fill={`rgb(${col})`} rx={4} /><text x={24} y={-2}>{n}</text>
             </g>))}
         </g>
-        <text x={540} y={1340} fontSize={62} {...lbl} fill="#FFD23F" opacity={ease(t, tEq + 0.8, tEq + 1.6) * (1 - ease(t, tVa, tVa + 0.6))}>EQUATOR</text>
+        <text x={540} y={868} fontSize={62} {...lbl} fill="#FFD23F" opacity={ease(t, tEq + 1.2, tEq + 2.2) * (1 - ease(t, tVa, tVa + 0.6))}>EQUATOR</text>
         {vp && kV > 0 ? <g opacity={kV}>
           <circle cx={vp[0]} cy={vp[1]} r={18} fill="none" stroke="#fff" strokeWidth={5} />
           <text x={vp[0]} y={vp[1] - 46} fontSize={46} {...lbl}>VAMEI 2001</text>
