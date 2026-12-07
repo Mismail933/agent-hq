@@ -85,6 +85,14 @@ def cue(line, word):
     return line["t0"]
 
 
+def cue_at(lines, line, word):
+    """A cue word in this line, or "N:word" = in line N (one anim shot running across several lines)."""
+    if ":" in (word or "") and word.split(":")[0].isdigit():
+        n, w = word.split(":", 1)
+        return cue(lines[int(n)], w)
+    return cue(line, word)
+
+
 def make(folder):
     folder = Path(folder)
     L = folder.parent
@@ -110,7 +118,7 @@ def make(folder):
             if sh.get("anim"):   # a drawn diagram (FactShort Equator); cues = {name: word} -> seconds inside the shot
                 a = l["t0"] - 0.05 if (j == 0 and not sh.get("on")) else cue(l, sh.get("on"))
                 shots.append({**{k: v for k, v in sh.items() if k not in ("on", "cues")}, "kind": "anim", "a": round(max(0.0, a), 3),
-                              "cues": {k: round(cue(l, w) - a, 3) for k, w in (sh.get("cues") or {}).items()}})
+                              "cues": {k: round(cue_at(lines, l, w) - a, 3) for k, w in (sh.get("cues") or {}).items()}})   # "N:word" = a word of line N (one anim across lines)
                 continue
             if sh.get("split"):   # two clips stacked (FactShort split)
                 for c in sh["split"]:
@@ -138,7 +146,7 @@ def make(folder):
         x["b"] = y["a"]
     shots[-1]["b"] = total
     hook = spec.get("hook")
-    props = {**({"theme": spec["theme"]} if spec.get("theme") else {}), **({"credit": spec["credit"]} if spec.get("credit") else {}), "seconds": total, "lines_t0": [l["t0"] for l in lines], "shots": shots, "pops": pops, "words": words, **({"hook": {"text": hook["text"], "b": hook.get("dur", 2.4)}} if hook else {})}
+    props = {**({"theme": spec["theme"]} if spec.get("theme") else {}), **({"cap_top": spec["cap_top"]} if spec.get("cap_top") else {}), **({"credit": spec["credit"]} if spec.get("credit") else {}), "seconds": total, "lines_t0": [l["t0"] for l in lines], "shots": shots, "pops": pops, "words": words, **({"hook": {"text": hook["text"], "b": hook.get("dur", 2.4)}} if hook else {})}
     pf = folder / "_props.json"
     pf.write_text(json.dumps(props), encoding="utf-8")
     (folder / "beats.json").write_text(json.dumps(props, indent=1), encoding="utf-8")

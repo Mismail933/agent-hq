@@ -191,7 +191,7 @@ export function Captions({words, fps, top = 1260, size = 0}) {
   );
 }
 
-export const FactShort = ({shots = [], pops = [], words = [], hook = null, credit = '', theme = null}) => {
+export const FactShort = ({shots = [], pops = [], words = [], hook = null, credit = '', theme = null, cap_top = 0}) => {
   const {fps} = useVideoConfig();
   TH = {font: 'Archivo Black', accent: YELLOW, caption: 'Montserrat', weight: 900, upper: true, ...(theme || {})};
   const f = useCurrentFrame();
@@ -213,7 +213,7 @@ export const FactShort = ({shots = [], pops = [], words = [], hook = null, credi
           {hook.text.split('|').map((x, i) => <div key={i} style={{color: i % 2 ? TH.accent : '#fff'}}>{x}</div>)}
         </div>
       ) : null}
-      <Captions words={words} fps={fps} />
+      <Captions words={words} fps={fps} {...(cap_top ? {top: cap_top} : {})} />
       {credit ? <div style={{position: 'absolute', left: 40, right: 140, bottom: 70, fontFamily: 'Montserrat', fontSize: 18, color: 'rgba(255,255,255,0.55)'}}>{credit}</div> : null}
     </AbsoluteFill>
   );

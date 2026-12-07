@@ -142,9 +142,9 @@ export function Cyclones({s, fps}) {
             <text x={p[0] + n.side * 30} y={p[1] + (n.lat > 0 ? -78 : 104)} fontSize={40} {...lbl} textAnchor={n.side > 0 ? 'start' : 'end'}>{n.name}</text>
           </g>); })}
         <g opacity={kF}>
-          <rect x={300} y={1270} width={480} height={84} rx={14} fill="rgba(255,90,90,0.92)" />
-          <text x={540} y={1328} fontSize={44} {...lbl} stroke="none">FORECAST</text>
-          <text x={540} y={1400} fontSize={30} fontFamily="Montserrat" fontWeight={700} fill="#fff" textAnchor="middle">ONE MODEL RUN (ECMWF, DEC 4) · NOT CONFIRMED</text>
+          <rect x={300} y={1190} width={480} height={84} rx={14} fill="rgba(255,90,90,0.92)" />
+          <text x={540} y={1248} fontSize={44} {...lbl} stroke="none">FORECAST</text>
+          <text x={540} y={1320} fontSize={30} fontFamily="Montserrat" fontWeight={700} fill="#fff" textAnchor="middle">ONE MODEL RUN (ECMWF, DEC 4) · NOT CONFIRMED</text>
         </g>
       </svg>
       <div style={{position: 'absolute', right: 30, bottom: 60, fontFamily: 'Montserrat', fontSize: 20, color: 'rgba(255,255,255,0.55)'}}>Data: NOAA IBTrACS</div>
