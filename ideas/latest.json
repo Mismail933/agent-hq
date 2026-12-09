@@ -1,27 +1,26 @@
 {
- "date": "2026-12-08",
- "focus": "results",
- "note": "Nothing worth your time today. This was a lighter sweep than my usual: I found no official YouTube policy change in December, and no Claude release that changes how our agents run.",
+ "date": "2026-12-09",
+ "focus": "agents",
+ "note": "Nothing worth your time today. Claude Code 2.1.340 is only fixes and admin settings; no API, Anthropic or repo news changes how our agents run. This was a light sweep (7 searches, 5 pages), less than my full 15/8, so treat it as a quick check.",
  "research": {
-  "searches": 5,
+  "searches": 7,
   "pages_read": 5,
   "minutes": 8,
   "questions": [
-   "Did YouTube change Shorts or originality/monetization policy since the 2026-10 recommendation update?",
-   "Did Claude Code 2.1.339 or the API notes change anything we rely on (claude -p, caching, scheduled tasks)?",
-   "Any new rising repo that replaces something we built?"
+   "Does Claude Code 2.1.340 change `claude -p`, --json-schema or session behaviour that our workers.py relies on?",
+   "Did the Claude API release notes or Anthropic news add anything that changes model or cost choices for Doulya, Sage, Vera, Serge, Calina?",
+   "Is any new repo (subagents, caching, faceless Shorts, captions) a better fit than what we built?"
   ],
   "gaps": [
-   "No primary YouTube source for a December change (only third-party roundups, which disagree)",
-   "Did not reach the 15 searches / 8 pages bar: lighter run, stated honestly",
-   "The July 2026 'inauthentic content' split is not confirmed by a primary source"
+   "Did not read the rest of the API release notes page (only the first 100,000 characters)",
+   "No new YouTube policy sources checked today",
+   "Did not open any new repo's README or LICENSE, so none is rated"
   ]
  },
  "new_today": [
-  "Claude Code 2.1.339: fixes for scheduled tasks skipping/firing extra runs after resume, double-counted first message after a pause, subagents less likely to pick a costlier model; Haiku 5.5 on Bedrock/Vertex/Foundry",
-  "API notes 12-01 to 12-04: Managed Agents on Bedrock, Terraform provider, file checks beta (nothing for us)",
-  "Anthropic news 12-04/12-05: pretraining loss post, joint crypto statement (nothing for us)",
-  "YouTube: Shorts thumbnails editable by all creators (Dec roundup, B/C, unconfirmed)"
+  "Claude Code 2.1.340: new warning when `claude -p` can't save its transcript; fixes for resumed conversations and hung git; no change to flags we use",
+  "API notes 12-08: Centralized Management out of beta; Managed Agents workload authorization grants (beta). Not relevant to us",
+  "Anthropic news 12-04/12-05: capability-measurement post and cryptography statement. Nothing about models or pricing"
  ],
  "checked": [
   {
@@ -29,63 +28,49 @@
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
    "tier": "A",
    "result": "nothing new",
-   "why": "2.1.339 fixes only; no change to claude -p flags we use"
+   "why": "2.1.340 fixes and admin settings only; the transcript-save warning is harmless for our one-shot workers"
   },
   {
-   "title": "Claude Platform release notes",
+   "title": "Claude API release notes",
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
    "tier": "A",
    "result": "nothing new",
-   "why": "Enterprise/Bedrock/Terraform items only"
+   "why": "Enterprise admin and Managed Agents items only"
   },
   {
    "title": "Anthropic news",
    "url": "https://www.anthropic.com/news",
    "tier": "A",
    "result": "nothing new",
-   "why": "no new model since Fable 5.2 (11-09)"
+   "why": "No new model since Fable 5.2 (11-09)"
   },
   {
-   "title": "YouTube channel monetization policies",
-   "url": "https://support.google.com/youtube/answer/1311392",
-   "tier": "A",
+   "title": "GitHub search: claude code subagents",
+   "url": "https://api.github.com/search/repositories?q=claude+code+subagents",
+   "tier": "B",
    "result": "nothing new",
-   "why": "page opened, only the index loaded; no policy text read"
+   "why": "Only repos already known (wshobson/agents) or general tools"
   },
   {
-   "title": "Search: YouTube Shorts policy December 2026",
-   "url": "https://socialbee.com/blog/youtube-updates/",
-   "tier": "C",
-   "result": "rejected",
-   "why": "roundups, no official December policy change"
-  },
-  {
-   "title": "Search: inauthentic content AI faceless 2026",
-   "url": "https://faceless.my/youtube/youtube-inauthentic-content-policy-faceless-ai-2026/",
-   "tier": "C",
-   "result": "rejected",
-   "why": "guides disagree on dates; unconfirmed"
-  },
-  {
-   "title": "GitHub search: claude code skills/subagents",
-   "url": "https://api.github.com/search/repositories?q=claude+code+skills+subagents",
-   "tier": "A",
-   "result": "nothing new",
-   "why": "wshobson/agents, buildwithclaude: reference only"
-  },
-  {
-   "title": "GitHub search: faceless Shorts automation",
+   "title": "GitHub search: faceless YouTube Shorts automation",
    "url": "https://api.github.com/search/repositories?q=youtube+shorts+automation+faceless",
-   "tier": "A",
+   "tier": "B",
    "result": "rejected",
-   "why": "all tiny (<70 stars), no licence on most"
+   "why": "Tiny repos (under 70 stars), mostly no licence"
   },
   {
-   "title": "GitHub search: token cost / caching",
-   "url": "https://api.github.com/search/repositories?q=llm+token+cost+reduction+caching",
-   "tier": "A",
+   "title": "GitHub search: prompt caching cost reduction",
+   "url": "https://api.github.com/search/repositories?q=llm+prompt+caching+cost+reduction",
+   "tier": "B",
    "result": "rejected",
-   "why": "one 2-star repo, licence NOASSERTION"
+   "why": "2 repos, near zero stars, no clear licence"
+  },
+  {
+   "title": "GitHub search: ffmpeg captions whisper",
+   "url": "https://api.github.com/search/repositories?q=ffmpeg+captions+subtitles+whisper",
+   "tier": "B",
+   "result": "nothing new",
+   "why": "We already have our own caption pipeline; MioSub is AGPL so off-limits"
   }
  ],
  "repo_watch": [],
