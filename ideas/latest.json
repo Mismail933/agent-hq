@@ -1,76 +1,43 @@
 {
- "date": "2026-12-09",
- "focus": "agents",
- "note": "Nothing worth your time today. Claude Code 2.1.340 is only fixes and admin settings; no API, Anthropic or repo news changes how our agents run. This was a light sweep (7 searches, 5 pages), less than my full 15/8, so treat it as a quick check.",
+ "date": "2026-12-10",
+ "focus": "reliability",
+ "note": "Nothing worth your time today. Claude Code 2.1.341 is fixes; one item to remember: claude -p will stop before continuing a session made under another account or API key (Atlas uses --resume, workers don't resume). Very light sweep: 3 pages, no searches.",
  "research": {
-  "searches": 7,
-  "pages_read": 5,
-  "minutes": 8,
+  "searches": 0,
+  "pages_read": 3,
+  "minutes": 5,
   "questions": [
-   "Does Claude Code 2.1.340 change `claude -p`, --json-schema or session behaviour that our workers.py relies on?",
-   "Did the Claude API release notes or Anthropic news add anything that changes model or cost choices for Doulya, Sage, Vera, Serge, Calina?",
-   "Is any new repo (subagents, caching, faceless Shorts, captions) a better fit than what we built?"
+   "Does 2.1.341 change claude -p, --resume or --json-schema in a way that breaks Atlas or the workers?"
   ],
   "gaps": [
-   "Did not read the rest of the API release notes page (only the first 100,000 characters)",
-   "No new YouTube policy sources checked today",
-   "Did not open any new repo's README or LICENSE, so none is rated"
+   "No GitHub repo queries or web searches today; changelog read only to its first 100k characters."
   ]
  },
  "new_today": [
-  "Claude Code 2.1.340: new warning when `claude -p` can't save its transcript; fixes for resumed conversations and hung git; no change to flags we use",
-  "API notes 12-08: Centralized Management out of beta; Managed Agents workload authorization grants (beta). Not relevant to us",
-  "Anthropic news 12-04/12-05: capability-measurement post and cryptography statement. Nothing about models or pricing"
+  "Claude Code 2.1.341: claude -p refuses to continue another account's/API key's session (flag --allow-account-switch); fixed resumed sessions missing messages; scheduled tasks no longer run in several sessions at once",
+  "API 2026-12-09: async tools on the Messages API (tool_result status 'running'); Managed Agents permission policies; nothing we use"
  ],
  "checked": [
   {
    "title": "Claude Code CHANGELOG",
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
    "tier": "A",
-   "result": "nothing new",
-   "why": "2.1.340 fixes and admin settings only; the transcript-save warning is harmless for our one-shot workers"
+   "result": "nothing new that needs action",
+   "why": "2.1.341: Atlas's --resume could stop only if the account/key behind its saved session changes (we strip ANTHROPIC_API_KEY always)"
   },
   {
    "title": "Claude API release notes",
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
    "tier": "A",
    "result": "nothing new",
-   "why": "Enterprise admin and Managed Agents items only"
+   "why": "Dec 9 entries are Managed Agents / compliance / async tools; none used by us"
   },
   {
    "title": "Anthropic news",
    "url": "https://www.anthropic.com/news",
    "tier": "A",
    "result": "nothing new",
-   "why": "No new model since Fable 5.2 (11-09)"
-  },
-  {
-   "title": "GitHub search: claude code subagents",
-   "url": "https://api.github.com/search/repositories?q=claude+code+subagents",
-   "tier": "B",
-   "result": "nothing new",
-   "why": "Only repos already known (wshobson/agents) or general tools"
-  },
-  {
-   "title": "GitHub search: faceless YouTube Shorts automation",
-   "url": "https://api.github.com/search/repositories?q=youtube+shorts+automation+faceless",
-   "tier": "B",
-   "result": "rejected",
-   "why": "Tiny repos (under 70 stars), mostly no licence"
-  },
-  {
-   "title": "GitHub search: prompt caching cost reduction",
-   "url": "https://api.github.com/search/repositories?q=llm+prompt+caching+cost+reduction",
-   "tier": "B",
-   "result": "rejected",
-   "why": "2 repos, near zero stars, no clear licence"
-  },
-  {
-   "title": "GitHub search: ffmpeg captions whisper",
-   "url": "https://api.github.com/search/repositories?q=ffmpeg+captions+subtitles+whisper",
-   "tier": "B",
-   "result": "nothing new",
-   "why": "We already have our own caption pipeline; MioSub is AGPL so off-limits"
+   "why": "Newest post Dec 5 (crypto statement)"
   }
  ],
  "repo_watch": [],

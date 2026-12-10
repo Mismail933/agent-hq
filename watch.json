@@ -2,18 +2,18 @@
  "sources": {
   "claude-code-changelog": {
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
-   "last_seen": "2.1.340",
-   "checked": "2026-12-09"
+   "last_seen": "2.1.341",
+   "checked": "2026-12-10"
   },
   "api-release-notes": {
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
-   "last_seen": "2026-12-08 Centralized Management GA; 12-04 file checks beta; 12-03 Terraform",
-   "checked": "2026-12-09"
+   "last_seen": "2026-12-09 async tools, Managed Agents permission policies",
+   "checked": "2026-12-10"
   },
   "anthropic-news": {
    "url": "https://www.anthropic.com/news",
    "last_seen": "2026-12-05 Anthropic/OpenAI cryptography statement; 12-02 post-quantum; 11-09 Fable 5.2",
-   "checked": "2026-12-09"
+   "checked": "2026-12-10"
   },
   "youtube-ypp-help": {
    "url": "https://support.google.com/youtube/answer/72851",

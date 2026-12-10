@@ -1,0 +1,45 @@
+{
+ "date": "2026-12-10",
+ "focus": "reliability",
+ "note": "Nothing worth your time today. Claude Code 2.1.341 is fixes; one item to remember: claude -p will stop before continuing a session made under another account or API key (Atlas uses --resume, workers don't resume). Very light sweep: 3 pages, no searches.",
+ "research": {
+  "searches": 0,
+  "pages_read": 3,
+  "minutes": 5,
+  "questions": [
+   "Does 2.1.341 change claude -p, --resume or --json-schema in a way that breaks Atlas or the workers?"
+  ],
+  "gaps": [
+   "No GitHub repo queries or web searches today; changelog read only to its first 100k characters."
+  ]
+ },
+ "new_today": [
+  "Claude Code 2.1.341: claude -p refuses to continue another account's/API key's session (flag --allow-account-switch); fixed resumed sessions missing messages; scheduled tasks no longer run in several sessions at once",
+  "API 2026-12-09: async tools on the Messages API (tool_result status 'running'); Managed Agents permission policies; nothing we use"
+ ],
+ "checked": [
+  {
+   "title": "Claude Code CHANGELOG",
+   "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+   "tier": "A",
+   "result": "nothing new that needs action",
+   "why": "2.1.341: Atlas's --resume could stop only if the account/key behind its saved session changes (we strip ANTHROPIC_API_KEY always)"
+  },
+  {
+   "title": "Claude API release notes",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Dec 9 entries are Managed Agents / compliance / async tools; none used by us"
+  },
+  {
+   "title": "Anthropic news",
+   "url": "https://www.anthropic.com/news",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Newest post Dec 5 (crypto statement)"
+  }
+ ],
+ "repo_watch": [],
+ "ideas": []
+}
