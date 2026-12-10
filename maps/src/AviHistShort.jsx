@@ -10,8 +10,9 @@ import {AviHistory3} from './AviHistory3';
 import {DcHistory1} from './DcHistory1';
 import {DcHistory2} from './DcHistory2';
 import {DcHistory3} from './DcHistory3';
+import {DcHistory4} from './DcHistory4';
 
-const CHAPTERS = {1: AviHistory1, 2: AviHistory2, 3: AviHistory3, dc1: DcHistory1, dc2: DcHistory2, dc3: DcHistory3};
+const CHAPTERS = {1: AviHistory1, 2: AviHistory2, 3: AviHistory3, dc1: DcHistory1, dc2: DcHistory2, dc3: DcHistory3, dc4: DcHistory4};
 
 export const AviHistShort = ({chapter = 1, lines = [], words = [], seconds = 360}) => {
   const {fps} = useVideoConfig();
