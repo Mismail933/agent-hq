@@ -2,18 +2,18 @@
  "sources": {
   "claude-code-changelog": {
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
-   "last_seen": "2.1.341",
-   "checked": "2026-12-10"
+   "last_seen": "2.1.345",
+   "checked": "2026-12-11"
   },
   "api-release-notes": {
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
-   "last_seen": "2026-12-09 async tools, Managed Agents permission policies",
-   "checked": "2026-12-10"
+   "last_seen": "2026-12-10 batch tracing spans; 12-09 async tools",
+   "checked": "2026-12-11"
   },
   "anthropic-news": {
    "url": "https://www.anthropic.com/news",
-   "last_seen": "2026-12-05 Anthropic/OpenAI cryptography statement; 12-02 post-quantum; 11-09 Fable 5.2",
-   "checked": "2026-12-10"
+   "last_seen": "2026-12-10 risk report update; no new model since Fable 5.2 (11-09)",
+   "checked": "2026-12-11"
   },
   "youtube-ypp-help": {
    "url": "https://support.google.com/youtube/answer/72851",
@@ -23,8 +23,8 @@
   },
   "claude-code-prompt-caching-docs": {
    "url": "https://code.claude.com/docs/en/prompt-caching",
-   "last_seen": "main -p = 1h TTL on subscription; read usage.cache_creation",
-   "checked": "2026-11-25"
+   "last_seen": "-p main = 1h TTL on subscription within plan; CLAUDE_CODE_PROMPT_CACHE_TTL / subagentPromptCacheTtl need 2.1.242+; 1h write 2x, 5m 1.25x",
+   "checked": "2026-12-11"
   },
   "api-credits-subscribers": {
    "url": "https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers",
@@ -54,7 +54,7 @@
   "remotion-5-migration": {
    "url": "https://remotion.dev/docs/5-0-migration",
    "last_seen": "5.0 not released; contractors will count toward team size; we pin 4.0.250",
-   "checked": "2026-10-20"
+   "checked": "2026-12-11"
   },
   "claude-code-errors": {
    "url": "https://code.claude.com/docs/en/errors",
@@ -133,8 +133,8 @@
   },
   "claude-api-pricing": {
    "url": "https://platform.claude.com/docs/en/about-claude/pricing",
-   "last_seen": "Fable 5.2 $8/$40; Fable 5.1 $10/$50; Opus 5.5 $4/$20 per settings.py",
-   "checked": "2026-11-10"
+   "last_seen": "Fable 5.2 $8/$40; Opus 5.5 $4/$20; Sonnet 5.5 $2/$10; Haiku 5.5 $0.10/$0.50; 5m write 1.25x, 1h 2x",
+   "checked": "2026-12-11"
   },
   "effort-docs": {
    "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
@@ -280,6 +280,13 @@
    "verdict": "skip",
    "checked": "2026-12-02",
    "note": "MIT session map for Claude Code chat; no fit for headless workers"
+  },
+  "gyoridavid/short-video-maker": {
+   "stars": null,
+   "last_commit": "2026-02-19",
+   "verdict": "skip",
+   "checked": "2026-12-11",
+   "note": "MIT faceless short maker; ours is richer"
   }
  },
  "issues": {

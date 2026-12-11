@@ -1,45 +1,169 @@
 {
- "date": "2026-12-10",
- "focus": "reliability",
- "note": "Nothing worth your time today. Claude Code 2.1.341 is fixes; one item to remember: claude -p will stop before continuing a session made under another account or API key (Atlas uses --resume, workers don't resume). Very light sweep: 3 pages, no searches.",
+ "date": "2026-12-11",
+ "focus": "tokens",
+ "note": "One small, low-confidence idea today: ask for the 5-minute cache on our short one-shot workers, after measuring what we pay now. Nothing else in today's sweep touches us.",
  "research": {
-  "searches": 0,
-  "pages_read": 3,
-  "minutes": 5,
+  "searches": 15,
+  "pages_read": 9,
+  "minutes": 25,
   "questions": [
-   "Does 2.1.341 change claude -p, --resume or --json-schema in a way that breaks Atlas or the workers?"
+   "Which cache lifetime does a one-shot `claude -p` worker get on the subscription, and what does it cost versus the alternative?",
+   "Did the newest Claude Code releases (2.1.336-2.1.345) change anything in `-p`, --json-schema, caching or effort that workers.py or atlas_engine.py rely on?",
+   "Is there any maintained, permissively licensed repo that cuts token cost for headless Claude Code runs better than our own `usage` table?"
   ],
   "gaps": [
-   "No GitHub repo queries or web searches today; changelog read only to its first 100k characters."
+   "How plan usage limits weigh 1-hour cache writes on the subscription: no official statement found.",
+   "The `--allow-account-switch` flag from the 2.1.341 changelog is not described in the CLI docs I could open; no impact found for Atlas's --resume since the PC uses one account.",
+   "Token-saving repos: only one hit (glyphdown), PolyForm Noncommercial, so unusable."
   ]
  },
  "new_today": [
-  "Claude Code 2.1.341: claude -p refuses to continue another account's/API key's session (flag --allow-account-switch); fixed resumed sessions missing messages; scheduled tasks no longer run in several sessions at once",
-  "API 2026-12-09: async tools on the Messages API (tool_result status 'running'); Managed Agents permission policies; nothing we use"
+  "Claude Code 2.1.345: failed or stopped workflows can be resumed from /workflows; subagents in a scheduled task no longer run the whole task (relevant to this routine)",
+  "Claude Code 2.1.341: `claude -p` stops before resuming another account's session unless --allow-account-switch is passed; scheduled tasks no longer run in several sessions at once",
+  "Claude Code 2.1.337: `claude -p` now ends with is_error true and exit 1 when auto mode could not check an action (we do not use auto mode in workers)",
+  "Claude API 2026-12-09: async tools on the Messages API; Managed Agents permission policies. 12-10: tracing spans for Message Batches. Nothing for llm.py",
+  "Anthropic news 2026-12-10: update to the August risk report; 12-04 'Measuring model capabilities for pacing the frontier'. No model or price change"
  ],
  "checked": [
   {
    "title": "Claude Code CHANGELOG",
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
    "tier": "A",
-   "result": "nothing new that needs action",
-   "why": "2.1.341: Atlas's --resume could stop only if the account/key behind its saved session changes (we strip ANTHROPIC_API_KEY always)"
+   "result": "used",
+   "why": "2.1.345 newest; claude -p and scheduled-task fixes, nothing that breaks workers.py"
   },
   {
    "title": "Claude API release notes",
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
    "tier": "A",
    "result": "nothing new",
-   "why": "Dec 9 entries are Managed Agents / compliance / async tools; none used by us"
+   "why": "async tools and admin items only; no caching or price change"
   },
   {
    "title": "Anthropic news",
    "url": "https://www.anthropic.com/news",
    "tier": "A",
    "result": "nothing new",
-   "why": "Newest post Dec 5 (crypto statement)"
+   "why": "no new model since Fable 5.2 on 11-09"
+  },
+  {
+   "title": "Claude Code: prompt caching",
+   "url": "https://code.claude.com/docs/en/prompt-caching",
+   "tier": "A",
+   "result": "used",
+   "why": "TTL buckets: -p main conversation = 1h on subscription within plan; env var CLAUDE_CODE_PROMPT_CACHE_TTL; needs 2.1.242+"
+  },
+  {
+   "title": "Claude Code: manage costs",
+   "url": "https://code.claude.com/docs/en/costs",
+   "tier": "A",
+   "result": "used",
+   "why": "confirms cost levers; nothing new for headless one-shots beyond caching"
+  },
+  {
+   "title": "Claude Code CLI reference",
+   "url": "https://code.claude.com/docs/en/cli-reference",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "read only the first part (output was truncated); flags we use unchanged"
+  },
+  {
+   "title": "Claude API pricing",
+   "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "tier": "A",
+   "result": "used",
+   "why": "5m write 1.25x, 1h write 2x; Sonnet 5.5 $2/$10, Opus 5.5 $4/$20, Fable 5.2 $8/$40, Haiku 5.5 $0.10/$0.50"
+  },
+  {
+   "title": "GitHub issue #46829 and press on the March 2026 cache TTL change",
+   "url": "https://claudeissues.com/issue/46829-cache-ttl-silently-regressed-from-1h-to-5m-around-early-march-2026-causing-quota",
+   "tier": "C",
+   "result": "used",
+   "why": "only seen in search results, not opened; shows defaults have changed silently before, so measure"
+  },
+  {
+   "title": "Claude Code headless docs / community guides on --json-schema cost",
+   "url": "https://code.claude.com/docs/en/headless",
+   "tier": "B",
+   "result": "nothing new",
+   "why": "seen in search results only; schema adds no separate charge"
+  },
+  {
+   "title": "GitHub search: claude code subagents hooks",
+   "url": "https://api.github.com/search/repositories?q=claude+code+subagents+hooks",
+   "tier": "B",
+   "result": "rejected",
+   "why": "hubs and viewers (buildwithclaude, lot-map); nothing that replaces what we built"
+  },
+  {
+   "title": "GitHub search: token cost reduction",
+   "url": "https://api.github.com/search/repositories?q=llm+token+cost+reduction",
+   "tier": "B",
+   "result": "rejected",
+   "why": "one hit, glyphdown, PolyForm Noncommercial licence"
+  },
+  {
+   "title": "GitHub search: faceless Shorts automation",
+   "url": "https://api.github.com/search/repositories?q=youtube+shorts+faceless+video+automation",
+   "tier": "B",
+   "result": "rejected",
+   "why": "tiny repos, mostly no licence; our pipeline is far ahead"
+  },
+  {
+   "title": "GitHub search: multi-agent orchestration evals",
+   "url": "https://api.github.com/search/repositories?q=multi-agent+orchestration+evals",
+   "tier": "B",
+   "result": "rejected",
+   "why": "generic frameworks, under 150 stars"
+  },
+  {
+   "title": "Remotion 5.0 migration page",
+   "url": "https://remotion.dev/docs/5-0-migration",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "5.0 still unreleased; license update noted, re-check when it ships"
   }
  ],
- "repo_watch": [],
- "ideas": []
+ "repo_watch": [
+  {
+   "name": "gyoridavid/short-video-maker",
+   "url": "https://github.com/gyoridavid/short-video-maker",
+   "licence": "MIT",
+   "stars": null,
+   "last_commit": "2026-02-19 (per a directory, unverified)",
+   "verdict": "skip",
+   "fit": "Faceless short generator with captions and TTS",
+   "why": "We have a richer pipeline (animate.py, Remotion kit); not opened by me, only seen in search"
+  }
+ ],
+ "ideas": [
+  {
+   "id": "2026-12-11-1",
+   "title": "Ask for the 5-minute cache on our short one-shot workers (and measure it first)",
+   "area": "tokens",
+   "problem": "workers.run() starts a fresh `claude -p` for every Doulya/Sage/Vera/Serge/Omar run and never sets a cache lifetime. Claude Code's own docs say a `-p` run on a subscription, inside plan usage, asks for the ONE-HOUR cache by default. A 1-hour cache write costs 2x the base input price; a 5-minute write costs 1.25x (pricing page). On Sonnet 5.5 that is $4 vs $2.50 per million written tokens, on Opus 5.5 $8 vs $5. A run that lasts a few minutes and then ends never uses the extra 55 minutes, so we may pay the higher write rate for nothing. We do not know yet how much: `cp.record_usage` keeps only a token sum, not the 1h/5m split.",
+   "proposal": "Step 1 (measure, free): in workers.run() add `out.get('usage',{}).get('cache_creation')` (keys `ephemeral_1h_input_tokens` / `ephemeral_5m_input_tokens`) to the `info` dict logged in the `model_call` event. Run the normal daily jobs for 2-3 days. Step 2 (change): in workers.run(), copy `env = atlas_engine._env()` and set `env['CLAUDE_CODE_PROMPT_CACHE_TTL'] = '5m'` for agents in a new setting `WORKER_CACHE_TTL = {'Vera': '5m', 'Serge': '5m', 'Sage': '5m', 'Doulya': '5m', 'Omar': '5m'}`; pass `env=env` to subprocess.run. Do NOT set it for Calina, Israa, Rana, Tarek, Ghassan (runs of 15-90 minutes where one quiet gap over 5 minutes would cost a full rewrite) and never for Atlas (`--resume` with long gaps is exactly what the 1h cache is for). Make it a rule (`rules.py`: `workers.cache_ttl`, 5m|1h|default) so Atlas or the owner can switch it back at once. Needs Claude Code 2.1.242 or later (docs).",
+   "gain": "Cache-write cost on the five short agents falls by 37.5% (2x -> 1.25x of base input) when a run stays under five minutes between requests. Measured as `total_cost_usd` per run before/after (the same number our `SUBSCRIPTION_DAILY_VALUE_USD` caps use), 5 runs each of Sage and Vera. Honest size: probably cents per run, so this mostly buys headroom under the daily allowances, not a big saving.",
+   "test": "1) Normal: Vera on the same brief 3x with the default and 3x with 5m: `usage.cache_creation.ephemeral_5m_input_tokens` > 0 and `ephemeral_1h_input_tokens` == 0 with the setting; `total_cost_usd` equal or lower. 2) Edge: Sage with 8 searches and 3 fetches (longest tool gaps): count how many requests re-write the cache (cache_creation jumps mid-run). Pass = no mid-run rewrite; if there is one, keep Sage on default. 3) Failure: set the rule to 'default' with a run in flight: the next run must behave exactly as today (no env var) and the office must not error.",
+   "effort": "S",
+   "confidence": "low",
+   "confidence_why": "The price multipliers and the 1h default for -p on a subscription are A sources (Anthropic pricing page, Claude Code prompt-caching doc, both opened). Weakest link: no source says how plan-usage limits weigh cache writes, so the gain may show only in total_cost_usd, not in the real weekly limit; community posts (C) about the March 2026 TTL change disagree on dates.",
+   "risks": "A tool gap over 5 minutes mid-run rewrites the whole cache (cost goes up for that run): the test case 2 and the short-agents-only list limit this. Anthropic can change defaults silently (community reports from March 2026), so measure after every Claude Code update. No new code from outside, no licence issue.",
+   "links": [
+    {
+     "title": "Claude Code: how prompt caching works (TTL buckets, CLAUDE_CODE_PROMPT_CACHE_TTL)",
+     "url": "https://code.claude.com/docs/en/prompt-caching"
+    },
+    {
+     "title": "Claude API pricing: 5m write 1.25x, 1h write 2x",
+     "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+    },
+    {
+     "title": "Claude Code: manage costs",
+     "url": "https://code.claude.com/docs/en/costs"
+    }
+   ],
+   "builds_on": "2026-10-09-1"
+  }
+ ]
 }
