@@ -9,6 +9,7 @@
 // Facts: content/project-6/long/dc-ch2/script.json "sources". Pure function of the frame.
 import React from 'react';
 import {AbsoluteFill, Easing, useCurrentFrame, useVideoConfig} from 'remotion';
+import {G2Power} from './DcFix';
 import {Grid, Slides, Tag, Chip, Scene, Rack, makeAt, ease, pop, clamp01, lerp, rnd, CC, W, H, BG, BLUE, CYAN, AMBER, WHITE, GREY, RED, BIG, SMALL, XF} from './DcHistory1';
 
 const D = 'fs/dc2/';
@@ -341,7 +342,7 @@ function C16({t, a, b}) {   // So where does all that power come from? (into cha
   );
 }
 
-const SCENES = [C0, C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15, C16];
+const SCENES = [C0, C1, C2, C3, C4, C5, C6, G2Power, C8, C9, C10, C11, C12, C13, C14, C15];   // Bassel's notes 12-11: drawn scenes from DcFix.jsx
 export const DcHistory2 = ({lines = [], words = [], seconds = 120}) => {
   const {fps} = useVideoConfig();
   const t = useCurrentFrame() / fps;

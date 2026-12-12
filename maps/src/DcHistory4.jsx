@@ -4,6 +4,7 @@
 // Meta / Fjernvarme Fyn (Odense): see dc-ch4/script.json sources. Photos: footage/dc2, dc3, dc4 credits.json (public domain, CC0 or CC BY).
 import React from 'react';
 import {AbsoluteFill, Easing, useCurrentFrame, useVideoConfig} from 'remotion';
+import {F10side, F13buyers, F16fork, F2mix, F3co2, F6water} from './DcFix';
 import {Grid, Slides, Tag, Chip, Scene, makeAt, ease, clamp01, lerp, CC, W, H, BG, BLUE, CYAN, AMBER, WHITE, GREY, RED, BIG, SMALL, XF} from './DcHistory1';
 
 const D2 = 'fs/dc2/', D3 = 'fs/dc3/', D4 = 'fs/dc4/', D1 = 'fs/dc/';
@@ -329,7 +330,7 @@ function F17({t, at, a, b, seconds}) {   // the end: the title, then a fade
   );
 }
 
-const SCENES = [F0, F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17];
+const SCENES = [F0, F1, F2mix, F3co2, F4, F5, F6water, F7, F8, F9, F10side, F11, F12, F13buyers, F14, F15, F16fork, F17];   // Bassel's notes 12-11: drawn scenes from DcFix.jsx
 export const DcHistory4 = ({lines = [], words = [], seconds = 110}) => {
   const {fps} = useVideoConfig();
   const t = useCurrentFrame() / fps;

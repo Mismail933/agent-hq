@@ -11,16 +11,17 @@ import {DcHistory1} from './DcHistory1';
 import {DcHistory2} from './DcHistory2';
 import {DcHistory3} from './DcHistory3';
 import {DcHistory4} from './DcHistory4';
+import {DcFilm} from './DcFilm';
 
-const CHAPTERS = {1: AviHistory1, 2: AviHistory2, 3: AviHistory3, dc1: DcHistory1, dc2: DcHistory2, dc3: DcHistory3, dc4: DcHistory4};
+const CHAPTERS = {1: AviHistory1, 2: AviHistory2, 3: AviHistory3, dc1: DcHistory1, dc2: DcHistory2, dc3: DcHistory3, dc4: DcHistory4, dcfilm: DcFilm};
 
-export const AviHistShort = ({chapter = 1, lines = [], words = [], seconds = 360}) => {
+export const AviHistShort = ({chapter = 1, lines = [], words = [], seconds = 360, parts = []}) => {
   const {fps} = useVideoConfig();
   const Ch = CHAPTERS[chapter] || AviHistory1;
   return (
     <AbsoluteFill style={{background: '#0B1B33'}}>
       <style>{FONT_CSS}</style>
-      <Ch lines={lines} words={words} seconds={seconds} />
+      <Ch lines={lines} words={words} seconds={seconds} parts={parts} />
       <Captions words={words} fps={fps} top={935} size={46} />
     </AbsoluteFill>
   );

@@ -4,6 +4,7 @@
 // Photos: content/project-6/long/footage/dc3/credits.json (public domain, CC0 or CC BY; credited on screen).
 import React from 'react';
 import {AbsoluteFill, Easing, useCurrentFrame, useVideoConfig} from 'remotion';
+import {E10plan, E12build, E14cost, E4q, E5mix, E7giants, E9deals} from './DcFix';
 import {Grid, Slides, Tag, Chip, Scene, makeAt, ease, clamp01, lerp, CC, W, H, BG, BLUE, CYAN, AMBER, WHITE, GREY, RED, BIG, SMALL, XF} from './DcHistory1';
 
 const D = 'fs/dc3/';
@@ -274,7 +275,7 @@ function E15({t, a, b}) {   // So, do data centers pollute? (into chapter 4: no 
   );
 }
 
-const SCENES = [E0, E1, E2, E3, E4, E5, E6, E7, E8, E9, E10, E11, E12, E13, E14, E15];
+const SCENES = [E0, E1, E2, E3, E4q, E5mix, E6, E7giants, E8, E9deals, E10plan, E11, E12build, E13, E14cost, E15];   // Bassel's notes 12-11: drawn scenes from DcFix.jsx
 export const DcHistory3 = ({lines = [], words = [], seconds = 108}) => {
   const {fps} = useVideoConfig();
   const t = useCurrentFrame() / fps;
