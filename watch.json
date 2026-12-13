@@ -3,17 +3,17 @@
   "claude-code-changelog": {
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
    "last_seen": "2.1.346",
-   "checked": "2026-12-12"
+   "checked": "2026-12-13"
   },
   "api-release-notes": {
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
-   "last_seen": "2026-12-10 batch tracing spans; 12-09 async tools",
-   "checked": "2026-12-12"
+   "last_seen": "2026-12-11 Compliance API project delete; 12-10 batch tracing spans; 12-09 async tools",
+   "checked": "2026-12-13"
   },
   "anthropic-news": {
    "url": "https://www.anthropic.com/news",
    "last_seen": "2026-12-10 risk report update; no new model since Fable 5.2 (11-09)",
-   "checked": "2026-12-12"
+   "checked": "2026-12-13"
   },
   "youtube-ypp-help": {
    "url": "https://support.google.com/youtube/answer/72851",
@@ -261,10 +261,10 @@
    "note": "idle-session cache keeper, no fit"
   },
   "hoangsonww/Claude-Code-Agent-Monitor": {
-   "stars": 1159,
-   "last_commit": "2026-11-06",
+   "stars": 1257,
+   "last_commit": "2026-12-11",
    "verdict": "watch",
-   "checked": "2026-11-08",
+   "checked": "2026-12-13",
    "note": "MIT session dashboard; hooks + Node 22; source not read"
   },
   "failproofai": {
