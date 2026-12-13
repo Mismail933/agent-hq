@@ -3,6 +3,7 @@
 // Numbers: IEA Energy and AI (2025), Google 2024 Environmental Report, UN Global E-waste Monitor 2024, Uptime Institute 2024, BloombergNEF,
 // Meta / Fjernvarme Fyn (Odense): see dc-ch4/script.json sources. Photos: footage/dc2, dc3, dc4 credits.json (public domain, CC0 or CC BY).
 import React from 'react';
+import {V} from './dcvCredits';
 import {AbsoluteFill, Easing, useCurrentFrame, useVideoConfig} from 'remotion';
 import {F10side, F13buyers, F16fork, F2mix, F3co2, F6water} from './DcFix';
 import {Grid, Slides, Tag, Chip, Scene, makeAt, ease, clamp01, lerp, CC, W, H, BG, BLUE, CYAN, AMBER, WHITE, GREY, RED, BIG, SMALL, XF} from './DcHistory1';
@@ -141,7 +142,7 @@ function F4({t, at, a, b}) {   // half of one percent of fuel emissions, but gro
 function F5({t, at, a, b}) {   // water: cooling by evaporation, like sweat
   return (
     <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={a} b={b} each={2.3} pics={[{src: D2 + 'cooling-tower.jpg', credit: Z0('Rsparks3')}, {src: D2 + 'air-handler-1.jpg', credit: Z0('Alf van Beem')}, {src: D2 + 'dc-roof.jpg', credit: Z0('Rsparks3')}]} />
+      <Slides t={t} a={a} b={b} each={2.3} pics={[V('cooling-tower-2', 0), V('steam-plume-1', 0), V('cooling-towers-steam-1', 0)]} />
       <Tag t={t} a={at(5, 'evaporating') - 0.2}>COOLED BY EVAPORATING WATER</Tag>
     </Scene>
   );
@@ -161,7 +162,7 @@ function F6({t, at, a, b, fps}) {   // 24 billion litres = nearly 10,000 Olympic
 function F7({t, at, a, b}) {   // in dry places, farms and towns need it too
   return (
     <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={a} b={b} each={2.2} pics={[{src: D4 + 'drought-soil.jpg', credit: CC('CSIRO', 'CC BY 3.0')}, {src: D4 + 'drought-ca.jpg', credit: PD('NOAA')}]} />
+      <Slides t={t} a={a} b={b} each={2.2} pics={[V('drought-cracked-ground-1', 0), V('drought-reservoir-1', 0), V('drought-dam-1', 0)]} />
       <Tag t={t} a={at(7, 'farms') - 0.2}>FARMS AND TOWNS NEED IT TOO</Tag>
     </Scene>
   );
@@ -169,7 +170,7 @@ function F7({t, at, a, b}) {   // in dry places, farms and towns need it too
 function F8({t, at, a, b, fps}) {   // servers replaced every few years
   return (
     <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={a} b={b} each={2.2} pics={[{src: D2 + 'compaq-rack.jpg', credit: CC('Jemimus')}, {src: D1 + 'datacenter-racks.jpg', credit: CC('Carl Lender')}]} />
+      <Slides t={t} a={a} b={b} each={2.2} pics={[V('rack-open-1', 5), V('server-racks-pan-2', 8)]} />
       <Chip t={t} a={at(8, 'replaced') - 0.05} x={1500} y={700} fps={fps} color={AMBER}>REPLACED EVERY FEW YEARS</Chip>
     </Scene>
   );
@@ -181,7 +182,7 @@ function F9({t, at, a, b}) {   // 62 million tonnes of e-waste; under a quarter 
     const k = ease(t, q, 1.0, Easing.out(Easing.cubic)), R = 220, C = 2 * Math.PI * R;
     return (
       <Scene t={t} a={a} b={b}>
-        <Slides t={t} a={a} b={b} each={2.4} pics={[{src: D4 + 'ewaste-keyboards.jpg', credit: Z0('Reconrabbit')}, {src: D4 + 'ewaste-pile.jpg', credit: PD('AvWijk')}]} />
+        <Slides t={t} a={a} b={b} each={2.4} pics={[V('ewaste-pile-1', 0), V('ewaste-burning-1', 0), V('scrap-metal-yard-1', 0)]} />
         <AbsoluteFill style={{background: 'rgba(6,11,20,0.6)'}} />
         <svg width={W} height={H} style={{position: 'absolute'}}>
           <g transform="translate(700,470) rotate(-90)">
@@ -197,7 +198,7 @@ function F9({t, at, a, b}) {   // 62 million tonnes of e-waste; under a quarter 
   }
   return (
     <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={a} b={b} each={2.4} pics={[{src: D4 + 'ewaste-keyboards.jpg', credit: Z0('Reconrabbit')}, {src: D4 + 'ewaste-pile.jpg', credit: PD('AvWijk')}]} />
+      <Slides t={t} a={a} b={b} each={2.4} pics={[V('ewaste-pile-1', 0), V('ewaste-burning-1', 0), V('scrap-metal-yard-1', 0)]} />
       <Plate x={60} y={600} k={ease(t, at(9, '62') - 0.3, 0.4)} big={`${n} MILLION TONNES`} small="ELECTRONICS THROWN AWAY EVERY YEAR · WORLD" />
     </Scene>
   );

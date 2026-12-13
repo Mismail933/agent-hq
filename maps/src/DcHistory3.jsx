@@ -3,6 +3,7 @@
 // Numbers: IEA Energy and AI (2025); Microsoft-Constellation (Sept 2024); build times from trade press: see dc-ch3/script.json sources.
 // Photos: content/project-6/long/footage/dc3/credits.json (public domain, CC0 or CC BY; credited on screen).
 import React from 'react';
+import {V} from './dcvCredits';
 import {AbsoluteFill, Easing, useCurrentFrame, useVideoConfig} from 'remotion';
 import {E10plan, E12build, E14cost, E4q, E5mix, E7giants, E9deals} from './DcFix';
 import {Grid, Slides, Tag, Chip, Scene, makeAt, ease, clamp01, lerp, CC, W, H, BG, BLUE, CYAN, AMBER, WHITE, GREY, RED, BIG, SMALL, XF} from './DcHistory1';
@@ -34,27 +35,32 @@ function E0({t, at, a, b}) {   // 415 TWh in 2024
   const n = Math.round(415 * Easing.out(Easing.cubic)(clamp01((t - at(0, 'four') + 0.2) / 1.6)));
   return (
     <Scene t={t} a={a} b={b} fadeIn={false}>
-      <Slides t={t} a={a} b={b} pics={[{src: D + 'earth-lights.jpg', credit: PD('NASA / NOAA'), zoom: [1.0, 1.1]}, {src: D + 'earth-lights.jpg', credit: PD('NASA / NOAA'), zoom: [2.4, 2.2], origin: '50% 30%'}, {src: D + 'earth-lights.jpg', credit: PD('NASA / NOAA'), zoom: [2.6, 2.4], origin: '80% 38%'}]} />
+      <Slides t={t} a={a} b={b} pics={[V('earth-night-iss-1', 0), V('earth-night-globe-1', 0), V('earth-night-iss-2', 0)]} />
       <Plate x={60} y={620} k={ease(t, at(0, 'four') - 0.3, 0.4)} big={`${n} TWh`} small="DATA CENTERS · 2024" />
     </Scene>
   );
 }
-function E1({t, at, a, b}) {   // about as much as France
+function E1({t, at, a, b}) {   // about as much as France (v3, Bassel 12-13: a chart instead of photos)
+  const fr = at(1, 'France') - 0.3, g = ease(t, fr, 1.2, Easing.out(Easing.cubic)), per = 560 / 500;
   return (
-    <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={a} b={b} each={2.2} pics={[{src: D + 'paris-skyline.jpg', credit: Z0('Dazaikrosan48'), pos: '50% 60%'}, {src: D + 'paris-pompidou.jpg', credit: CC('zoetnet')}]} />
-      <Tag t={t} a={at(1, 'France') - 0.2}>≈ ALL OF FRANCE, FOR A YEAR</Tag>
+    <Scene t={t} a={a} b={b}><Grid t={t} o={0.3} />
+      <svg width={W} height={H} style={{position: 'absolute', transform: 'scale(1.1)', transformOrigin: '960px 500px'}}>
+        <line x1={460} y1={780} x2={1460} y2={780} stroke="#2A3A50" strokeWidth={4} />
+        <rect x={600} y={780 - 415 * per} width={200} height={415 * per} fill={CYAN} />
+        <text x={700} y={760 - 415 * per} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={48}>415</text>
+        <text x={700} y={830} textAnchor="middle" fill={GREY} fontFamily={BIG} fontSize={32}>DATA CENTERS</text>
+        <g opacity={ease(t, fr, 0.3)}>
+          <rect x={1120} y={780 - 445 * per * g} width={200} height={445 * per * g} fill={BLUE} />
+          {[0, 1, 2].map((i) => <rect key={i} x={1120 + i * 66.7} y={780 - 445 * per * g - 34} width={66.7} height={22} fill={['#0055A4', '#FFFFFF', '#EF4135'][i]} opacity={g} />)}
+          <text x={1220} y={830} textAnchor="middle" fill={GREY} fontFamily={BIG} fontSize={32}>ALL OF FRANCE</text>
+        </g>
+        <text x={960} y={160} textAnchor="middle" fill={GREY} fontFamily={SMALL} fontWeight={800} fontSize={26} letterSpacing={2}>ELECTRICITY IN ONE YEAR · TERAWATT HOURS</text>
+      </svg>
     </Scene>
   );
 }
 function E2({t, at, a, b}) {   // more than double by 2030, slightly more than Japan uses today
-  const jp = at(2, 'Japan') - 0.2;
-  if (t >= jp + 0.6) return (
-    <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={jp + 0.6} b={b} each={2.2} pics={[{src: D + 'tokyo-minato-night.jpg', credit: CC('David Kernan', 'CC BY 4.0')}, {src: D + 'tokyo-tower.jpg', credit: CC('David Kernan', 'CC BY 4.0')}]} />
-      <Tag t={t} a={jp + 0.8}>≈ ALL OF JAPAN TODAY</Tag>
-    </Scene>
-  );
+  const jp = at(2, 'Japan') - 0.3, kj = ease(t, jp, 1.0, Easing.out(Easing.cubic));   // v3: Japan as a bar, not photos
   const g = ease(t, at(2, 'double') - 0.3, 1.4, Easing.out(Easing.cubic));
   const per = 560 / 1000;
   return (
@@ -67,6 +73,12 @@ function E2({t, at, a, b}) {   // more than double by 2030, slightly more than J
         <rect x={1120} y={780 - 945 * per * g} width={200} height={945 * per * g} fill={AMBER} />
         <text x={1220} y={760 - 945 * per * g} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={48} opacity={g}>~945</text>
         <text x={1220} y={830} textAnchor="middle" fill={GREY} fontFamily={BIG} fontSize={36}>2030</text>
+        {kj > 0 ? <g opacity={ease(t, jp, 0.3)}>
+          <line x1={1460} y1={780} x2={1600} y2={780} stroke="#2A3A50" strokeWidth={4} />
+          <rect x={1390} y={780 - 940 * per * kj} width={170} height={940 * per * kj} fill={BLUE} />
+          <circle cx={1475} cy={780 - 940 * per * kj - 34} r={16} fill="#BC002D" stroke={WHITE} strokeWidth={6} opacity={kj} />
+          <text x={1475} y={830} textAnchor="middle" fill={GREY} fontFamily={BIG} fontSize={30}>ALL OF JAPAN</text>
+        </g> : null}
         <text x={960} y={160} textAnchor="middle" fill={GREY} fontFamily={SMALL} fontWeight={800} fontSize={26} letterSpacing={2}>TERAWATT HOURS A YEAR · IEA FORECAST</text>
       </svg>
     </Scene>

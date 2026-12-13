@@ -7,6 +7,7 @@
 // (Jemimus, CC BY 2.0), data center film (Lawrence Systems, CC BY 3.0), SuperMUC (IBM Research, CC BY 3.0).
 // Facts: see content/project-6/long/dc-ch1/script.json "sources". Pure function of the frame.
 import React from 'react';
+import {V} from './dcvCredits';
 import {AbsoluteFill, Img, OffthreadVideo, Sequence, interpolate, spring, Easing, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 
 const W = 1920, H = 1080;
@@ -66,6 +67,12 @@ function Film({t, a, src, from = 0, zoom = [1.02, 1.1], credit, dur = 8, origin 
     </AbsoluteFill>
   );
 }
+// v3 (Bassel 12-13: "more videos than photos"): an item whose src is a video plays it (from = seconds into the clip)
+const isVid = (src) => /\.(mp4|webm)$/i.test(src);
+function Pic({t, a, P, dur}) {
+  return isVid(P.src) ? <Film t={t} a={a} src={P.src} from={P.from || 0} zoom={P.zoom || [1.03, 1.1]} origin={P.origin} credit={P.credit} dur={dur} />
+    : <Photo t={t} a={a} src={P.src} zoom={P.zoom} origin={P.origin} pos={P.pos} dur={dur} credit={P.credit} />;
+}
 const VARIANTS = [null, {zoom: [1.55, 1.4], origin: '28% 38%'}, {zoom: [1.4, 1.55], origin: '72% 62%'}, {zoom: [1.6, 1.45], origin: '60% 30%'}];
 function Slides({t, a, b, pics, each = 2.5}) {   // a new picture every `each` s; when the line is longer, the same pictures come back in new crops
   const n = pics.length;
@@ -79,9 +86,9 @@ function Slides({t, a, b, pics, each = 2.5}) {   // a new picture every `each` s
   const Q = idx > 0 ? at0(idx - 1) : null;
   return (
     <AbsoluteFill>
-      {Q && k < 1 ? <Photo t={t} a={a0 - each} src={Q.src} zoom={Q.zoom} origin={Q.origin} pos={Q.pos} dur={each + 0.2} credit={Q.credit} /> : null}
+      {Q && k < 1 ? <Pic t={t} a={a0 - each} P={Q} dur={each + 0.2} /> : null}
       <AbsoluteFill style={{opacity: idx ? k : 1}}>
-        <Photo t={t} a={a0} src={P.src} zoom={P.zoom} origin={P.origin} pos={P.pos} dur={each + 0.2} credit={P.credit} />
+        <Pic t={t} a={a0} P={P} dur={each + 0.2} />
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -174,11 +181,7 @@ function S0({t, at, a, b, fps}) {  // You type a question into an AI, and a seco
 function S1({t, at, a, b}) {  // ...comes from a building you will probably never see...
   return (
     <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={a} b={b} pics={[
-        {src: 'fs/dc/google-council-bluffs.jpg', credit: CC('Chad Davis'), zoom: [1.0, 1.1]},
-        {src: 'fs/dc/google-council-bluffs.jpg', credit: CC('Chad Davis'), zoom: [1.9, 1.7], origin: '45% 60%'},
-        {src: 'fs/dc/kraken-1.jpg', credit: ORNL},
-        {src: 'fs/dc/jaguar-2.jpg', credit: ORNL}]} />
+      <Slides t={t} a={a} b={b} pics={[{src: 'fs/dc/google-council-bluffs.jpg', credit: CC('Chad Davis'), zoom: [1.0, 1.1]}, {src: 'fs/dc/google-council-bluffs.jpg', credit: CC('Chad Davis'), zoom: [1.9, 1.7], origin: '45% 60%'}, V('dc-aerial-1', 0), V('city-night-aerial-1', 0)]} />
       <Tag t={t} a={at(1, 'building') - 0.2} until={a + 4.8}>A GOOGLE DATA CENTER · IOWA</Tag>
     </Scene>
   );
@@ -189,10 +192,7 @@ function S2({t, at, a, b, fps}) {  // These buildings are called data centers. .
   const R = 230, C = 2 * Math.PI * R;
   return (
     <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={a} b={b} pics={[
-        {src: 'fs/dc/server-room-tna.jpg', credit: CC('The National Archives (UK)', 'CC BY 3.0')},
-        {src: 'fs/dc/datacenter-pd.jpg', credit: 'Photo: Wikimedia Commons, public domain'},
-        {src: 'fs/dc/datacenter-racks.jpg', credit: CC('Carl Lender')}]} />
+      <Slides t={t} a={a} b={b} pics={[V('dc-aerial-2', 0), V('server-racks-pan-2', 0), V('sc-aisle-1', 2)]} />
       <AbsoluteFill style={{background: 'rgba(6,11,20,0.72)', opacity: ease(t, at(2, 'Together') - 0.3, 0.5)}} />
       {showRing ? (
         <svg width={W} height={H} style={{position: 'absolute'}}>
@@ -462,7 +462,7 @@ function S12({t, at, a, b, fps}) {  // Amazon rents computers by the hour: the c
 function S13({t, a, b}) {  // Your photos, your emails, your videos moved into these buildings
   return (
     <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={a} b={b} pics={[{src: 'fs/summit.jpg', credit: ORNL}, {src: 'fs/dc/summit-2.jpg', credit: ORNL}]} />
+      <Slides t={t} a={a} b={b} pics={[V('hdd-spinning-1', 0), V('hard-drive-insert-1', 2)]} />
       {Array.from({length: 18}, (_, i) => {
         const s = a + 0.2 + i * 0.22;
         const q = clamp01((t - s) / 1.4);
@@ -510,7 +510,7 @@ function S15({t, at, a, b}) {  // AI needs far more computing... the race to bui
   if (t >= race + 1.6) {
     return (
       <Scene t={t} a={a} b={b}>
-        <Slides t={t} a={race + 1.6} b={b} each={2.2} pics={[{src: 'fs/dc/titan-1.jpg', credit: ORNL}, {src: 'fs/dc/kraken-2.jpg', credit: ORNL}, {src: 'fs/dc/titan-2.jpg', credit: ORNL}]} />
+        <Slides t={t} a={race + 1.6} b={b} each={2.2} pics={[V('construction-cranes-1', 0), V('dc-aerial-1', 6), V('construction-site-aerial-1', 0)]} />
         <Tag t={t} a={race + 1.8}>THE RACE TO BUILD</Tag>
       </Scene>
     );
@@ -534,7 +534,7 @@ function S15({t, at, a, b}) {  // AI needs far more computing... the race to bui
 function S16({t, a, b}) {  // But what is actually inside one of these buildings?
   return (
     <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={a} b={b} each={2.4} pics={[{src: 'fs/frontier.jpg', credit: ORNL, zoom: [1.0, 1.18]}, {src: 'fs/dc/jaguar-2.jpg', credit: ORNL, zoom: [1.5, 1.8], origin: '40% 55%'}]} />
+      <Slides t={t} a={a} b={b} each={2.4} pics={[V('hall-walk-2', 0)]} />
     </Scene>
   );
 }
@@ -549,6 +549,7 @@ export const DcHistory1 = ({lines = [], words = [], seconds = 151}) => {
     <AbsoluteFill style={{background: BG}}>
       {SCENES.map((C, i) => {
         const a = i ? T(i) : 0, b = i < SCENES.length - 1 ? T(i + 1) : seconds + 1;
+        if (lines[i] && lines[i].skip) return null;   // v3: a line cut from the film (Bassel 12-13: a shorter history)
         return t >= a - XF && t < b + XF ? <C key={i} t={t} at={at} fps={fps} a={a} b={b} /> : null;
       })}
       {/* no fade at the end: Bassel 11:40, the four chapters are one continuous film */}

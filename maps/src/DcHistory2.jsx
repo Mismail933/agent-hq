@@ -8,8 +8,10 @@
 // a data center generator (Mikael Haggstrom, CC0), aerial photos of French data centres (IGN, public domain).
 // Facts: content/project-6/long/dc-ch2/script.json "sources". Pure function of the frame.
 import React from 'react';
+import {V} from './dcvCredits';
 import {AbsoluteFill, Easing, useCurrentFrame, useVideoConfig} from 'remotion';
 import {G2Power} from './DcFix';
+import {FloorPlan, Nv1, Nv2, NvUsers, NvData, NvRace, NvBan, NvEra} from './DcV3';
 import {Grid, Slides, Tag, Chip, Scene, Rack, makeAt, ease, pop, clamp01, lerp, rnd, CC, W, H, BG, BLUE, CYAN, AMBER, WHITE, GREY, RED, BIG, SMALL, XF} from './DcHistory1';
 
 const D = 'fs/dc2/';
@@ -56,7 +58,7 @@ function C0({t, a, b}) {   // the noise: thousands of fans
   const ring = (k) => ((t - a) * 0.6 + k / 3) % 1;
   return (
     <Scene t={t} a={a} b={b} fadeIn={false}>
-      <Slides t={t} a={a} b={b} pics={[{src: D + 'cern-dc-1.jpg', credit: Z0('Mramoeba')}, {src: D + 'nersc-racks.jpg', credit: Z0('Derrick Coetzee')}, {src: D + 'noirlab-0395.jpg', credit: NOIR}]} />
+      <Slides t={t} a={a} b={b} pics={[V('hall-walk-1', 0), V('sc-aisle-1', 4), V('technician-racks-1', 3)]} />
       <svg width={W} height={H} style={{position: 'absolute'}}>
         {[0, 1, 2].map((k) => <circle key={k} cx={960} cy={440} r={80 + ring(k) * 520} fill="none" stroke={WHITE} strokeWidth={4} opacity={0.35 * (1 - ring(k))} />)}
       </svg>
@@ -75,7 +77,7 @@ function C2({t, at, a, b}) {   // servers stacked like drawers
   const pics = at(2, 'computer') - 0.2;
   if (t >= pics) return (
     <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={pics} b={b} pics={[{src: D + 'legrand-rack.jpg', credit: Z0('OboeBlanket'), pos: '50% 45%'}, {src: D + 'compaq-rack.jpg', credit: JEM}]} />
+      <Slides t={t} a={pics} b={b} pics={[V('rack-open-1', 0), V('server-racks-pan-2', 5)]} />
       <Tag t={t} a={pics + 0.2}>A SERVER</Tag>
     </Scene>
   );
@@ -123,8 +125,7 @@ const GREEN2 = '#8BE06A';
 function C4({t, a, b}) {   // cables and fiber
   return (
     <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={a} b={b} pics={[{src: D + 'cisco-switch.jpg', credit: PD}, {src: D + 'cables-lab.jpg', credit: CC('Kbh3rd', 'CC BY 4.0')},
-        {src: D + 'superman-cluster.jpg', credit: CC('Patrick Finnegan')}, {src: D + 'ibm-rack-utp.jpg', credit: JEM, pos: '50% 40%'}]} />
+      <Slides t={t} a={a} b={b} pics={[V('fiber-cables-1', 0), V('network-cables-rack-1', 0), V('fiber-panel-1', 0)]} />
     </Scene>
   );
 }
@@ -132,7 +133,7 @@ function C5({t, at, a, b}) {   // heat, then the cold aisle and the hot aisle
   const rows = at(5, 'rows') - 0.3;
   if (t < rows) return (
     <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={a} b={rows} pics={[{src: D + 'heatsink-amd.jpg', credit: CC('Mike Babcock')}, {src: D + 'fan-80mm.jpg', credit: PD}, {src: D + 'heatsink-1.jpg', credit: CC('walknboston')}]} />
+      <Slides t={t} a={a} b={rows} pics={[V('rack-door-lights-1', 0), V('raised-floor-1', 0), V('raised-floor-tile-lights-1', 0)]} />
       <Tag t={t} a={a + 0.3} color={RED}>HEAT</Tag>
     </Scene>
   );
@@ -169,7 +170,7 @@ function C5({t, at, a, b}) {   // heat, then the cold aisle and the hot aisle
 function C6({t, a, b}) {   // chillers and cooling towers
   return (
     <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={a} b={b} pics={[{src: D + 'air-handler-1.jpg', credit: Z0('Alf van Beem')}, {src: D + 'cooling-tower.jpg', credit: Z0('Rsparks3')}, {src: D + 'dc-roof.jpg', credit: Z0('Rsparks3')}]} />
+      <Slides t={t} a={a} b={b} pics={[V('chiller-plant-1', 0), V('cooling-chillers-roof-1', 0), V('cooling-pump-room-1', 3)]} />
     </Scene>
   );
 }
@@ -186,7 +187,7 @@ function C8({t, at, a, b, fps}) {   // grid fails: batteries at once, generators
   const fail = ease(t, at(8, 'fails') - 0.1, 0.3), bat = ease(t, at(8, 'batteries') - 0.1, 0.4), gen = ease(t, at(8, 'generators') - 0.1, 0.4);
   if (t >= pics) return (
     <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={pics} b={b} pics={[{src: D + 'backup-batteries.jpg', credit: CC('Jelson25', 'CC BY 3.0')}, {src: D + 'dc-generator.jpg', credit: Z0('Mikael Haggstrom')}]} />
+      <Slides t={t} a={pics} b={b} pics={[V('battery-room-1', 0), V('generator-engine-1', 0)]} />
     </Scene>
   );
   const node = (x, label, k, col, sub) => (
@@ -240,7 +241,7 @@ function C10({t, at, a, b, fps}) {   // about 1,300 hyperscale data centers
   const n = Math.round(1300 * Easing.out(Easing.cubic)(clamp01((t - at(10, 'thirteen') + 0.3) / 1.4)));
   return (
     <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={a} b={b} pics={[{src: D + 'aerial-data4.png', credit: IGN}, {src: D + 'aerial-equinix.png', credit: IGN}, {src: D + 'aerial-cloudhq.png', credit: IGN}, {src: D + 'aerial-mrs5.png', credit: IGN}]} />
+      <Slides t={t} a={a} b={b} pics={[V('dc-aerial-2', 4), {src: D + 'aerial-data4.png', credit: IGN}, V('dc-aerial-1', 3), {src: D + 'aerial-equinix.png', credit: IGN}]} />
       {t > at(10, 'thirteen') - 0.3 ? (
         <div style={{position: 'absolute', left: 60, top: 640, background: 'rgba(6,11,20,0.85)', border: `3px solid ${AMBER}`, borderRadius: 16, padding: '14px 30px',
           opacity: ease(t, at(10, 'thirteen') - 0.3, 0.3)}}>
@@ -248,14 +249,14 @@ function C10({t, at, a, b, fps}) {   // about 1,300 hyperscale data centers
           <div style={{fontFamily: SMALL, fontWeight: 800, fontSize: 26, color: AMBER, letterSpacing: 2}}>HYPERSCALE DATA CENTERS</div>
         </div>
       ) : null}
-      <Tag t={t} a={a + 0.3}>DATA CENTERS SEEN FROM ABOVE · FRANCE</Tag>
+      <Tag t={t} a={a + 0.3}>DATA CENTERS SEEN FROM ABOVE</Tag>
     </Scene>
   );
 }
 function C11({t, a, b}) {   // then AI changed it
   return (
     <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={a} b={b} each={1.7} pics={[{src: D + 'gpu-cluster.jpg', credit: CC('ChrisDag'), pos: '50% 40%'}, {src: D + 'noirlab-0404.jpg', credit: NOIR}]} />
+      <Slides t={t} a={a} b={b} each={1.7} pics={[V('liquid-cooling-board-1', 0), V('liquid-cooling-board-3', 0)]} />
       <Tag t={t} a={a + 0.2} color={CYAN}>AI</Tag>
     </Scene>
   );
@@ -315,7 +316,7 @@ function C14({t, at, a, b}) {   // liquid straight onto the chips
 function C15({t, a, b}) {   // more power, more cooling, bigger buildings
   return (
     <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={a} b={b} each={1.8} pics={[{src: D + 'noirlab-0375.jpg', credit: NOIR}, {src: D + 'dc-roof.jpg', credit: Z0('Rsparks3'), zoom: [1.5, 1.35], origin: '60% 40%'}, {src: D + 'aerial-mrs5.png', credit: IGN, zoom: [1.6, 1.4]}]} />
+      <Slides t={t} a={a} b={b} each={1.8} pics={[V('construction-frame-1', 0), V('cooling-chillers-roof-1', 2), V('concrete-pour-1', 0)]} />
     </Scene>
   );
 }
@@ -342,7 +343,7 @@ function C16({t, a, b}) {   // So where does all that power come from? (into cha
   );
 }
 
-const SCENES = [C0, C1, C2, C3, C4, C5, C6, G2Power, C8, C9, C10, C11, C12, C13, C14, C15];   // Bassel's notes 12-11: drawn scenes from DcFix.jsx
+const SCENES = [C0, FloorPlan, C2, C3, C4, C5, C6, G2Power, C8, C9, C10, C11, C12, C13, C14, Nv1, Nv2, C15, NvUsers, NvData, NvRace, NvBan, NvEra];   // v3 (Bassel 12-13): floor plan, Nvidia   // Bassel's notes 12-11: drawn scenes from DcFix.jsx
 export const DcHistory2 = ({lines = [], words = [], seconds = 120}) => {
   const {fps} = useVideoConfig();
   const t = useCurrentFrame() / fps;
