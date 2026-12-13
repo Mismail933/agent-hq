@@ -110,7 +110,7 @@ export function E4q({t, a, b}) {   // So where does all that power come from? (w
     </Scene>
   );
 }
-const MIX = [['renewables', 27, GREEN, 'RENEWABLES'], ['gas', 26, GAS, 'NATURAL GAS'], ['nuclear', 15, NUC, 'NUCLEAR'], ['coal', 32, COAL, 'COAL & OTHER']];
+const MIX = [['27', 27, GREEN, 'RENEWABLES'], ['26', 26, GAS, 'NATURAL GAS'], ['15', 15, NUC, 'NUCLEAR'], ['rest', 32, COAL, 'COAL & OTHER']];   // each slice on its spoken number
 export function E5mix({t, at, a, b}) {   // the world mix as figures, next to a drawn data center (no plant photos)
   const R = 230, C = 2 * Math.PI * R;
   let acc = 0;
@@ -131,7 +131,7 @@ export function E5mix({t, at, a, b}) {   // the world mix as figures, next to a 
           const k = ease(t, at(5, w) - 0.1, 0.4);
           return <g key={w} opacity={k} transform={`translate(${940 + (1 - k) * 30},${330 + i * 120})`}>
             <rect width={36} height={36} rx={6} fill={col} y={-30} />
-            <text x={56} fill={WHITE} fontFamily={BIG} fontSize={56}>{w === 'coal' ? '~32%' : `${v}%`}</text>
+            <text x={56} fill={WHITE} fontFamily={BIG} fontSize={56}>{w === 'rest' ? '~32%' : `${v}%`}</text>
             <text x={270} fill={col} fontFamily={BIG} fontSize={38}>{lab}</text>
           </g>;
         })}
