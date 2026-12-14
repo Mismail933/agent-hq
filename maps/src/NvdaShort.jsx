@@ -620,3 +620,88 @@ export const NvdaPiece4 = ({lines = [], words = [], seconds = 122}) => {
     </AbsoluteFill>
   );
 };
+
+// ================= v5 (Bassel 12-14 14:44: "change the opening videos they're so bad, write something to grasp attention on the screen with
+// something more relevant playing in the background"; music C = Floating Cities). Line 0: a real Nvidia GPU lighting up in the dark
+// (ZMASLO, CC BY 3.0, 6 s on; line 11 uses its first 3 s) under the hook; line 1: an animated nameplate whose CEO title is struck out.
+const RTX_CREDIT = 'Video: ZMASLO / Wikimedia Commons, CC BY 3.0';
+function W0({t, at, fps, a, b}) {
+  const res = at(0, 'resigned'), shook = at(0, 'shook');
+  const sh = t > shook ? 22 * Math.max(0, 1 - (t - shook) / 1.2) : 0;
+  const z = lerp(1.05, 1.16, clamp01(t / 5.5));
+  return (
+    <AbsoluteFill style={{background: BG}}>
+      <div style={{position: 'absolute', inset: 0, transform: `translate(${sh * Math.sin(t * 47)}px, ${sh * Math.cos(t * 53)}px)`}}>
+        <OffthreadVideo src={staticFile('fs/rtx5090.mp4')} muted startFrom={180} style={{width: W, height: H, objectFit: 'cover', transform: `scale(${z})`, transformOrigin: '50% 48%'}} />
+      </div>
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, #05070Aee 0%, #05070A55 26%, #05070A00 42%, #05070A00 55%, #05070Acc 68%, #05070Aee 100%)'}} />
+      {t > shook ? <AbsoluteFill style={{background: RED, opacity: 0.28 * Math.max(0, 1 - (t - shook) / 1.0), mixBlendMode: 'screen'}} /> : null}
+      <Big t={t} a={0.05} fps={fps} y={150} size={64} color={WHITE} until={res - 0.15}>THE COMPANY BEHIND</Big>
+      <Big t={t} a={0.25} fps={fps} y={230} size={124} color={LIME} until={res - 0.15}>~80% OF<br />AI CHIPS</Big>
+      <Big t={t} a={res} fps={fps} y={170} size={120} color={WHITE} glow={RED}>JUST LOST</Big>
+      <Big t={t} a={res + 0.25} fps={fps} y={300} size={150} color={RED} glow={RED}>ITS CEO</Big>
+      <Pill t={t} a={shook} fps={fps} y={1095} bg={RED} fg={WHITE} size={44}>NVDA ▼ 14% IN ONE DAY</Pill>
+      <div style={{position: 'absolute', right: 16, bottom: 14, fontFamily: SMALL, fontSize: 18, color: '#ffffff99'}}>{RTX_CREDIT}</div>
+    </AbsoluteFill>
+  );
+}
+function W1({t, at, fps, a, b}) {
+  const nov = at(1, 'November'), res = at(1, 'resigned'), eff = at(1, 'effective');
+  const k = pop(t, a + 0.05, fps, heavy), strike = ease(t, res - 0.05, 0.35, Easing.inOut(Easing.cubic));
+  const dim = 1 - 0.45 * ease(t, res, 0.6);
+  return (
+    <Scene t={t} a={a} b={b} drift={0.02}><Board t={t} glow={0.35} /><Sparks t={t} n={24} />
+      <Pill t={t} a={nov} fps={fps} y={330} bg={WHITE} size={46}>NOV 12, 2026</Pill>
+      <div style={{position: 'absolute', left: 90, width: 900, top: 470, height: 460, transform: `scale(${0.7 + 0.3 * k}) rotateX(${(1 - k) * 25}deg)`, opacity: Math.min(1, k * 1.5),
+        background: 'linear-gradient(160deg, #20262D 0%, #0D1115 60%, #171C21 100%)', border: `4px solid ${GREEN}88`, borderRadius: 26,
+        boxShadow: `0 40px 90px #000, inset 0 2px 0 #ffffff22, 0 0 50px ${GREEN}33`}}>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 58, textAlign: 'center', fontFamily: SMALL, fontWeight: 700, fontSize: 30, letterSpacing: 10, color: GREEN}}>NVIDIA</div>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 120, textAlign: 'center', fontFamily: BIG, fontSize: 86, whiteSpace: 'nowrap', color: WHITE, opacity: dim}}>JENSEN HUANG</div>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 245, textAlign: 'center'}}>
+          <span style={{position: 'relative', display: 'inline-block', fontFamily: BIG, fontSize: 92, color: t > res ? GREY : LIME, letterSpacing: 8, padding: '0 20px'}}>
+            CEO
+            <span style={{position: 'absolute', left: 0, top: '50%', height: 14, width: `${strike * 100}%`, background: RED, borderRadius: 7, transform: 'rotate(-6deg)', boxShadow: `0 0 18px ${RED}`}} />
+          </span>
+        </div>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 392, textAlign: 'center', fontFamily: SMALL, fontSize: 26, color: GREY, letterSpacing: 4}}>CO-FOUNDER · SINCE 1993</div>
+      </div>
+      <Stamp t={t} a={res + 0.2} fps={fps} text="RESIGNED" y={975} size={104} rot={-7} />
+    </Scene>
+  );
+}
+// v5 line 8 (Bassel 15:00 "Use the news"): December's hearings, the Attorney General, the investigations still open
+function N8b({t, at, fps, a, b}) {
+  const cards = [['CONGRESS', 'Senate Dec 3 · House Dec 10', at(8, 'Congress'), BLUE], ['ATTORNEY GENERAL', 'no evidence of a crime', at(8, 'Attorney'), GREEN],
+                 ['INVESTIGATIONS', 'still going: board, SEC, Justice Dept., states', at(8, 'investigations'), RED]];
+  return (
+    <Scene t={t} a={a} b={b}><Board t={t} />
+      <Big t={t} a={a} fps={fps} y={250} size={110} color={WHITE} glow={BLUE}>DECEMBER</Big>
+      {cards.map(([h, s, ta, col], i) => {
+        const k = pop(t, ta, fps, snap);
+        return k > 0.001 ? (
+          <div key={h} style={{position: 'absolute', left: 110, right: 110, top: 470 + i * 200, height: 170, background: '#11161C', border: `4px solid ${col}`, borderRadius: 20, opacity: Math.min(1, k * 1.5),
+            transform: `translateX(${(1 - k) * 300}px)`, display: 'flex', flexDirection: 'column', justifyContent: 'center', paddingLeft: 40, boxShadow: `0 0 30px ${col}44`}}>
+            <div style={{fontFamily: BIG, fontSize: 52, color: WHITE}}>{h}</div>
+            <div style={{fontFamily: SMALL, fontSize: 29, color: GREY, fontWeight: 700}}>{s}</div>
+          </div>
+        ) : null;
+      })}
+    </Scene>
+  );
+}
+export const NvdaPiece5 = ({lines = [], words = [], seconds = 122}) => {
+  const {fps} = useVideoConfig();
+  const t = useCurrentFrame() / fps;
+  const at = makeAt(lines);
+  const T = (i) => (lines[i] ? lines[i].t0 : seconds);
+  const S = [W0, W1, N2, N3, N4, N5,
+             (p) => <N6 {...p} clip="fs/huang-computex.mp4" cfrom={12} crop={1.3} credit={'Video: 눈쟁이 (Computex 2025) / Wikimedia Commons, CC BY 3.0'} />,
+             N7, N8b, V10, N10, V12, V12s, (p) => <V13 {...p} at={shiftAt(p.at, 1)} />, V14h];
+  const scenes = S.map((C, i) => [i ? T(i) : 0, i < S.length - 1 ? T(i + 1) : seconds + 1, C]);
+  return (
+    <AbsoluteFill style={{background: BG}}>
+      {scenes.map(([a, b, C], i) => (t >= a - 0.01 && t < b + XF ? <C key={i} t={t} at={at} fps={fps} a={a} b={b} /> : null))}
+      <AbsoluteFill style={{background: BG, opacity: interpolate(t, [seconds - 0.6, seconds], [0, 1], CL), pointerEvents: 'none'}} />
+    </AbsoluteFill>
+  );
+};
