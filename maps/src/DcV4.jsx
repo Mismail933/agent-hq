@@ -8,7 +8,7 @@ import React from 'react';
 import {AbsoluteFill, Easing, useCurrentFrame, useVideoConfig} from 'remotion';
 import {E4q, E5mix, E7giants, E9deals, E10plan, E12build, F2mix, F3co2, F6water, F13buyers} from './DcFix';
 import {E6, E8, E13} from './DcHistory3';
-import {F1, F4, F5, F7} from './DcHistory4';
+import {F1, F4, F5, F7, F8, F9} from './DcHistory4';
 import {Grid, Tag, Chip, Scene, makeAt, ease, pop, clamp01, lerp, W, H, BG, BLUE, CYAN, AMBER, WHITE, GREY, RED, BIG, SMALL, XF} from './DcHistory1';
 
 const GREEN = '#7BD86A', SMOKE = '#8A8F98';
@@ -215,7 +215,7 @@ function R19({t, at, a, b, fps}) {
 }
 // 25: Odense, the animation straight away (his note 8: no city photos, no enclosed land)
 function F14b({t, at, a, b}) {
-  const hs = at(25, 'warms') - 0.3;
+  const hs = at(27, 'warms') - 0.3;
   const k = ease(t, hs, Math.max(1.2, b - hs - 0.6), Easing.inOut(Easing.cubic)), kp = ease(t, a + 0.2, 1.0);
   return (
     <Scene t={t} a={a} b={b}><Grid t={t} o={0.3} />
@@ -227,14 +227,14 @@ function F14b({t, at, a, b}) {
         {Array.from({length: 66}, (_, i) => <House key={i} x={720 + (i % 11) * 100} y={230 + Math.floor(i / 11) * 105} s={0.8} on={clamp01(k * 66 - i)} />)}
         <text x={330} y={640} textAnchor="middle" fill={CYAN} fontFamily={BIG} fontSize={30}>META · ODENSE</text>
       </svg>
-      <Tag t={t} a={at(25, 'Odense') - 0.2}>ODENSE · DENMARK</Tag>
+      <Tag t={t} a={at(27, 'Odense') - 0.2}>ODENSE · DENMARK</Tag>
       <Plate x={60} y={700} k={ease(t, hs + 0.3, 0.4)} big="≈ 11,000 HOMES" small="WARMED BY ITS HEAT" color={AMBER} />
     </Scene>
   );
 }
 // 26: more and more data centers will be built (no number: no repeat of the 2030 forecast)
 function G26({t, at, a, b}) {
-  const k = ease(t, at(26, 'more') - 0.3, Math.max(1.5, b - at(26, 'more') - 0.3), Easing.inOut(Easing.quad));
+  const k = ease(t, at(28, 'more') - 0.3, Math.max(1.5, b - at(28, 'more') - 0.3), Easing.inOut(Easing.quad));
   return (
     <Scene t={t} a={a} b={b}><Grid t={t} o={0.3} />
       <svg width={W} height={H} style={{position: 'absolute'}}>
@@ -248,8 +248,8 @@ function G26({t, at, a, b}) {
 }
 // 27: the end: the challenge and the question, then the title (drawn, no picture from space)
 function End27({t, at, a, b, seconds}) {
-  const kq = ease(t, at(27, 'Can') - 0.2, 0.6), kt = ease(t, at(27, 'hidden') - 0.2, 0.8), out = ease(t, seconds - 1.6, 1.5, Easing.linear);
-  const clean = ease(t, at(27, 'clean') - 0.3, 1.4);
+  const kq = ease(t, at(29, 'Can') - 0.2, 0.6), kt = ease(t, at(29, 'hidden') - 0.2, 0.8), out = ease(t, seconds - 1.6, 1.5, Easing.linear);
+  const clean = ease(t, at(29, 'clean') - 0.3, 1.4);
   return (
     <Scene t={t} a={a} b={b + 5}><Grid t={t} o={0.35} />
       <svg width={W} height={H} style={{position: 'absolute'}}>
@@ -280,11 +280,12 @@ const ENTRIES = [
   [7, re(F1, 1, 7)], [8, re(F2mix, 2, 8)], [9, re(F3co2, 3, 9)], [10, re(F4, 4, 10)],
   [11, re(E10plan, 10, 11)], [12, E12build], [13, B13], [14, re(E13, 13, 14)],
   [15, W15], [16, re(F5, 5, 16)], [17, re(F6water, 6, 17)], [18, re(F7, 7, 18)], [19, R19],
-  [20, E7giants], [22, re(E8, 8, 22)], [23, re(E9deals, 9, 23)], [24, re(F13buyers, 13, 24)], [25, F14b],
-  [26, G26], [27, End27],
+  [20, re(F8, 8, 20)], [21, re(F9, 9, 21)],   // Bassel 12-14 16:16: the e-waste part back, as it was (old chapter 4 lines 8-9)
+  [22, re(E7giants, 20, 22)], [24, re(E8, 8, 24)], [25, re(E9deals, 9, 25)], [26, re(F13buyers, 13, 26)], [27, F14b],
+  [28, G26], [29, End27],
 ];
 // the three ways it pollutes + the answers, as a small corner label so the order is easy to follow
-const STAGES = [[7, 11, '1 · THE POWER', AMBER], [11, 15, '2 · BUILDING THEM', SMOKE], [15, 20, '3 · WATER', BLUE], [20, 26, 'THE ANSWERS', GREEN]];
+const STAGES = [[7, 11, '1 · THE POWER', AMBER], [11, 15, '2 · BUILDING THEM', SMOKE], [15, 20, '3 · WATER', BLUE], [20, 22, '4 · WASTE', GREY], [22, 28, 'THE ANSWERS', GREEN]];
 function Stage({t, T}) {
   return STAGES.map(([s, e, txt, col]) => {
     const k = ease(t, T(s) + 0.2, 0.4) * (1 - ease(t, T(e) - 0.3, 0.3));

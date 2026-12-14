@@ -347,4 +347,4 @@ export const DcHistory4 = ({lines = [], words = [], seconds = 110}) => {
   );
 };
 
-export {F1, F4, F5, F7};
+export {F1, F4, F5, F7, F8, F9};
