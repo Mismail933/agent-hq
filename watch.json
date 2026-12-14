@@ -3,22 +3,22 @@
   "claude-code-changelog": {
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
    "last_seen": "2.1.346",
-   "checked": "2026-12-13"
+   "checked": "2026-12-14"
   },
   "api-release-notes": {
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
    "last_seen": "2026-12-11 Compliance API project delete; 12-10 batch tracing spans; 12-09 async tools",
-   "checked": "2026-12-13"
+   "checked": "2026-12-14"
   },
   "anthropic-news": {
    "url": "https://www.anthropic.com/news",
    "last_seen": "2026-12-10 risk report update; no new model since Fable 5.2 (11-09)",
-   "checked": "2026-12-13"
+   "checked": "2026-12-14"
   },
   "youtube-ypp-help": {
    "url": "https://support.google.com/youtube/answer/72851",
    "last_seen": "4,000 h / 10M today; 2FA required; terms by 2027-01-31",
-   "checked": "2026-11-20",
+   "checked": "2026-12-14",
    "note": "Aug 2026 reports: new-creator bar 8,000 h or 20M Shorts views from Feb 2027 (press only, B/C)"
   },
   "claude-code-prompt-caching-docs": {
@@ -74,7 +74,7 @@
   "youtube-monetization-policy": {
    "url": "https://support.google.com/youtube/answer/1311392",
    "last_seen": "last dated change July 15, 2025",
-   "checked": "2026-10-17"
+   "checked": "2026-12-14"
   },
   "youtube-inauthentic-content": {
    "url": "https://support.google.com/youtube/answer/1311392",

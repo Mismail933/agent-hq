@@ -1,27 +1,27 @@
 {
- "date": "2026-12-13",
- "focus": "ui",
- "note": "No idea today. Nothing in the sweep changes what we do. This was a short run (5 searches, 7 pages, below my usual bar), so read 'nothing new' as 'nothing obvious', not 'nothing exists'.",
+ "date": "2026-12-14",
+ "focus": "results",
+ "note": "No idea today. Nothing in the sweep changes what we do. This was a short run (4 searches, 6 pages, 4 GitHub queries, below my usual bar), so read 'nothing new' as 'nothing obvious', not 'nothing exists'.",
  "research": {
-  "searches": 5,
-  "pages_read": 7,
+  "searches": 4,
+  "pages_read": 6,
   "minutes": 10,
   "questions": [
-   "Did Claude Code, the API or Anthropic ship anything since 12-12 that touches claude -p, sessions or routines?",
-   "Is there a maintained, MIT-licensed way to give the office page a better live view of agent sessions, instead of our hand-written canvas?",
-   "Did YouTube announce a new Shorts policy in December?"
+   "Did YouTube change Shorts, originality or monetization rules since 12-13?",
+   "Does a retention or hook benchmark from a primary source exist for history Shorts?",
+   "Anything new in Claude Code, the API or Anthropic news that touches our workers?"
   ],
   "gaps": [
-   "Claude Code changelog versions 2.1.342-344 were not in the page text I could read",
-   "No YouTube Help Center or Creator Insider page opened today; only third-party blogs for the October 2026 originality change",
-   "Did not read Claude Code agent-view docs directly (only a search summary)"
+   "No official YouTube announcement of a December Shorts policy change found.",
+   "No YouTube-published retention benchmark; only marketing blogs that disagree (35% vs 73% at 3 s).",
+   "The new YPP terms content (Feb 1 2027) is not described on the help page I opened."
   ]
  },
  "new_today": [
-  "Claude Code 2.1.346 is still the newest seen; no newer version found",
-  "API 2026-12-11: Compliance API can delete projects (not relevant to us)",
-  "Anthropic news: nothing new since 12-10 risk report; no new model since Fable 5.2 (11-09)",
-  "YouTube: no December 2026 Shorts policy found; the 2026-10-01 originality change in Shorts recommendations is still the latest (blogs, B/C)"
+  "Claude Code: still 2.1.346 (no new version since 12-13)",
+  "API release notes: nothing newer than 12-11 (Compliance API project delete)",
+  "Anthropic news: nothing new since 12-10 risk report; a blank 'December 14' heading, no title",
+  "Shorts originality reach penalty (Oct 1) still only reported by secondary blogs; no official change in December"
  ],
  "checked": [
   {
@@ -29,76 +29,79 @@
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
    "tier": "A",
    "result": "nothing new",
-   "why": "Newest is 2.1.346, already in watch.json"
+   "why": "Top entry 2.1.346, same as yesterday"
   },
   {
    "title": "Claude API release notes",
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
    "tier": "A",
    "result": "nothing new",
-   "why": "12-09 to 12-11 entries are admin/compliance/async tools; none touch our workers"
+   "why": "Newest entry 12-11, already seen"
   },
   {
    "title": "Anthropic news",
    "url": "https://www.anthropic.com/news",
    "tier": "A",
    "result": "nothing new",
-   "why": "No new model or product"
+   "why": "No new model since Fable 5.2"
   },
   {
-   "title": "GitHub search: claude code dashboard",
-   "url": "https://api.github.com/search/repositories?q=claude+code+dashboard+pushed:>2026-11-13&sort=stars&order=desc",
+   "title": "YouTube monetization policy",
+   "url": "https://support.google.com/youtube/answer/1311392",
    "tier": "A",
    "result": "nothing new",
-   "why": "Token/usage trackers and session monitors; we already have our own cost tables"
+   "why": "Last update July 15 2025; templated/mass-produced and slideshow content ineligible, applies to whole channel"
   },
   {
-   "title": "GitHub search: youtube shorts automation",
-   "url": "https://api.github.com/search/repositories?q=youtube+shorts+automation+pushed:>2026-11-13&sort=stars&order=desc",
+   "title": "YouTube Partner Program eligibility",
+   "url": "https://support.google.com/youtube/answer/72851",
    "tier": "A",
    "result": "nothing new",
-   "why": "Small repos (under 100 stars) except yutu, already watched"
+   "why": "4,000 h / 10M Shorts views today; new terms Feb 1 2027, accept by Jan 31 (already tracked)"
   },
   {
-   "title": "GitHub search: agent ui observability",
-   "url": "https://api.github.com/search/repositories?q=agent+ui+observability+trace+viewer+pushed:>2026-11-13",
+   "title": "Reaction9 December 2026 YouTube updates",
+   "url": "https://reaction9.com/blog/en/youtube-updates-december-2026",
+   "tier": "C",
+   "result": "rejected",
+   "why": "Mostly dated or undated, no December policy change"
+  },
+  {
+   "title": "Web search: Shorts retention hooks",
+   "url": "https://www.opus.pro/blog/ideal-youtube-shorts-length-format-retention",
+   "tier": "C",
+   "result": "rejected",
+   "why": "Marketing blogs, unsourced and contradicting benchmarks"
+  },
+  {
+   "title": "GitHub search: claude code subagents skills",
+   "url": "https://api.github.com/search/repositories?q=claude+code+subagents+skills",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Known big hubs (wshobson/agents); nothing fits a gap"
+  },
+  {
+   "title": "GitHub search: faceless Shorts automation",
+   "url": "https://api.github.com/search/repositories?q=youtube+shorts+faceless+video+automation",
    "tier": "A",
    "result": "rejected",
-   "why": "Query returned zero results"
+   "why": "All tiny, mostly no licence; we have our own pipeline"
   },
   {
-   "title": "hoangsonww/Claude-Code-Agent-Monitor",
-   "url": "https://github.com/hoangsonww/Claude-Code-Agent-Monitor",
+   "title": "GitHub search: multi-agent orchestration",
+   "url": "https://api.github.com/search/repositories?q=multi-agent+orchestration+llm",
    "tier": "A",
    "result": "rejected",
-   "why": "MIT, local, but needs Node 22 and installs hooks; it watches coding sessions, ours are one-shot workers with their own usage table"
+   "why": "Big frameworks (omnigent, CompanyOS); we run our own control plane"
   },
   {
-   "title": "Search: Claude Code agent view",
-   "url": "https://code.claude.com/docs/en/agent-view",
-   "tier": "B",
-   "result": "nothing new",
-   "why": "Research-preview dashboard for background sessions; not a fit for headless claude -p workers"
-  },
-  {
-   "title": "Search: YouTube Shorts policy Dec 2026",
-   "url": "https://ppc.land/re-uploaded-shorts-lose-reach-as-youtube-favours-original-clips/",
-   "tier": "B",
-   "result": "nothing new",
-   "why": "Only the October originality change; we use original scripts and art"
+   "title": "GitHub search: token cost reduction",
+   "url": "https://api.github.com/search/repositories?q=llm+token+cost+reduction",
+   "tier": "A",
+   "result": "rejected",
+   "why": "glyphdown is PolyForm Noncommercial: off-limits"
   }
  ],
- "repo_watch": [
-  {
-   "name": "hoangsonww/Claude-Code-Agent-Monitor",
-   "url": "https://github.com/hoangsonww/Claude-Code-Agent-Monitor",
-   "licence": "MIT",
-   "stars": 1257,
-   "last_commit": "2026-12-11",
-   "verdict": "skip",
-   "fit": "Live view of Claude Code sessions; our office already has Working/Waiting state and a usage table",
-   "why": "Needs Node 22, installs hooks, can launch agents; 24 open issues; no gain over what we have"
-  }
- ],
+ "repo_watch": [],
  "ideas": []
 }
