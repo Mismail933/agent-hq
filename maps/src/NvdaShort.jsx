@@ -324,7 +324,7 @@ function N7({t, at, fps, a, b}) {
     <Scene t={t} a={a} b={b}><Board t={t} glow={0.25} />
       <Chart t={t} a={a - 3} upTo={10} jump={jump} fps={fps} />
       <Big t={t} a={jump} fps={fps} y={210} size={150} color={LIME} glow={GREEN}>+31%</Big>
-      <Big t={t} a={at(7, 'nearly')} fps={fps} y={370} size={76} color={LIME}>~$1 TRILLION ADDED</Big>
+      <Big t={t} a={at(7, 'nearly')} fps={fps} y={370} size={76} color={LIME}>$1 TRILLION ADDED</Big>
     </Scene>
   );
 }
@@ -416,7 +416,7 @@ function N12({t, at, fps, a, b}) {
           <circle cx={540} cy={650} r={R} fill="none" stroke={GREEN} strokeWidth={70} strokeDasharray={`${C * p} ${C}`} style={{filter: `drop-shadow(0 0 14px ${GREEN})`}} />
         </g>
       </svg>
-      <Count t={t} a={e80} fps={fps} y={580} size={120} from={0} to={80} pre="~" post="%" until={rev - 0.3} />
+      <Count t={t} a={e80} fps={fps} y={580} size={120} from={0} to={80} pre="" post="%" until={rev - 0.3} />
       <Pill t={t} a={e80 + 0.3} fps={fps} y={920} bg={WHITE} size={30} until={rev - 0.2}>OF THE WORLD'S AI CHIPS (ANALYST ESTIMATES)</Pill>
       <Count t={t} a={rev} fps={fps} y={300} size={130} from={0} to={115.8} dec={1} pre="$" post="B" />
       <Pill t={t} a={rev + 0.2} fps={fps} y={490} bg={WHITE} size={32}>REVENUE IN ONE QUARTER</Pill>
@@ -625,22 +625,17 @@ export const NvdaPiece4 = ({lines = [], words = [], seconds = 122}) => {
 // something more relevant playing in the background"; music C = Floating Cities). Line 0: a real Nvidia GPU lighting up in the dark
 // (ZMASLO, CC BY 3.0, 6 s on; line 11 uses its first 3 s) under the hook; line 1: an animated nameplate whose CEO title is struck out.
 const RTX_CREDIT = 'Video: ZMASLO / Wikimedia Commons, CC BY 3.0';
-function W0({t, at, fps, a, b}) {
-  const res = at(0, 'resigned'), shook = at(0, 'shook');
-  const sh = t > shook ? 22 * Math.max(0, 1 - (t - shook) / 1.2) : 0;
-  const z = lerp(1.05, 1.16, clamp01(t / 5.5));
+function W0({t, at, fps, a, b}) {   // Bassel 12-14 16:38: a shocking first line, no screen shake, no stock market here, no "~"
+  const one = at(0, 'one'), conf = at(0, 'confession'), shook = at(0, 'shook');
+  const z = lerp(1.04, 1.2, clamp01(t / 4.5));
   return (
     <AbsoluteFill style={{background: BG}}>
-      <div style={{position: 'absolute', inset: 0, transform: `translate(${sh * Math.sin(t * 47)}px, ${sh * Math.cos(t * 53)}px)`}}>
-        <OffthreadVideo src={staticFile('fs/rtx5090.mp4')} muted startFrom={180} style={{width: W, height: H, objectFit: 'cover', transform: `scale(${z})`, transformOrigin: '50% 48%'}} />
-      </div>
-      <AbsoluteFill style={{background: 'linear-gradient(180deg, #05070Aee 0%, #05070A55 26%, #05070A00 42%, #05070A00 55%, #05070Acc 68%, #05070Aee 100%)'}} />
-      {t > shook ? <AbsoluteFill style={{background: RED, opacity: 0.28 * Math.max(0, 1 - (t - shook) / 1.0), mixBlendMode: 'screen'}} /> : null}
-      <Big t={t} a={0.05} fps={fps} y={150} size={64} color={WHITE} until={res - 0.15}>THE COMPANY BEHIND</Big>
-      <Big t={t} a={0.25} fps={fps} y={230} size={124} color={LIME} until={res - 0.15}>~80% OF<br />AI CHIPS</Big>
-      <Big t={t} a={res} fps={fps} y={170} size={120} color={WHITE} glow={RED}>JUST LOST</Big>
-      <Big t={t} a={res + 0.25} fps={fps} y={300} size={150} color={RED} glow={RED}>ITS CEO</Big>
-      <Pill t={t} a={shook} fps={fps} y={1095} bg={RED} fg={WHITE} size={44}>NVDA ▼ 14% IN ONE DAY</Pill>
+      <OffthreadVideo src={staticFile('fs/rtx5090.mp4')} muted startFrom={180} style={{width: W, height: H, objectFit: 'cover', transform: `scale(${z})`, transformOrigin: '50% 48%'}} />
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, #05070Aee 0%, #05070A66 30%, #05070A00 45%, #05070A00 55%, #05070Acc 68%, #05070Aee 100%)'}} />
+      <Big t={t} a={Math.max(0.05, one - 0.1)} fps={fps} y={140} size={112} color={WHITE} until={shook - 0.12}>ONE MAN'S</Big>
+      <Big t={t} a={conf - 0.05} fps={fps} y={275} size={132} color={RED} glow={RED} until={shook - 0.12}>CONFESSION</Big>
+      <Big t={t} a={shook} fps={fps} y={140} size={100} color={WHITE}>SHOOK THE</Big>
+      <Big t={t} a={shook + 0.3} fps={fps} y={265} size={124} color={LIME}>ENTIRE<br />AI WORLD</Big>
       <div style={{position: 'absolute', right: 16, bottom: 14, fontFamily: SMALL, fontSize: 18, color: '#ffffff99'}}>{RTX_CREDIT}</div>
     </AbsoluteFill>
   );
