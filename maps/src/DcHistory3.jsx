@@ -302,3 +302,5 @@ export const DcHistory3 = ({lines = [], words = [], seconds = 108}) => {
     </AbsoluteFill>
   );
 };
+
+export {E6, E8, E13};

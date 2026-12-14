@@ -346,3 +346,5 @@ export const DcHistory4 = ({lines = [], words = [], seconds = 110}) => {
     </AbsoluteFill>
   );
 };
+
+export {F1, F4, F5, F7};

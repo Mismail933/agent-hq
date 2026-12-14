@@ -8,8 +8,9 @@ import {DcHistory2} from './DcHistory2';
 import {DcHistory3} from './DcHistory3';
 import {DcHistory4} from './DcHistory4';
 import {XFADE} from './DcFix';
+import {DcPollute} from './DcV4';
 
-const CH = {dc1: DcHistory1, dc2: DcHistory2, dc3: DcHistory3, dc4: DcHistory4};
+const CH = {dc1: DcHistory1, dc2: DcHistory2, dc3: DcHistory3, dc4: DcHistory4, dc34: DcPollute};
 function FadeIn({on, children}) {
   const {fps} = useVideoConfig();
   const t = useCurrentFrame() / fps;

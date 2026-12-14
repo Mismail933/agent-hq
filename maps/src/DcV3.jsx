@@ -22,9 +22,9 @@ const ROWS = 7, RY = (j) => 236 + j * 84;  // rows of racks in each hall
 function FloorPlan({t, at, a, b, fps}) {
   const hl = at(1, 'halls'), rw = at(1, 'rows'), cb = at(1, 'cabinets'), rk = at(1, 'racks');
   const draw = ease(t, a + 0.05, 1.1, LIN);
-  const z = inout(t, cb + 0.1, 1.3), s = lerp(1, 5.2, z * z);
-  const cx = lerp(960, HX(1) + 160, z), cy = lerp(500, RY(3) + 14, z);
-  const foot = ease(t, cb + 0.95, 0.45, LIN);
+  const z = inout(t, cb + 0.1, 1.3), s = lerp(1, 2.4, z * z);   // 12-14: drawn to the end, so a closer look stays readable
+  const cx = lerp(960, HX(1) + 160, z), cy = lerp(500, RY(3) + 40, z);
+  const foot = 0;   // Bassel 12-14: no footage after the floor plan, it stays drawn
   const per = 2 * (1520 + 740);
   const rooms = [['COOLING', 170, 370, CYAN], ['POWER', 390, 590, AMBER], ['GENERATORS', 610, 830, GREY]];
   return (
@@ -64,7 +64,7 @@ function FloorPlan({t, at, a, b, fps}) {
       </svg> : null}
       <Tag t={t} a={a + 0.2} until={cb + 0.3}>FLOOR PLAN</Tag>
       {foot > 0 ? <AbsoluteFill style={{opacity: foot}}><Film t={t} a={cb + 0.95} src={FOOT.walk.src} from={FOOT.walk.from} credit={FOOT.walk.credit} zoom={[1.05, 1.15]} /></AbsoluteFill> : null}
-      {foot > 0 ? <Tag t={t} a={Math.max(cb + 1.1, rk - 0.2)} color={CYAN}>RACKS</Tag> : null}
+      <Tag t={t} a={Math.max(cb + 1.1, rk - 0.2)} color={CYAN}>RACKS</Tag>
     </Scene>
   );
 }
@@ -183,7 +183,7 @@ function People({x, y, n, cols, k, c}) {   // a grid of little people filling in
 export function NvUsers({t, at, a, b, fps}) {   // demand keeps growing: ChatGPT 900 million weekly users (Feb 2026), every question runs on chips in buildings like these
   const n9 = at(18, '900') - 0.3, bl = at(18, 'buildings') - 0.2;
   const k = clamp01(Easing.out(Easing.cubic)(clamp01((t - a - 0.2) / Math.max(1, n9 + 0.4 - a - 0.2))));   // counts from the scene's start, lands on '900'
-  const foot = ease(t, bl, 0.45, LIN);
+  const foot = 0;   // Bassel 12-14: stays on the animation
   return (
     <Scene t={t} a={a} b={b}>
       <Grid t={t} o={0.3} />

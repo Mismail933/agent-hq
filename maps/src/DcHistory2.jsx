@@ -12,7 +12,7 @@ import {V} from './dcvCredits';
 import {AbsoluteFill, Easing, useCurrentFrame, useVideoConfig} from 'remotion';
 import {G2Power} from './DcFix';
 import {FloorPlan, Nv1, Nv2, NvUsers, NvData, NvRace, NvBan, NvEra} from './DcV3';
-import {Grid, Slides, Tag, Chip, Scene, Rack, makeAt, ease, pop, clamp01, lerp, rnd, CC, W, H, BG, BLUE, CYAN, AMBER, WHITE, GREY, RED, BIG, SMALL, XF} from './DcHistory1';
+import {Grid, Film, Slides, Tag, Chip, Scene, Rack, makeAt, ease, pop, clamp01, lerp, rnd, CC, W, H, BG, BLUE, CYAN, AMBER, WHITE, GREY, RED, BIG, SMALL, XF} from './DcHistory1';
 
 const D = 'fs/dc2/';
 const PD = 'Photo: Wikimedia Commons, public domain', Z0 = (who) => `Photo: ${who} / Wikimedia Commons, CC0`;
@@ -58,7 +58,7 @@ function C0({t, a, b}) {   // the noise: thousands of fans
   const ring = (k) => ((t - a) * 0.6 + k / 3) % 1;
   return (
     <Scene t={t} a={a} b={b} fadeIn={false}>
-      <Slides t={t} a={a} b={b} pics={[V('hall-walk-1', 0), V('sc-aisle-1', 4), V('technician-racks-1', 3)]} />
+      <Slides t={t} a={a} b={b} pics={[V('hall-walk-1', 0), V('technician-racks-1', 3)]} />
       <svg width={W} height={H} style={{position: 'absolute'}}>
         {[0, 1, 2].map((k) => <circle key={k} cx={960} cy={440} r={80 + ring(k) * 520} fill="none" stroke={WHITE} strokeWidth={4} opacity={0.35 * (1 - ring(k))} />)}
       </svg>
@@ -75,23 +75,19 @@ function C1({t, at, a, b}) {   // halls and racks
 }
 function C2({t, at, a, b}) {   // servers stacked like drawers
   const pics = at(2, 'computer') - 0.2;
-  if (t >= pics) return (
-    <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={pics} b={b} pics={[V('rack-open-1', 0), V('server-racks-pan-2', 5)]} />
-      <Tag t={t} a={pics + 0.2}>A SERVER</Tag>
-    </Scene>
-  );
+  const hold = ease(t, pics, 0.5);   // Bassel 12-14: stays drawn: the drawer comes out and stays out, 'A SERVER'
   return (
     <Scene t={t} a={a} b={b}><Grid t={t} />
       <svg width={W} height={H} style={{position: 'absolute'}}>
         <rect x={680} y={80} width={560} height={800} rx={10} fill="#101824" stroke="#3A4E68" strokeWidth={5} />
         {Array.from({length: 12}, (_, i) => {
           const k = ease(t, a + 0.15 + i * 0.22, 0.4, Easing.out(Easing.back(1.4)));
-          const out = i === 5 ? ease(t, at(2, 'drawers') - 0.1, 0.5) * (1 - ease(t, at(2, 'drawers') + 1.2, 0.5)) * 220 : 0;
+          const out = i === 5 ? Math.max(ease(t, at(2, 'drawers') - 0.1, 0.5) * (1 - ease(t, at(2, 'drawers') + 1.2, 0.5)), hold) * 220 : 0;
           return <g key={i} opacity={Math.min(1, k * 2)} transform={`translate(${(1 - k) * 600 + out},0)`}><Server x={700} y={100 + i * 64} t={t} seed={i} /></g>;
         })}
       </svg>
-      <Tag t={t} a={a + 0.3}>ONE RACK</Tag>
+      <Tag t={t} a={a + 0.3} until={pics}>ONE RACK</Tag>
+      <Tag t={t} a={pics + 0.2} color={CYAN}>A SERVER</Tag>
     </Scene>
   );
 }
@@ -122,21 +118,43 @@ function C3({t, at, a, b}) {   // inside a server: processors, memory, storage, 
   );
 }
 const GREEN2 = '#8BE06A';
-function C4({t, a, b}) {   // cables and fiber
+function C4({t, at, a, b}) {   // cables and fiber, drawn (Bassel 12-14): racks tied together, light pulses along the lines
+  const k = ease(t, a + 0.1, 1.6, Easing.inOut(Easing.cubic));
+  const xs = [330, 650, 970, 1290, 1610];
+  const lines = [];
+  xs.forEach((x, i) => xs.forEach((y, j) => { if (j > i) lines.push([x, j - i, i]); }));
   return (
-    <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={a} b={b} pics={[V('fiber-cables-1', 0), V('network-cables-rack-1', 0), V('fiber-panel-1', 0)]} />
+    <Scene t={t} a={a} b={b}><Grid t={t} o={0.3} />
+      <svg width={W} height={H} style={{position: 'absolute'}}>
+        {xs.map((x, i) => <Rack key={i} x={x - 60} y={470} w={120} h={330} t={t} seed={i + 4} />)}
+        {lines.map(([x, d, i], q) => {
+          const x2 = x + d * 320, h = 70 + d * 55, p = `M ${x} 470 C ${x} ${470 - h} ${x2} ${470 - h} ${x2} 470`, len = d * 320 + h * 1.4;
+          const kk = clamp01(k * 1.6 - q * 0.06), col = q % 2 ? CYAN : AMBER;
+          const pu = ((t - a) * 0.7 + q * 0.17) % 1;
+          return <g key={q}><path d={p} fill="none" stroke={col} strokeOpacity={0.55} strokeWidth={5} strokeDasharray={`${len * kk} ${len * 2}`} />
+            {kk >= 1 ? <path d={p} fill="none" stroke={WHITE} strokeWidth={7} strokeDasharray={`26 ${len * 3}`} strokeDashoffset={-pu * len} strokeLinecap="round" /> : null}</g>;
+        })}
+      </svg>
+      <Tag t={t} a={a + 0.3}>CABLES · FIBER OPTICS</Tag>
     </Scene>
   );
 }
 function C5({t, at, a, b}) {   // heat, then the cold aisle and the hot aisle
   const rows = at(5, 'rows') - 0.3;
-  if (t < rows) return (
-    <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={a} b={rows} pics={[V('rack-door-lights-1', 0), V('raised-floor-1', 0), V('raised-floor-tile-lights-1', 0)]} />
-      <Tag t={t} a={a + 0.3} color={RED}>HEAT</Tag>
-    </Scene>
-  );
+  if (t < rows) {   // Bassel 12-14: cooling = animations: the racks glow and the heat rises
+    const g = ease(t, a + 0.2, Math.max(1, rows - a - 0.6));
+    return (
+      <Scene t={t} a={a} b={b}><Grid t={t} o={0.3} />
+        <svg width={W} height={H} style={{position: 'absolute'}}>
+          <defs><radialGradient id="c5h"><stop offset="0" stopColor={RED} stopOpacity={0.55} /><stop offset="1" stopColor={RED} stopOpacity={0} /></radialGradient></defs>
+          {[0, 1, 2, 3].map((i) => <g key={i}><ellipse cx={510 + i * 300} cy={560} rx={190} ry={260} fill="url(#c5h)" opacity={g} /><Rack x={450 + i * 300} y={380} w={120} h={360} t={t} seed={i} /></g>)}
+          {Array.from({length: 14}, (_, i) => { const q = ((t - a) * 0.45 + i / 14) % 1, x = 470 + (i % 4) * 300 + 40 * Math.sin(i * 2.1 + q * 6);
+            return <path key={i} d={`M ${x} ${380 - q * 300} q 18 -20 0 -40 q -18 -20 0 -40`} stroke={RED} strokeWidth={6} fill="none" strokeLinecap="round" opacity={g * 0.8 * Math.sin(q * Math.PI)} />; })}
+        </svg>
+        <Tag t={t} a={a + 0.3} color={RED}>HEAT</Tag>
+      </Scene>
+    );
+  }
   const flow = (t - rows) * 1.2;
   const cold = ease(t, at(5, 'cold') - 0.2, 0.4), hot = ease(t, at(5, 'hot') - 0.2, 0.4);
   // two rows of racks seen from the side: cold air in at the fronts (the middle aisle), hot air out at the backs
@@ -167,10 +185,27 @@ function C5({t, at, a, b}) {   // heat, then the cold aisle and the hot aisle
     </Scene>
   );
 }
-function C6({t, a, b}) {   // chillers and cooling towers
+function C6({t, at, a, b}) {   // chillers and cooling towers, drawn; the one real cooling clip in the last seconds (Bassel 12-14)
+  const real = b - 1.9, k = ease(t, a, 0.6), flow = (t - a) * 1.1;
   return (
-    <Scene t={t} a={a} b={b}>
-      <Slides t={t} a={a} b={b} pics={[V('chiller-plant-1', 0), V('cooling-chillers-roof-1', 0), V('cooling-pump-room-1', 3)]} />
+    <Scene t={t} a={a} b={b}><Grid t={t} o={0.3} />
+      <svg width={W} height={H} style={{position: 'absolute'}}>
+        <rect x={260} y={420} width={760} height={380} rx={12} fill="#0E1B2C" stroke={BLUE} strokeWidth={4} opacity={k} />
+        {[0, 1, 2].map((i) => <Rack key={i} x={330 + i * 230} y={470} w={120} h={300} t={t} seed={i + 2} />)}
+        <path d="M 1020 520 L 1240 520 L 1240 300 L 1400 300" stroke={RED} strokeWidth={22} fill="none" opacity={k} strokeLinejoin="round" />
+        <path d="M 1400 360 L 1300 360 L 1300 600 L 1020 600" stroke={CYAN} strokeWidth={22} fill="none" opacity={k} strokeLinejoin="round" />
+        <path d="M 1020 520 L 1240 520 L 1240 300 L 1400 300" stroke={WHITE} strokeWidth={8} fill="none" strokeDasharray="20 40" strokeDashoffset={-flow * 120} opacity={0.7 * k} />
+        <path d="M 1400 360 L 1300 360 L 1300 600 L 1020 600" stroke={WHITE} strokeWidth={8} fill="none" strokeDasharray="20 40" strokeDashoffset={-flow * 120} opacity={0.7 * k} />
+        {/* the cooling tower on the right */}
+        <path d="M 1430 640 C 1470 470 1470 380 1440 240 L 1700 240 C 1670 380 1670 470 1710 640 Z" fill="#1A2738" stroke={GREY} strokeWidth={5} opacity={k} />
+        {Array.from({length: 7}, (_, i) => { const q = ((t - a) * 0.35 + i / 7) % 1;
+          return <circle key={i} cx={1570 + 50 * Math.sin(i * 1.7) + q * 60} cy={230 - q * 200} r={40 + q * 70} fill="#C8D3DE" opacity={0.35 * (1 - q) * k} />; })}
+        <text x={1570} y={700} textAnchor="middle" fill={GREY} fontFamily={BIG} fontSize={34} opacity={k}>COOLING TOWER</text>
+        <text x={640} y={850} textAnchor="middle" fill={BLUE} fontFamily={BIG} fontSize={34} opacity={k}>THE HALL</text>
+        <text x={1130} y={490} textAnchor="middle" fill={RED} fontFamily={BIG} fontSize={28} opacity={k}>HOT OUT</text>
+        <text x={1130} y={650} textAnchor="middle" fill={CYAN} fontFamily={BIG} fontSize={28} opacity={k}>COLD IN</text>
+      </svg>
+      {t >= real - 0.3 ? <AbsoluteFill style={{opacity: ease(t, real - 0.3, 0.3, Easing.linear)}}><Film t={t} a={real - 0.3} src={V('cooling-towers-steam-1', 0).src} from={0} credit={V('cooling-towers-steam-1', 0).credit} zoom={[1.03, 1.1]} /></AbsoluteFill> : null}
     </Scene>
   );
 }

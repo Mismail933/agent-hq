@@ -74,8 +74,9 @@ function Pic({t, a, P, dur}) {
     : <Photo t={t} a={a} src={P.src} zoom={P.zoom} origin={P.origin} pos={P.pos} dur={dur} credit={P.credit} />;
 }
 const VARIANTS = [null, {zoom: [1.55, 1.4], origin: '28% 38%'}, {zoom: [1.4, 1.55], origin: '72% 62%'}, {zoom: [1.6, 1.45], origin: '60% 30%'}];
-function Slides({t, a, b, pics, each = 2.5}) {   // a new picture every `each` s; when the line is longer, the same pictures come back in new crops
+function Slides({t, a, b, pics, each = 2.5}) {   // a new picture every `each` s; a longer line holds each picture longer (never replays one: Bassel 12-14)
   const n = pics.length;
+  if (b - a > n * each) each = (b - a) / n;
   const idx = Math.max(0, Math.floor((t - a) / each));
   const at0 = (k) => {
     const P = pics[k % n], v = VARIANTS[Math.floor(k / n) % VARIANTS.length];
