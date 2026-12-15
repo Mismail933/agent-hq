@@ -97,7 +97,7 @@ function E3({t, at, a, b}) {   // 100,000 homes; the biggest: 20 times that
             const show = blk === 0 ? 1 : clamp01((x20 - 0.15 - blk * 0.035) * 4);
             return show > 0 ? <g key={blk} transform={`translate(${blk === 0 ? 0 : bx},${blk === 0 ? 0 : by})`} opacity={show}>
               {Array.from({length: 60}, (_, i) => {
-                const hk = clamp01((k * 60 - i) / 3);
+                const hk = clamp01((k * 63 - i) / 3);   // Bassel 12-15: the last houses never finished growing (k*60 - i < 3)
                 return hk > 0 ? <House key={i} x={(i % 12 - 5.5) * 110} y={(Math.floor(i / 12) - 2) * 120} s={0.9} /> : null;
               })}
             </g> : null;

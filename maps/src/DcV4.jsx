@@ -109,7 +109,7 @@ function E3b({t, at, a, b}) {
             const show = blk === 0 ? 1 : clamp01((x20 - 0.15 - blk * 0.035) * 4);
             return show > 0 ? <g key={blk} transform={`translate(${blk === 0 ? 0 : bx},${blk === 0 ? 0 : by})`} opacity={show}>
               {Array.from({length: 60}, (_, i) => {
-                const hk = clamp01((k * 60 - i) / 3);
+                const hk = clamp01((k * 63 - i) / 3);   // Bassel 12-15: the last houses never finished growing (k*60 - i < 3)
                 return hk > 0 ? <House key={i} x={(i % 12 - 5.5) * 110} y={(Math.floor(i / 12) - 2) * 120} s={0.9 * (0.6 + 0.4 * hk)} /> : null;
               })}
             </g> : null;
@@ -118,6 +118,32 @@ function E3b({t, at, a, b}) {
       </svg>
       <Plate x={60} y={640} k={ease(t, at(3, '100') - 0.3, 0.4) * (1 - ease(t, at(3, '20') - 0.2, 0.3))} big="100,000 HOMES" small="ONE TYPICAL AI DATA CENTER" />
       <Plate x={60} y={640} k={ease(t, at(3, '20') + 0.2, 0.4)} big="× 20" small="THE BIGGEST BEING BUILT NOW" color={RED} />
+    </Scene>
+  );
+}
+// 12 (Bassel 12-15 10:03): no steel/concrete animations; one short line: the construction itself has a carbon footprint.
+// A building goes up smoothly (a crane on top), and on 'carbon' a soft CO2 cloud rises from the site.
+function C12({t, at, a, b, fps}) {
+  const k = ease(t, a + 0.1, Math.max(1.5, b - a - 0.8), Easing.inOut(Easing.cubic));
+  const kc = ease(t, at(12, 'carbon') - 0.3, 1.2, Easing.out(Easing.cubic));
+  const top = 760 - 420 * k;
+  return (
+    <Scene t={t} a={a} b={b}><Grid t={t} o={0.3} />
+      <svg width={W} height={H} style={{position: 'absolute'}}>
+        <line x1={300} y1={760} x2={1620} y2={760} stroke="#2A3A50" strokeWidth={6} />
+        <rect x={700} y={top} width={520} height={760 - top} fill="#1B2838" stroke={CYAN} strokeWidth={3} />
+        {Array.from({length: 7}, (_, i) => 700 - i * 60 > top + 10 ? <line key={i} x1={700} y1={700 - i * 60} x2={1220} y2={700 - i * 60} stroke="#2E4A66" strokeWidth={2} /> : null)}
+        <g transform={`translate(1150,${top})`} stroke={AMBER} strokeWidth={6} fill="none">
+          <line x1={0} y1={0} x2={0} y2={-150} /><line x1={-260} y1={-150} x2={90} y2={-150} />
+          <line x1={-200} y1={-150} x2={-200} y2={-90} strokeWidth={3} />
+          <rect x={-220} y={-90} width={40} height={24} fill={AMBER} stroke="none" />
+        </g>
+        <g opacity={kc} transform={`translate(470,${520 - 70 * kc})`}>
+          {[[-110, 20, 80], [0, -30, 110], [120, 15, 85], [10, 50, 90]].map(([dx, dy, r], i) => <circle key={i} cx={dx} cy={dy} r={r * (0.75 + 0.25 * kc)} fill={SMOKE} opacity={0.7} />)}
+          <text x={5} y={30} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={84}>CO₂</text>
+        </g>
+      </svg>
+      <Chip t={t} a={at(12, 'carbon') + 0.2} x={1560} y={330} fps={fps} color={SMOKE}>A CARBON FOOTPRINT</Chip>
     </Scene>
   );
 }
@@ -275,17 +301,20 @@ function End27({t, at, a, b, seconds}) {
 // a scene from chapter 3 or 4, asking for its old line number, gets its new one
 const re = (C, old, now) => (p) => <C {...p} at={(i, w, n) => p.at(i === old ? now : i, w, n)} />;
 // [first line, scene]; a scene runs until the next entry's first line
+// Bassel 12-15: old lines 12-14 (materials, steel and concrete, build time) became ONE line 12, so every later line moved up 2.
+// `up(C)`: a scene that still asks for an old line number (15 and later) gets the new one.
+const up = (C) => (p) => <C {...p} at={(i, w, n) => p.at(i >= 15 ? i - 2 : i, w, n)} />;
 const ENTRIES = [
   [0, Q0], [1, E01], [3, E3b], [4, E4q], [5, E5mix], [6, E6],
   [7, re(F1, 1, 7)], [8, re(F2mix, 2, 8)], [9, re(F3co2, 3, 9)], [10, re(F4, 4, 10)],
-  [11, re(E10plan, 10, 11)], [12, E12build], [13, B13], [14, re(E13, 13, 14)],
-  [15, W15], [16, re(F5, 5, 16)], [17, re(F6water, 6, 17)], [18, re(F7, 7, 18)], [19, R19],
-  [20, re(F8, 8, 20)], [21, re(F9, 9, 21)],   // Bassel 12-14 16:16: the e-waste part back, as it was (old chapter 4 lines 8-9)
-  [22, re(E7giants, 20, 22)], [24, re(E8, 8, 24)], [25, re(E9deals, 9, 25)], [26, re(F13buyers, 13, 26)], [27, F14b],
-  [28, G26], [29, End27],
+  [11, re(E10plan, 10, 11)], [12, C12],
+  [13, up(W15)], [14, up(re(F5, 5, 16))], [15, up(re(F6water, 6, 17))], [16, up(re(F7, 7, 18))], [17, up(R19)],
+  [18, up(re(F8, 8, 20))], [19, up(re(F9, 9, 21))],   // Bassel 12-14 16:16: the e-waste part back, as it was (old chapter 4 lines 8-9)
+  [20, up(re(E7giants, 20, 22))], [22, up(re(E8, 8, 24))], [23, up(re(E9deals, 9, 25))], [24, up(re(F13buyers, 13, 26))], [25, up(F14b)],
+  [26, up(G26)], [27, up(End27)],
 ];
 // the three ways it pollutes + the answers, as a small corner label so the order is easy to follow
-const STAGES = [[7, 11, '1 · THE POWER', AMBER], [11, 15, '2 · BUILDING THEM', SMOKE], [15, 20, '3 · WATER', BLUE], [20, 22, '4 · WASTE', GREY], [22, 28, 'THE ANSWERS', GREEN]];
+const STAGES = [[7, 11, '1 · THE POWER', AMBER], [11, 13, '2 · BUILDING THEM', SMOKE], [13, 18, '3 · WATER', BLUE], [18, 20, '4 · WASTE', GREY], [20, 26, 'THE ANSWERS', GREEN]];
 function Stage({t, T}) {
   return STAGES.map(([s, e, txt, col]) => {
     const k = ease(t, T(s) + 0.2, 0.4) * (1 - ease(t, T(e) - 0.3, 0.3));
