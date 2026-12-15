@@ -607,6 +607,18 @@ function V14h({t, at, fps, a, b}) {
     </Scene>
   );
 }
+// Bassel 12-15 11:13: on "the whole AI world" keep the screen STILL: one frame of the same clip, no push-in, no sparks
+function V14still({t, a, b}) {
+  const k = ease(t, a, 0.35);
+  return (
+    <Scene t={t} a={a} b={b}><Board t={t} />
+      <div style={{position: 'absolute', left: 0, top: 420, width: W, height: 700, overflow: 'hidden', opacity: k, boxShadow: `0 0 0 6px ${GREEN}55, 0 30px 80px #000`}}>
+        <Img src={staticFile('fs/huang-b-still.jpg')} style={{width: W, height: 700, objectFit: 'cover', transformOrigin: '86% 38%', transform: 'scale(1.785)'}} />
+        <div style={{position: 'absolute', right: 14, bottom: 10, fontFamily: SMALL, fontSize: 18, color: '#ffffffaa'}}>Video: Narendra Modi / Wikimedia Commons, CC BY 3.0</div>
+      </div>
+    </Scene>
+  );
+}
 export const NvdaPiece4 = ({lines = [], words = [], seconds = 122}) => {
   const {fps} = useVideoConfig();
   const t = useCurrentFrame() / fps;
@@ -694,7 +706,7 @@ export const NvdaPiece5 = ({lines = [], words = [], seconds = 122}) => {
   const T = (i) => (lines[i] ? lines[i].t0 : seconds);
   const S = [W0, W1, N2, N3, N4, N5,
              (p) => <N6 {...p} clip="fs/huang-computex.mp4" cfrom={12} crop={1.3} credit={'Video: 눈쟁이 (Computex 2025) / Wikimedia Commons, CC BY 3.0'} />,
-             N7, N8b, V10, N10, V12, V12s, (p) => <V13 {...p} at={shiftAt(p.at, 1)} />, V14h];
+             N7, N8b, V10, N10, V12, V12s, (p) => <V13 {...p} at={shiftAt(p.at, 1)} />, V14still];
   const scenes = S.map((C, i) => [i ? T(i) : 0, i < S.length - 1 ? T(i + 1) : seconds + 1, C]);
   return (
     <AbsoluteFill style={{background: BG}}>

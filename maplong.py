@@ -54,12 +54,16 @@ def voice(spec, folder):
             speed = float(spec["story"][i - n_short].get("speed") or speed)   # a line's own pace (Tarek: short key lines read too fast)
         told = None
         if eleven:   # a paid voice, line by line with its neighbours as context: its own pace and its real word times
-            f = cache / (hashlib.sha1(f"{eleven}|{texts[i]}".encode()).hexdigest()[:16] + ".wav")
+            # Bassel 12-15: "expressive ... exclamation, interrogation, not monotonic": spec voice_model eleven_v3 + a line `tag` ([excited] ...)
+            vm = spec.get("voice_model") or "eleven_multilingual_v2"
+            tag = (spec["story"][i - n_short].get("tag") or "") if i >= n_short else ""
+            key = f"{eleven}|{texts[i]}" if vm == "eleven_multilingual_v2" else f"{eleven}|{vm}|{tag}|{texts[i]}"
+            f = cache / (hashlib.sha1(key.encode()).hexdigest()[:16] + ".wav")
             fj = f.with_suffix(".json")
             if not f.exists():
                 import elevenlabs
                 for k in range(3):   # Bassel 11-17: two honey lines stopped mid-word (the take ended at -16 dB); a take must end in silence
-                    a, told, chars = elevenlabs.speak(eleven, texts[i], previous=texts[i - 1] if i else "", following=(texts[i + 1] if i + 1 < len(texts) else "") if k == 0 else "", model_id="eleven_multilingual_v2")   # a retry drops the next line's context: with it the take tends to stop mid-word
+                    a, told, chars = elevenlabs.speak(eleven, texts[i], previous=texts[i - 1] if i else "", following=(texts[i + 1] if i + 1 < len(texts) else "") if k == 0 else "", model_id=vm, tag=tag)   # a retry drops the next line's context: with it the take tends to stop mid-word
                     a = np.asarray(a, np.float32)
                     end_db = 20 * np.log10(np.max(np.abs(a[-int(0.03 * SR):])) + 1e-9)
                     print("VOICED", i, chars, "end %.0f dB" % end_db, flush=True)
