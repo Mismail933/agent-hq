@@ -71,7 +71,7 @@ function E2({t, at, a, b}) {   // more than double by 2030, slightly more than J
         <text x={700} y={760 - 415 * per} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={48}>415</text>
         <text x={700} y={830} textAnchor="middle" fill={GREY} fontFamily={BIG} fontSize={36}>2024</text>
         <rect x={1120} y={780 - 945 * per * g} width={200} height={945 * per * g} fill={AMBER} />
-        <text x={1220} y={760 - 945 * per * g} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={48} opacity={g}>~945</text>
+        <text x={1220} y={760 - 945 * per * g} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={48} opacity={g}>945</text>
         <text x={1220} y={830} textAnchor="middle" fill={GREY} fontFamily={BIG} fontSize={36}>2030</text>
         {kj > 0 ? <g opacity={ease(t, jp, 0.3)}>
           <line x1={1460} y1={780} x2={1600} y2={780} stroke="#2A3A50" strokeWidth={4} />
@@ -140,7 +140,7 @@ function E5({t, at, a, b}) {
           const k = ease(t, at(5, w) - 0.1, 0.4);
           return <g key={w} opacity={k} transform={`translate(${900 + (1 - k) * 30},${270 + i * 120})`}>
             <rect width={36} height={36} rx={6} fill={col} y={-30} />
-            <text x={56} fill={WHITE} fontFamily={BIG} fontSize={50}>{w === 'coal' ? '~32%' : `${v}%`}</text>
+            <text x={56} fill={WHITE} fontFamily={BIG} fontSize={50}>{w === 'coal' ? '32%' : `${v}%`}</text>
             <text x={250} fill={col} fontFamily={BIG} fontSize={36}>{lab}</text>
           </g>;
         })}
@@ -186,7 +186,7 @@ function E8({t, at, a, b, fps}) {   // Microsoft and Three Mile Island
       <Tag t={t} a={at(8, 'Three') - 0.2}>THREE MILE ISLAND · PENNSYLVANIA</Tag>
       <Chip t={t} a={at(8, 'Microsoft') - 0.05} x={1500} y={620} fps={fps} color={CYAN}>MICROSOFT</Chip>
       <Chip t={t} a={at(8, '20y') - 0.05} x={1500} y={730} fps={fps} color={AMBER}>20-YEAR DEAL</Chip>
-      <Chip t={t} a={at(8, 'restarted') - 0.05} x={1500} y={840} fps={fps} color={WHITE} size={36}>RESTART PLANNED ~2028</Chip>
+      <Chip t={t} a={at(8, 'restarted') - 0.05} x={1500} y={840} fps={fps} color={WHITE} size={36}>RESTART PLANNED 2028</Chip>
     </Scene>
   );
 }

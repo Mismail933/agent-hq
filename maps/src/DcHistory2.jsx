@@ -1,6 +1,6 @@
 // DcHistory2.jsx: "The Hidden Factories Behind AI", Chapter 2: Inside a Data Center (Bassel approved chapter 1 on 2026-12-02 14:43 and
 // said to start chapter 2). Joins chapter 1 with no opening and no fade (his 11:40 rule: one continuous film). Written by Ocean (Opus).
-// Same look and rules as DcHistory1: a new picture at most every ~2.5 s, labels shown not spoken, everything above y 900 (captions).
+// Same look and rules as DcHistory1: a new picture at most every 2.5 s, labels shown not spoken, everything above y 900 (captions).
 // Photos (content/project-6/long/footage/dc2/credits.json): NOIRLab/NSF/AURA (CC BY 4.0), NERSC and CERN data centres (CC0), Jemimus
 // (CC BY 2.0), Legrand rack (CC0), ChrisDag GPU cluster (CC BY 2.0), heat sinks (Mike Babcock, walknboston, CC BY 2.0), fans (PD, CC0),
 // Cisco switch (PD), lab cables (Kbh3rd, CC BY 4.0), Superman cluster (Patrick Finnegan, CC BY 2.0), cooling tower and roof (Rsparks3,
@@ -280,7 +280,7 @@ function C10({t, at, a, b, fps}) {   // about 1,300 hyperscale data centers
       {t > at(10, 'thirteen') - 0.3 ? (
         <div style={{position: 'absolute', left: 60, top: 640, background: 'rgba(6,11,20,0.85)', border: `3px solid ${AMBER}`, borderRadius: 16, padding: '14px 30px',
           opacity: ease(t, at(10, 'thirteen') - 0.3, 0.3)}}>
-          <div style={{fontFamily: BIG, fontSize: 84, color: WHITE, lineHeight: 1}}>~{n.toLocaleString('en-US')}</div>
+          <div style={{fontFamily: BIG, fontSize: 84, color: WHITE, lineHeight: 1}}>{n.toLocaleString('en-US')}</div>
           <div style={{fontFamily: SMALL, fontWeight: 800, fontSize: 26, color: AMBER, letterSpacing: 2}}>HYPERSCALE DATA CENTERS</div>
         </div>
       ) : null}
@@ -308,7 +308,7 @@ function Power({t, at, a}) {
       {/* an ordinary rack */}
       <Rack x={300} y={460} w={150} h={360} t={t} seed={3} />
       <rect x={490} y={820 - 8 * per * k8} width={90} height={8 * per * k8} fill={CYAN} />
-      <text x={535} y={800 - 8 * per * k8} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={44} opacity={k8}>~8 kW</text>
+      <text x={535} y={800 - 8 * per * k8} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={44} opacity={k8}>8 kW</text>
       {Array.from({length: 6}, (_, i) => <g key={i} opacity={ease(t, homes + i * 0.15, 0.3)}><House x={330 + (i % 3) * 100} y={300 + Math.floor(i / 3) * 100} s={0.9} on /></g>)}
       {/* an AI rack */}
       {ai > 0 || t > at(13, 'rack') - 0.3 ? <g opacity={ease(t, at(13, 'rack') - 0.3, 0.4)}>

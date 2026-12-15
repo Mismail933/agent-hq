@@ -131,7 +131,7 @@ export function E5mix({t, at, a, b}) {   // the world mix as figures, next to a 
           const k = ease(t, at(5, w) - 0.1, 0.4);
           return <g key={w} opacity={k} transform={`translate(${940 + (1 - k) * 30},${330 + i * 120})`}>
             <rect width={36} height={36} rx={6} fill={col} y={-30} />
-            <text x={56} fill={WHITE} fontFamily={BIG} fontSize={56}>{w === 'rest' ? '~32%' : `${v}%`}</text>
+            <text x={56} fill={WHITE} fontFamily={BIG} fontSize={56}>{w === 'rest' ? '32%' : `${v}%`}</text>
             <text x={270} fill={col} fontFamily={BIG} fontSize={38}>{lab}</text>
           </g>;
         })}
@@ -306,7 +306,7 @@ export function F3co2({t, at, a, b}) {   // 180 million tonnes of CO2 a year (on
     </Scene>
   );
 }
-export function F6water({t, at, a, b}) {   // 24 billion litres -> ~10,000 Olympic pools, as graphics (no pool photos)
+export function F6water({t, at, a, b}) {   // 24 billion litres -> 10,000 Olympic pools, as graphics (no pool photos)
   const k24 = at(6, '24') - 0.3, kp = at(6, '10,000') - 0.3;
   const k0 = at(6, 'used') - 0.2, fill = ease(t, k0, Math.max(0.8, at(6, 'billion') - k0), Easing.out(Easing.cubic));
   const n = Math.round(24 * fill);
@@ -345,7 +345,7 @@ export function F6water({t, at, a, b}) {   // 24 billion litres -> ~10,000 Olymp
           <text y={100} textAnchor="middle" fill={WHITE} fontFamily={SMALL} fontWeight={800} fontSize={24} letterSpacing={2}>1 OLYMPIC POOL · 50 M</text>
         </g>
       </svg>
-      </AbsoluteFill><Plate x={80} y={50} k={show} big={`≈ ${Math.round(10000 * clamp01(pools * 1.05)).toLocaleString('en-US')}`} small="OLYMPIC SWIMMING POOLS" color={BLUE} />
+      </AbsoluteFill><Plate x={80} y={50} k={show} big={`${Math.round(10000 * clamp01(pools * 1.05)).toLocaleString('en-US')}`} small="OLYMPIC SWIMMING POOLS" color={BLUE} />
     </Scene>
   );
 }

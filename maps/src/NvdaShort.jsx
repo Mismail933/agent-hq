@@ -125,11 +125,11 @@ function Stamp({t, a, fps, text, color = RED, y = 300, rot = -8, size = 130}) {
   );
 }
 // Huang's real clip, in a framed window (the clip carries its own name tag)
-function Clip({t, a, src, from = 0, y = 520, h = 608, credit = 'Video: Narendra Modi / Wikimedia Commons, CC BY 3.0', crop = 1, origin = '50% 18%'}) {
+function Clip({t, a, src, from = 0, y = 520, h = 608, credit = 'Video: Narendra Modi / Wikimedia Commons, CC BY 3.0', crop = 1, origin = '50% 18%', push = true}) {
   const k = ease(t, a, 0.35);
   return (
     <div style={{position: 'absolute', left: 0, top: y, width: W, height: h, overflow: 'hidden', opacity: k, boxShadow: `0 0 0 6px ${GREEN}55, 0 30px 80px #000`}}>
-      <Sequence from={Math.round(a * 30)} layout="none"><OffthreadVideo src={staticFile(src)} muted startFrom={Math.round(from * 30)} style={{width: W, height: h, objectFit: 'cover', transformOrigin: origin, transform: `scale(${crop * (1.05 + 0.05 * clamp01((t - a) / 6))})`}} /></Sequence>
+      <Sequence from={Math.round(a * 30)} layout="none"><OffthreadVideo src={staticFile(src)} muted startFrom={Math.round(from * 30)} style={{width: W, height: h, objectFit: 'cover', transformOrigin: origin, transform: `scale(${crop * (push ? 1.05 + 0.05 * clamp01((t - a) / 6) : 1)})`}} /></Sequence>
       <div style={{position: 'absolute', right: 14, bottom: 10, fontFamily: SMALL, fontSize: 18, color: '#ffffffaa'}}>{credit}</div>
     </div>
   );
@@ -304,10 +304,10 @@ function N5({t, at, fps, a, b}) {
     </Scene>
   );
 }
-function N6({t, at, fps, a, b, clip = 'fs/huang-c.mp4', cfrom = 0, credit, crop = 1}) {
+function N6({t, at, fps, a, b, clip = 'fs/huang-c.mp4', cfrom = 0, credit, crop = 1, cdur = 4.5}) {
   return (
     <Scene t={t} a={a} b={b}><Board t={t} />
-      {clip === 'fs/huang-computex.mp4' && t > a + 4.5 ? <Real t={t} a={a + 4.5} src="fs/summit.jpg" photo y={520} h={608} credit="Summit supercomputer: Oak Ridge National Laboratory, CC BY 2.0" zoom={[1.0, 1.15]} /> : <Clip t={t} a={a} src={clip} from={cfrom} credit={credit} crop={crop} />}
+      {clip === 'fs/huang-computex.mp4' && t > a + cdur ? <Real t={t} a={a + cdur} src="fs/summit.jpg" photo y={520} h={608} credit="Summit supercomputer: Oak Ridge National Laboratory, CC BY 2.0" zoom={[1.0, 1.15]} /> : <Clip t={t} a={a} src={clip} from={cfrom} credit={credit} crop={crop} />}
       {/* Bassel 12-15: the quote overlapped the captions; it now takes the top band (date + stamp make room), the vote pill goes */}
       <div style={{opacity: 1 - ease(t, at(6, 'government') - 0.3, 0.3)}}>
         <Pill t={t} a={at(6, 'November')} fps={fps} y={260} bg={WHITE} size={44}>NOV 23, 2026</Pill>
@@ -608,6 +608,14 @@ function V14h({t, at, fps, a, b}) {
   );
 }
 // Bassel 12-15 11:13: on "the whole AI world" keep the screen STILL: one frame of the same clip, no push-in, no sparks
+// Bassel 12-15 13:15: the end clip MOVING as in the earlier versions, not so zoomed in (no sparks, no push-in)
+function V14move({t, a, b}) {
+  return (
+    <Scene t={t} a={a} b={b}><Board t={t} />
+      <Clip t={t} a={a} src="fs/huang-b.mp4" from={3} y={420} h={700} crop={1.45} origin="90% 38%" push={false} />
+    </Scene>
+  );
+}
 function V14still({t, a, b}) {
   const k = ease(t, a, 0.35);
   return (
@@ -705,8 +713,8 @@ export const NvdaPiece5 = ({lines = [], words = [], seconds = 122}) => {
   const at = makeAt(lines);
   const T = (i) => (lines[i] ? lines[i].t0 : seconds);
   const S = [W0, W1, N2, N3, N4, N5,
-             (p) => <N6 {...p} clip="fs/huang-computex.mp4" cfrom={12} crop={1.3} credit={'Video: 눈쟁이 (Computex 2025) / Wikimedia Commons, CC BY 3.0'} />,
-             N7, N8b, V10, N10, V12, V12s, (p) => <V13 {...p} at={shiftAt(p.at, 1)} />, V14still];
+             (p) => <N6 {...p} clip="fs/huang-computex.mp4" cfrom={15.85} cdur={2.8} crop={1.3} credit={'Video: 눈쟁이 (Computex 2025) / Wikimedia Commons, CC BY 3.0'} />,
+             N7, N8b, V10, N10, V12, V12s, (p) => <V13 {...p} at={shiftAt(p.at, 1)} />, V14move];
   const scenes = S.map((C, i) => [i ? T(i) : 0, i < S.length - 1 ? T(i + 1) : seconds + 1, C]);
   return (
     <AbsoluteFill style={{background: BG}}>

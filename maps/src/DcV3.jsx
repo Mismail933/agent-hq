@@ -1,7 +1,7 @@
 // DcV3.jsx: Bassel's 4 remarks on the Data Centers film (2026-12-13 22:06-22:10, go 22:11). Written by Ocean (Opus), never Fable.
 // 1) the layout: a floor plan first (building, halls, rows of racks, cold and hot aisles, cooling, power, generators), then the
 //    camera dives into one row and real footage from inside a data center takes over;
-// 3) Nvidia (two new lines in chapter 2): ~80% of AI chips as a donut, then the CEO quitting in November 2026: the stock line falls
+// 3) Nvidia (two new lines in chapter 2): 80% of AI chips as a donut, then the CEO quitting in November 2026: the stock line falls
 //    14% in a day, the AI world shakes, he is back eleven days later (+31%: the same sources as Bassel's Nvidia Shorts).
 // Everything important stays above y 900 (captions). Pure function of the frame.
 import React from 'react';
@@ -97,7 +97,7 @@ export function Nv1({t, at, a, b, fps}) {   // Most of these chips come from one
         <g opacity={kd}>
           <circle cx={1360} cy={470} r={R} fill="none" stroke="#2A3646" strokeWidth={74} />
           <circle cx={1360} cy={470} r={R} fill="none" stroke={GREEN} strokeWidth={74} strokeDasharray={`${C * fill} ${C}`} transform="rotate(-90 1360 470)" />
-          <text x={1360} y={490} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={96}>{`~${Math.round(fill * 100)}%`}</text>
+          <text x={1360} y={490} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={96}>{`${Math.round(fill * 100)}%`}</text>
           <text x={1360} y={545} textAnchor="middle" fill={GREY} fontFamily={SMALL} fontWeight={800} fontSize={24}>OF AI CHIPS</text>
           <text x={1360} y={790} textAnchor="middle" fill={GREY} fontFamily={SMALL} fontWeight={700} fontSize={22} opacity={ease(t, p80 + 0.9, 0.4)}>ANALYSTS' ESTIMATES</text>
         </g>
@@ -124,7 +124,7 @@ export function Nv2({t, at, a, b, fps}) {   // So when its CEO quit in November,
   const n = Math.floor(day), f = day - n;
   const pts = PRICE.slice(0, n + 1).map((v, d) => [PX(d), PY(v)]);
   if (n < 20) pts.push([lerp(PX(n), PX(n + 1), f), lerp(PY(PRICE[n]), PY(PRICE[n + 1]), f)]);
-  const sk = t > shook && t < shook + 1.4 ? (1 - (t - shook) / 1.4) * 14 : 0;
+  const sk = 0;   // Bassel 12-15: no screen shake on 'the whole AI world shook': keep it still
   const shx = sk * Math.sin(t * 61), shy = sk * Math.cos(t * 47);
   const kh = ease(t, ceo - 0.2, 0.35) * (1 - ease(t, shook + 0.3, 0.3));
   const tail = pts[pts.length - 1];
@@ -153,7 +153,7 @@ export function Nv2({t, at, a, b, fps}) {   // So when its CEO quit in November,
           {/* the AI world shakes */}
           {t > shook + 0.3 && t < back + 0.2 ? ['AI LABS', 'CLOUD GIANTS', 'DATA CENTERS'].map((w, i) => {
             const k = ease(t, shook + 0.3 + i * 0.15, 0.3) * (1 - ease(t, back - 0.2, 0.3));
-            const jx = Math.sin(t * 40 + i * 2) * 6 * (t < shook + 1.4 ? 1 : 0.2);
+            const jx = 0;
             return <g key={w} opacity={k} transform={`translate(${130 + jx},${400 + i * 120})`}>
               <rect x={0} y={-44} width={460} height={78} rx={14} fill="rgba(6,11,20,0.85)" stroke={RED} strokeWidth={3} />
               <text x={230} y={10} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={38}>{w}</text></g>;
@@ -197,7 +197,7 @@ export function NvUsers({t, at, a, b, fps}) {   // demand keeps growing: ChatGPT
     </Scene>
   );
 }
-export function NvData({t, at, a, b}) {   // the world's data: ~33 ZB in 2018 -> ~175 ZB by 2025 (IDC forecast) = 175 trillion gigabytes
+export function NvData({t, at, a, b}) {   // the world's data: 33 ZB in 2018 -> 175 ZB by 2025 (IDC forecast) = 175 trillion gigabytes
   const z = at(19, 'zettabytes') - 0.6, tr = at(19, 'trillion') - 0.3;
   const g = ease(t, z, 1.3, Easing.out(Easing.cubic)), per = 520 / 175;
   const drives = Math.round(70 * g);
@@ -212,7 +212,7 @@ export function NvData({t, at, a, b}) {   // the world's data: ~33 ZB in 2018 ->
           <text x={595} y={850} textAnchor="middle" fill={GREY} fontFamily={BIG} fontSize={32}>2018</text>
         </g>
         <rect x={830} y={800 - 175 * per * g} width={190} height={175 * per * g} fill={CYAN} />
-        <text x={925} y={780 - 175 * per * g} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={52} opacity={g}>~175</text>
+        <text x={925} y={780 - 175 * per * g} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={52} opacity={g}>175</text>
         <text x={925} y={850} textAnchor="middle" fill={GREY} fontFamily={BIG} fontSize={32} opacity={ease(t, z, 0.3)}>2025</text>
         {/* a wall of hard drives filling up */}
         {Array.from({length: drives}, (_, i) => <g key={i} transform={`translate(${1200 + (i % 7) * 82},${250 + Math.floor(i / 7) * 52})`}>
@@ -239,7 +239,7 @@ function Flag({x, y, w, cc}) {   // simple flags: US / CN
 function star(cx, cy, r) {
   return Array.from({length: 10}, (_, i) => { const rr = i % 2 ? r * 0.4 : r, an = -Math.PI / 2 + i * Math.PI / 5; return `${cx + rr * Math.cos(an)},${cy + rr * Math.sin(an)}`; }).join(' ');
 }
-export function NvRace({t, at, a, b}) {   // US ~45% of the world's data center electricity, China ~25% (IEA, 2024)
+export function NvRace({t, at, a, b}) {   // US 45% of the world's data center electricity, China 25% (IEA, 2024)
   const us = at(20, '45') - 0.4, cn = at(20, '25') - 0.4;
   const ku = ease(t, us, 1.0, Easing.out(Easing.cubic)), kc = ease(t, cn, 1.0, Easing.out(Easing.cubic)), kr = ease(t, cn + 1.0, 0.8);
   const X0 = 260, WID = 1400;
@@ -255,8 +255,8 @@ export function NvRace({t, at, a, b}) {   // US ~45% of the world's data center 
         <rect x={X0} y={560} width={WID} height={120} rx={10} fill="#1A2638" />
         <rect x={X0} y={560} width={WID * 0.45 * ku} height={120} fill="#3C6BD8" />
         <rect x={X0 + WID * 0.45} y={560} width={WID * 0.25 * kc} height={120} fill="#DE2910" />
-        <text x={X0 + WID * 0.225} y={640} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={60} opacity={ku}>~45%</text>
-        <text x={X0 + WID * 0.575} y={640} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={60} opacity={kc}>~25%</text>
+        <text x={X0 + WID * 0.225} y={640} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={60} opacity={ku}>45%</text>
+        <text x={X0 + WID * 0.575} y={640} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={60} opacity={kc}>25%</text>
         <text x={X0 + WID * 0.85} y={638} textAnchor="middle" fill={GREY} fontFamily={BIG} fontSize={28} opacity={kr}>REST OF THE WORLD</text>
         <text x={960} y={760} textAnchor="middle" fill={GREY} fontFamily={SMALL} fontWeight={700} fontSize={22} opacity={ease(t, cn + 0.8, 0.4)}>IEA · ENERGY AND AI</text>
       </svg>

@@ -252,8 +252,8 @@ function S4({t, at, a, b, fps}) {  // ENIAC, 1946
         {src: 'fs/dc/eniac-tube.jpg', credit: ARMY, pos: '50% 30%'},
         {src: 'fs/dc/eniac-arl-04.png', credit: ARMY}]} />
       <Tag t={t} a={a + 0.3} until={lay - 0.2}>ENIAC · PHILADELPHIA · 1946</Tag>
-      <Chip t={t} a={at(4, 'thirty') - 0.05} x={1580} y={360} fps={fps}>~30 TONS</Chip>
-      <Chip t={t} a={at(4, 'eighteen') - 0.05} x={1580} y={480} fps={fps} color={AMBER}>~18,000 TUBES</Chip>
+      <Chip t={t} a={at(4, 'thirty') - 0.05} x={1580} y={360} fps={fps}>30 TONS</Chip>
+      <Chip t={t} a={at(4, 'eighteen') - 0.05} x={1580} y={480} fps={fps} color={AMBER}>18,000 TUBES</Chip>
       {t > lay ? <AbsoluteFill style={{opacity: ease(t, lay, 0.35, Easing.linear)}}><EniacRoom t={t} a={lay} /></AbsoluteFill> : null}
     </Scene>
   );
@@ -486,7 +486,7 @@ function Icon({kind}) {   // photo, email, video, music: white on a blue tile
     </g>
   );
 }
-function S14({t, at, a, b, fps}) {  // ChatGPT, November 2022; ~100 million monthly users two months later
+function S14({t, at, a, b, fps}) {  // ChatGPT, November 2022; 100 million monthly users two months later
   const cnt = clamp01((t - at(14, 'hundred') + 1.2) / 1.6);
   const n = Math.round(100 * Easing.out(Easing.cubic)(cnt));
   return (
@@ -498,9 +498,9 @@ function S14({t, at, a, b, fps}) {  // ChatGPT, November 2022; ~100 million mont
           <Bubble x={-135} y={-100} w={270} text={'The sea is wide,|the sea is deep...'} k={ease(t, a + 1.3, 0.4)} />
         </Phone>
         <g transform="translate(1320,420)" opacity={ease(t, at(14, 'About') - 0.3, 0.5)}>
-          <text textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={170}>~{n}M</text>
+          <text textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={170}>{n}M</text>
           <text y={70} textAnchor="middle" fill={GREY} fontFamily={SMALL} fontWeight={800} fontSize={30} letterSpacing={2}>MONTHLY USERS</text>
-          <text y={118} textAnchor="middle" fill={AMBER} fontFamily={SMALL} fontWeight={800} fontSize={30} letterSpacing={2}>ABOUT 2 MONTHS IN (ESTIMATE)</text>
+          <text y={118} textAnchor="middle" fill={AMBER} fontFamily={SMALL} fontWeight={800} fontSize={30} letterSpacing={2}>2 MONTHS IN (ESTIMATE)</text>
         </g>
       </svg>
     </Scene>

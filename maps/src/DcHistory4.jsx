@@ -155,7 +155,7 @@ function F6({t, at, a, b, fps}) {   // 24 billion litres = nearly 10,000 Olympic
       <Slides t={t} a={a} b={b} each={2.6} pics={[{src: D4 + 'pool-dassel.jpg', credit: Z0('Mark Rosenberg')}, {src: D4 + 'pool-dalby.jpg', credit: CC('Queensland Heritage branch staff', 'CC BY 3.0')}]} />
       <Tag t={t} a={at(6, 'Google') - 0.2}>GOOGLE · 2023</Tag>
       <Plate x={60} y={560} k={ease(t, at(6, '24') - 0.3, 0.4) * (1 - kp)} big={`${n} BILLION LITRES`} small="OF WATER IN ONE YEAR" color={BLUE} />
-      <Plate x={60} y={560} k={kp} big="≈ 10,000" small="OLYMPIC SWIMMING POOLS" color={BLUE} />
+      <Plate x={60} y={560} k={kp} big="10,000" small="OLYMPIC SWIMMING POOLS" color={BLUE} />
     </Scene>
   );
 }
@@ -271,7 +271,7 @@ function F14({t, at, a, b}) {   // Odense: the data center's heat warms about 11
           })}
           <text x={330} y={640} textAnchor="middle" fill={CYAN} fontFamily={BIG} fontSize={30}>META · ODENSE</text>
         </svg>
-        <Plate x={60} y={700} k={ease(t, hs + 0.3, 0.4)} big="≈ 11,000 HOMES" small="WARMED BY ITS HEAT" color={AMBER} />
+        <Plate x={60} y={700} k={ease(t, hs + 0.3, 0.4)} big="11,000 HOMES" small="WARMED BY ITS HEAT" color={AMBER} />
       </Scene>
     );
   }
@@ -293,7 +293,7 @@ function F15({t, at, a, b}) {   // by 2030: twice as much electricity (the IEA f
         <text x={700} y={760 - 415 * per} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={48}>415</text>
         <text x={700} y={830} textAnchor="middle" fill={GREY} fontFamily={BIG} fontSize={36}>2024</text>
         <rect x={1120} y={780 - 945 * per * g} width={200} height={945 * per * g} fill={AMBER} />
-        <text x={1220} y={760 - 945 * per * g} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={48} opacity={g}>~945</text>
+        <text x={1220} y={760 - 945 * per * g} textAnchor="middle" fill={WHITE} fontFamily={BIG} fontSize={48} opacity={g}>945</text>
         <text x={1220} y={830} textAnchor="middle" fill={GREY} fontFamily={BIG} fontSize={36}>2030</text>
         <text x={960} y={160} textAnchor="middle" fill={GREY} fontFamily={SMALL} fontWeight={800} fontSize={26} letterSpacing={2}>TERAWATT HOURS A YEAR · IEA FORECAST</text>
       </svg>

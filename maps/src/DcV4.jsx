@@ -254,7 +254,7 @@ function F14b({t, at, a, b}) {
         <text x={330} y={640} textAnchor="middle" fill={CYAN} fontFamily={BIG} fontSize={30}>META · ODENSE</text>
       </svg>
       <Tag t={t} a={at(27, 'Odense') - 0.2}>ODENSE · DENMARK</Tag>
-      <Plate x={60} y={700} k={ease(t, hs + 0.3, 0.4)} big="≈ 11,000 HOMES" small="WARMED BY ITS HEAT" color={AMBER} />
+      <Plate x={60} y={700} k={ease(t, hs + 0.3, 0.4)} big="11,000 HOMES" small="WARMED BY ITS HEAT" color={AMBER} />
     </Scene>
   );
 }
