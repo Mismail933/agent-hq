@@ -308,12 +308,15 @@ function N6({t, at, fps, a, b, clip = 'fs/huang-c.mp4', cfrom = 0, credit, crop 
   return (
     <Scene t={t} a={a} b={b}><Board t={t} />
       {clip === 'fs/huang-computex.mp4' && t > a + 4.5 ? <Real t={t} a={a + 4.5} src="fs/summit.jpg" photo y={520} h={608} credit="Summit supercomputer: Oak Ridge National Laboratory, CC BY 2.0" zoom={[1.0, 1.15]} /> : <Clip t={t} a={a} src={clip} from={cfrom} credit={credit} crop={crop} />}
-      <Pill t={t} a={at(6, 'November')} fps={fps} y={260} bg={WHITE} size={44}>NOV 23, 2026</Pill>
-      <Stamp t={t} a={at(6, 'back')} fps={fps} text="BACK" color={GREEN} y={330} rot={6} />
-      <Pill t={t} a={at(6, 'unanimously')} fps={fps} y={1190} bg={GREEN} size={36}>BOARD VOTE: UNANIMOUS</Pill>
+      {/* Bassel 12-15: the quote overlapped the captions; it now takes the top band (date + stamp make room), the vote pill goes */}
+      <div style={{opacity: 1 - ease(t, at(6, 'government') - 0.3, 0.3)}}>
+        <Pill t={t} a={at(6, 'November')} fps={fps} y={260} bg={WHITE} size={44}>NOV 23, 2026</Pill>
+        <Stamp t={t} a={at(6, 'back')} fps={fps} text="BACK" color={GREEN} y={330} rot={6} />
+      </div>
+      <Pill t={t} a={at(6, 'unanimously')} fps={fps} y={1190} bg={GREEN} size={36} until={at(6, 'government') - 0.3}>BOARD VOTE: UNANIMOUS</Pill>
       {t > at(6, 'government') ? (
-        <div style={{position: 'absolute', left: 90, right: 90, top: 1180, background: '#0B1206ee', border: `3px solid ${GREEN}`, borderRadius: 18, padding: '18px 24px', opacity: ease(t, at(6, 'government'), 0.4),
-          fontFamily: SERIF, fontSize: 34, color: WHITE, textAlign: 'center'}}>&ldquo;his return poses no national security risk&rdquo;<div style={{fontFamily: SMALL, fontSize: 22, color: GREY, marginTop: 6}}>NVIDIA board, Nov 23</div></div>
+        <div style={{position: 'absolute', left: 90, right: 90, top: 250, background: '#0B1206ee', border: `3px solid ${GREEN}`, borderRadius: 18, padding: '18px 24px', opacity: ease(t, at(6, 'government'), 0.4),
+          fontFamily: SERIF, fontSize: 46, color: WHITE, textAlign: 'center'}}>&ldquo;his return poses no national security risk&rdquo;<div style={{fontFamily: SMALL, fontSize: 22, color: GREY, marginTop: 6}}>NVIDIA board, Nov 23</div></div>
       ) : null}
     </Scene>
   );
