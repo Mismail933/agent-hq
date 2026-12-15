@@ -2,18 +2,18 @@
  "sources": {
   "claude-code-changelog": {
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
-   "last_seen": "2.1.346",
-   "checked": "2026-12-14"
+   "last_seen": "2.1.347",
+   "checked": "2026-12-15"
   },
   "api-release-notes": {
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
-   "last_seen": "2026-12-11 Compliance API project delete; 12-10 batch tracing spans; 12-09 async tools",
-   "checked": "2026-12-14"
+   "last_seen": "2026-12-14 Plugins API GA; 12-11 Compliance API project delete",
+   "checked": "2026-12-15"
   },
   "anthropic-news": {
    "url": "https://www.anthropic.com/news",
    "last_seen": "2026-12-10 risk report update; no new model since Fable 5.2 (11-09)",
-   "checked": "2026-12-14"
+   "checked": "2026-12-15"
   },
   "youtube-ypp-help": {
    "url": "https://support.google.com/youtube/answer/72851",
@@ -74,7 +74,7 @@
   "youtube-monetization-policy": {
    "url": "https://support.google.com/youtube/answer/1311392",
    "last_seen": "last dated change July 15, 2025",
-   "checked": "2026-12-14"
+   "checked": "2026-12-15"
   },
   "youtube-inauthentic-content": {
    "url": "https://support.google.com/youtube/answer/1311392",

@@ -1,105 +1,98 @@
 {
- "date": "2026-12-14",
- "focus": "results",
- "note": "No idea today. Nothing in the sweep changes what we do. This was a short run (4 searches, 6 pages, 4 GitHub queries, below my usual bar), so read 'nothing new' as 'nothing obvious', not 'nothing exists'.",
+ "date": "2026-12-15",
+ "focus": "agents",
+ "note": "No idea today. Nothing in the sweep changes what we do. This was a short run (8 searches, 6 pages, below my usual bar), so read 'nothing new' as 'nothing obvious', not 'nothing exists'.",
  "research": {
-  "searches": 4,
+  "searches": 8,
   "pages_read": 6,
   "minutes": 10,
   "questions": [
-   "Did YouTube change Shorts, originality or monetization rules since 12-13?",
-   "Does a retention or hook benchmark from a primary source exist for history Shorts?",
-   "Anything new in Claude Code, the API or Anthropic news that touches our workers?"
+   "Does Claude Code 2.1.347 change how our one-shot `claude -p` workers behave (plugins, permissions, sessions)?",
+   "Do the official subagent docs add anything that should change how Doulya, Sage, Vera, Serge, Calina or Israa are prompted or configured?",
+   "Is the `claude -p` no-request-timeout bug (#86074) a risk for our workers?",
+   "Did YouTube change a Shorts or monetization rule this month that touches our channel?"
   ],
   "gaps": [
-   "No official YouTube announcement of a December Shorts policy change found.",
-   "No YouTube-published retention benchmark; only marketing blogs that disagree (35% vs 73% at 3 s).",
-   "The new YPP terms content (Feb 1 2027) is not described on the help page I opened."
+   "No official YouTube page dated December 2026; only third-party blogs (grade C) on the Oct 1 originality update and a Shorts timer.",
+   "Changelog page is 1.6 MB; I read only the top (2.1.347).",
+   "No agent-prompt repo found that is both new and clearly better than what we have; the subagent-practice blogs I saw are grade C and say what we already do."
   ]
  },
  "new_today": [
-  "Claude Code: still 2.1.346 (no new version since 12-13)",
-  "API release notes: nothing newer than 12-11 (Compliance API project delete)",
-  "Anthropic news: nothing new since 12-10 risk report; a blank 'December 14' heading, no title",
-  "Shorts originality reach penalty (Oct 1) still only reported by secondary blogs; no official change in December"
+  "Claude Code 2.1.347 (npm 2026-12-14): short `claude -p` runs now load plugins and plugin hooks; Bash allow rules no longer cover commands run through xargs; read-only Bash with $ or brackets now needs an allow rule (reported by a tracker, grade C).",
+  "Claude API 2026-12-14: Plugins API out of beta; content_scan.reason values now use underscores. Not used by us.",
+  "Anthropic news: nothing new since 12-10 risk report update; still no model newer than Fable 5.2 (11-09)."
  ],
  "checked": [
   {
    "title": "Claude Code CHANGELOG",
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
    "tier": "A",
-   "result": "nothing new",
-   "why": "Top entry 2.1.346, same as yesterday"
+   "result": "nothing new that we must act on",
+   "why": "2.1.347: our workers pass --tools and --allowedTools explicitly, so plugin loading adds no tools; worth a glance if a worker ever prints a plugin hook line."
   },
   {
    "title": "Claude API release notes",
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
    "tier": "A",
    "result": "nothing new",
-   "why": "Newest entry 12-11, already seen"
+   "why": "Only Plugins API GA and compliance/admin items."
   },
   {
    "title": "Anthropic news",
    "url": "https://www.anthropic.com/news",
    "tier": "A",
    "result": "nothing new",
-   "why": "No new model since Fable 5.2"
+   "why": "No new model or product."
   },
   {
-   "title": "YouTube monetization policy",
+   "title": "Claude Code subagents docs",
+   "url": "https://code.claude.com/docs/en/sub-agents",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Fields like effort, memory, maxTurns exist; our workers are one-shot claude -p with their own prompts, so no change."
+  },
+  {
+   "title": "claude-code issue #86074 (no API timeout in -p)",
+   "url": "https://github.com/anthropics/claude-code/issues/86074",
+   "tier": "A",
+   "result": "rejected",
+   "why": "Closed as not planned by a stale bot. Our workers.run already has a subprocess timeout (WORKER_TIMEOUT_SECONDS 900, longer for Calina), so a hung socket ends in Unavailable, not a stall."
+  },
+  {
+   "title": "YouTube monetization policies",
    "url": "https://support.google.com/youtube/answer/1311392",
    "tier": "A",
    "result": "nothing new",
-   "why": "Last update July 15 2025; templated/mass-produced and slideshow content ineligible, applies to whole channel"
+   "why": "Last dated change still July 15, 2025 (inauthentic content wording)."
   },
   {
-   "title": "YouTube Partner Program eligibility",
-   "url": "https://support.google.com/youtube/answer/72851",
-   "tier": "A",
+   "title": "Web search: YouTube Shorts policy Dec 2026",
+   "url": "",
+   "tier": "C",
    "result": "nothing new",
-   "why": "4,000 h / 10M Shorts views today; new terms Feb 1 2027, accept by Jan 31 (already tracked)"
+   "why": "Blogs repeat the Oct 1 originality recommendation (already in watch.json); no official December change found."
   },
   {
-   "title": "Reaction9 December 2026 YouTube updates",
-   "url": "https://reaction9.com/blog/en/youtube-updates-december-2026",
+   "title": "Web search: Shorts hook/retention data 2026",
+   "url": "",
    "tier": "C",
    "result": "rejected",
-   "why": "Mostly dated or undated, no December policy change"
+   "why": "Figures (50-60% leave in 3 s, 80% target) conflict and have no published method."
   },
   {
-   "title": "Web search: Shorts retention hooks",
-   "url": "https://www.opus.pro/blog/ideal-youtube-shorts-length-format-retention",
+   "title": "Web search: Claude Code subagent prompt practice",
+   "url": "",
    "tier": "C",
    "result": "rejected",
-   "why": "Marketing blogs, unsourced and contradicting benchmarks"
+   "why": "Generic blog advice we already follow (one job, tool allowlist, output schema)."
   },
   {
-   "title": "GitHub search: claude code subagents skills",
-   "url": "https://api.github.com/search/repositories?q=claude+code+subagents+skills",
-   "tier": "A",
+   "title": "GitHub searches: Claude Code subagents/skills, faceless Shorts, LLM eval, token cost",
+   "url": "https://api.github.com/search/repositories",
+   "tier": "B",
    "result": "nothing new",
-   "why": "Known big hubs (wshobson/agents); nothing fits a gap"
-  },
-  {
-   "title": "GitHub search: faceless Shorts automation",
-   "url": "https://api.github.com/search/repositories?q=youtube+shorts+faceless+video+automation",
-   "tier": "A",
-   "result": "rejected",
-   "why": "All tiny, mostly no licence; we have our own pipeline"
-  },
-  {
-   "title": "GitHub search: multi-agent orchestration",
-   "url": "https://api.github.com/search/repositories?q=multi-agent+orchestration+llm",
-   "tier": "A",
-   "result": "rejected",
-   "why": "Big frameworks (omnigent, CompanyOS); we run our own control plane"
-  },
-  {
-   "title": "GitHub search: token cost reduction",
-   "url": "https://api.github.com/search/repositories?q=llm+token+cost+reduction",
-   "tier": "A",
-   "result": "rejected",
-   "why": "glyphdown is PolyForm Noncommercial: off-limits"
+   "why": "No candidate; faceless-Shorts repos are tiny/unlicensed, eval repos are 0-1 stars, token tools duplicate our usage table."
   }
  ],
  "repo_watch": [],
