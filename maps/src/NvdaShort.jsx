@@ -908,3 +908,39 @@ export const NvdaPiece6 = ({lines = [], words = [], seconds = 122}) => {
     </AbsoluteFill>
   );
 };
+
+// v11 (Bassel 12-16 14:37): the spy line after the quote (NYT 10-29 / FT: U.S. intelligence suspected the woman of spying for China; China denies it),
+// a pause after "So why does one CEO matter so much?" (its own voice line, merged back into one line for the scenes), the last line with an exclamation.
+function N3s(p) {
+  const {t, at, fps} = p;
+  const s0 = at(3, 'News'), spy = at(3, 'spying');
+  const dim = ease(t, s0 - 0.1, 0.4);
+  return (
+    <AbsoluteFill>
+      <N3 {...p} />
+      {dim > 0.001 ? <AbsoluteFill style={{background: BG, opacity: 0.72 * dim}} /> : null}
+      <Pill t={t} a={s0} fps={fps} y={420} bg={WHITE} size={36}>NEWS REPORTS</Pill>
+      <Big t={t} a={at(3, 'affair')} fps={fps} y={520} size={96} color={WHITE}>THE AFFAIR WAS WITH</Big>
+      <Stamp t={t} a={spy - 0.1} fps={fps} text="SUSPECTED CHINESE SPY" y={700} size={78} />
+      <Pill t={t} a={spy + 0.5} fps={fps} y={930} bg={GREEN} size={30}>U.S. INTELLIGENCE · CHINA DENIES IT</Pill>
+    </AbsoluteFill>
+  );
+}
+const mergeLines = (lines, i) => (lines.length > i + 1 ? [...lines.slice(0, i), {...lines[i], t1: lines[i + 1].t1, text: lines[i].text + ' ' + lines[i + 1].text, words: [...(lines[i].words || []), ...(lines[i + 1].words || [])]}, ...lines.slice(i + 2)] : lines);
+export const NvdaPiece7 = ({lines = [], words = [], seconds = 130}) => {
+  const {fps} = useVideoConfig();
+  const t = useCurrentFrame() / fps;
+  const L = mergeLines(lines, 9);
+  const at = makeAt(L);
+  const T = (i) => (L[i] ? L[i].t0 : seconds);
+  const S = [O4, W1, N2, N3s, N4, N5,
+             (p) => <N6 {...p} clip="fs/huang-computex.mp4" cfrom={15.85} cdur={2.8} crop={1.3} credit={'Video: 눈쟁이 (Computex 2025) / Wikimedia Commons, CC BY 3.0'} />,
+             N7, N8b, V10, N10, V12, V12s, (p) => <V13 {...p} at={shiftAt(p.at, 1)} />, V14move];
+  const scenes = S.map((C, i) => [i ? T(i) : 0, i < S.length - 1 ? T(i + 1) : seconds + 1, C]);
+  return (
+    <AbsoluteFill style={{background: BG}}>
+      {scenes.map(([a, b, C], i) => (t >= a - 0.01 && t < b + XF ? <C key={i} t={t} at={at} fps={fps} a={a} b={b} /> : null))}
+      <AbsoluteFill style={{background: BG, opacity: interpolate(t, [seconds - 0.6, seconds], [0, 1], CL), pointerEvents: 'none'}} />
+    </AbsoluteFill>
+  );
+};
