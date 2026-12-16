@@ -51,7 +51,7 @@ function Shot({s, fps}) {
         <div style={{position: 'absolute', left: 0, top: H / 2 - 3, width: W, height: 6, background: '#fff', opacity: 0.85}} />
       </AbsoluteFill>);
   }
-  if (s.kind === 'anim') return <AbsoluteFill style={{opacity: fade}}>{s.anim === 'cyclones' ? <Cyclones s={s} fps={fps} /> : s.anim === 'year' ? <YearCard s={s} fps={fps} /> : s.anim === 'source' ? <SourceCard s={s} fps={fps} /> : <Equator s={s} fps={fps} />}</AbsoluteFill>;
+  if (s.kind === 'anim') return <AbsoluteFill style={{opacity: fade}}>{s.anim === 'cyclones' ? <Cyclones s={s} fps={fps} /> : s.anim === 'year' ? <YearCard s={s} fps={fps} /> : s.anim === 'source' ? <SourceCard s={s} fps={fps} /> : s.anim === 'island' ? <Island s={s} fps={fps} /> : <Equator s={s} fps={fps} />}</AbsoluteFill>;
   if (s.paper) return <AbsoluteFill style={{opacity: fade}}><Paper s={s} fps={fps} media={media} /></AbsoluteFill>;
   return (
     <AbsoluteFill style={{opacity: fade, background: '#000'}}>
@@ -336,6 +336,47 @@ function SourceCard({s, fps}) {
               <ellipse cx="50" cy="50" rx="48" ry="44" fill="none" stroke="#D7262E" strokeWidth="2.6" vectorEffect="non-scaling-stroke" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - d} /></svg></span>{post}</div>
         <div style={{marginTop: 30, fontFamily: 'Montserrat', fontWeight: 700, fontSize: 28, color: '#8A8578'}}>{s.outlet}</div>
       </div>
+    </AbsoluteFill>
+  );
+}
+
+// island (Bassel 12-16: "show an aerial view of the island and highlight the road"): a drawn island from OpenStreetMap paths
+// (props: coast, road, runway[], quarry[]), the camera easing in; cues: road (the ring road draws itself on), mined (the mined
+// interior fills in, hatched), runway; label / road_label / mined_label.
+function Island({s, fps}) {
+  const f = useCurrentFrame();
+  const c = s.cues || {};
+  const at = (k, d) => Math.round(((c[k] ?? d)) * fps);
+  const ease = {...clamp, easing: Easing.inOut(Easing.cubic)};
+  const k = interpolate(f, [0, Math.round(1.2 * fps)], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
+  const z = (s.z0 ?? 0.82) + ((s.z1 ?? 1.0) - (s.z0 ?? 0.82)) * interpolate(f, [0, Math.round((s.dur || 6) * fps)], [0, 1], clamp);
+  const rd = interpolate(f, [at('road', 1.0), at('road', 1.0) + Math.max(1, Math.round((s.road_s || 2.4) * fps))], [0, 1], ease);
+  const mn = interpolate(f, [at('mined', 99), at('mined', 99) + Math.round(0.9 * fps)], [0, 1], ease);
+  const rw = interpolate(f, [at('runway', 99), at('runway', 99) + 12], [0, 1], ease);
+  const lab = (t, x, y, o, col = '#fff', size = 56) => t ? <div style={{position: 'absolute', left: x - 500, width: 1000, top: y, textAlign: 'center', fontFamily: 'Montserrat', fontWeight: 900,
+      fontSize: size, color: col, letterSpacing: 2, textShadow: '0 4px 18px rgba(0,0,0,0.75)', opacity: o, transform: `translateY(${(1 - o) * 16}px)`}}>{t}</div> : null;
+  return (
+    <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 42%, #1B6E8C 0%, #0E4762 55%, #072638 100%)'}}>
+      <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0}}>
+        <defs>
+          <pattern id="hatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="16" height="16" fill="#9C9486" /><rect width="6" height="16" fill="#7D766A" /></pattern>
+          <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          <radialGradient id="reef" cx="50%" cy="50%" r="50%"><stop offset="80%" stopColor="#5FD0D6" stopOpacity="0" /><stop offset="100%" stopColor="#5FD0D6" stopOpacity="0.55" /></radialGradient>
+        </defs>
+        <g transform={`translate(540 ${s.cy ?? 820}) scale(${z * (0.92 + 0.08 * k)}) translate(-540 -800)`} opacity={k}>
+          <path d={s.coast} fill="none" stroke="#7FE3E8" strokeWidth={34} strokeOpacity={0.35} strokeLinejoin="round" />
+          <path d={s.coast} fill="#3E7D45" stroke="#F4E9C8" strokeWidth={7} strokeLinejoin="round" />
+          {/* the mined plateau: the whole interior inside the coastal strip (about 80% of the island), hatched grey */}
+          <g transform={`translate(${s.mx ?? 548} ${s.my ?? 792}) scale(${(s.ms ?? 0.78) * (0.9 + 0.1 * mn)}) translate(${-(s.mx ?? 570)} ${-(s.my ?? 785)})`} opacity={mn}>
+            <path d={s.coast} fill="url(#hatch)" stroke="#E8E2D2" strokeWidth={5} strokeDasharray="14 10" /></g>
+          {(s.runway || []).map((r, i) => <path key={i} d={r} fill="none" stroke="#D9D9D9" strokeWidth={16} strokeLinecap="butt" opacity={rw} />)}
+          <path d={s.road} fill="none" stroke="#FFD23F" strokeWidth={11} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1" strokeDashoffset={1 - rd} filter="url(#glow)" />
+        </g>
+      </svg>
+      {lab(s.label, 540, 300, k, '#fff', 64)}
+      {lab(s.road_label, 540, s.road_label_y ?? 170, interpolate(f, [at('road', 1.0) + 20, at('road', 1.0) + 32], [0, 1], clamp), '#FFD23F', 54)}
+      {lab(s.mined_label, 540, s.mined_label_y ?? 170, mn, '#E8E2D2', 54)}
+      <div style={{position: 'absolute', right: 40, bottom: 330, fontFamily: 'Montserrat', fontSize: 20, color: 'rgba(255,255,255,0.55)'}}>{s.credit}</div>
     </AbsoluteFill>
   );
 }
