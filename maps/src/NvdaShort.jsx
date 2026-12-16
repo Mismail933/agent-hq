@@ -723,3 +723,135 @@ export const NvdaPiece5 = ({lines = [], words = [], seconds = 122}) => {
     </AbsoluteFill>
   );
 };
+
+// ================= Opening tests (Bassel 12-16 00:13 + 00:38: "something to get attention ... the AI world cracking ... a captivating figure";
+// Michael's free voice; each clip = a hook line, then the 'resigned' line). Lines: 0 hook, 1 resigned. No screen shake, no "~".
+const GLOBE_R = 330, GX = 540, GY = 700;
+function globePts(n, t, spin = 0.25) {   // points on a sphere (fibonacci), turning
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (2 * (i + 0.5)) / n, r = Math.sqrt(1 - y * y), th = i * 2.399963 + t * spin;
+    out.push({x: Math.cos(th) * r, y, z: Math.sin(th) * r, i});
+  }
+  return out;
+}
+function AIGlobe({t, crack = 0, split = 0, dark = 0, s = 1, cx = GX, cy = GY}) {
+  const pts = globePts(260, t);
+  const R = GLOBE_R * s;
+  const proj = pts.map((p) => ({...p, X: cx + p.x * R, Y: cy - p.y * R}));
+  const front = proj.filter((p) => p.z > -0.15);
+  const links = [];
+  for (let i = 0; i < front.length; i++) for (let j = i + 1; j < front.length && links.length < 420; j++) {
+    const a = front[i], b = front[j], d = Math.hypot(a.X - b.X, a.Y - b.Y);
+    if (d < 62 * s && rnd(a.i * 7 + b.i) < 0.55) links.push([a, b]);
+  }
+  // the crack: a jagged line from the top-left of the globe to the bottom-right, drawn on with `crack` (0..1)
+  const CR = [[-0.55, -0.85], [-0.38, -0.5], [-0.46, -0.28], [-0.18, -0.05], [-0.24, 0.16], [0.05, 0.3], [0.0, 0.52], [0.28, 0.66], [0.42, 0.9]];
+  const crackPts = CR.map(([u, v]) => [cx + u * R, cy + v * R]);
+  const nSeg = (crackPts.length - 1) * crack;
+  const shown = [];
+  for (let k = 0; k <= Math.floor(nSeg) && k < crackPts.length; k++) shown.push(crackPts[k]);
+  if (crack > 0 && nSeg % 1 > 0 && Math.floor(nSeg) + 1 < crackPts.length) {
+    const a = crackPts[Math.floor(nSeg)], b = crackPts[Math.floor(nSeg) + 1], f = nSeg % 1;
+    shown.push([lerp(a[0], b[0], f), lerp(a[1], b[1], f)]);
+  }
+  const side = (X, Y) => {   // which side of the crack line (approximated by the line from its first to last point)
+    const [x1, y1] = crackPts[0], [x2, y2] = crackPts[crackPts.length - 1];
+    return (x2 - x1) * (Y - y1) - (y2 - y1) * (X - x1) > 0 ? 1 : -1;
+  };
+  const off = (X, Y) => { const sd = side(X, Y); return [sd * split * 60, -sd * split * 26]; };
+  const col = (p) => (dark > 0 && rnd(p.i * 3.1) < dark ? '#3A1418' : (p.z > 0.4 ? LIME : GREEN));
+  return (
+    <svg width={W} height={H} style={{position: 'absolute'}}>
+      <defs>
+        <radialGradient id="aiglow" cx="50%" cy="50%" r="50%"><stop offset="0.55" stopColor={GREEN} stopOpacity={0.22 * (1 - dark)} /><stop offset="1" stopColor={GREEN} stopOpacity={0} /></radialGradient>
+        <radialGradient id="aicore" cx="45%" cy="40%" r="60%"><stop offset="0" stopColor="#1C3412" /><stop offset="1" stopColor="#05070A" /></radialGradient>
+      </defs>
+      <circle cx={cx} cy={cy} r={R * 1.45} fill="url(#aiglow)" />
+      <circle cx={cx} cy={cy} r={R} fill="url(#aicore)" stroke={GREEN} strokeOpacity={0.5} strokeWidth={3} />
+      {links.map(([a, b], k) => { const [ox, oy] = off((a.X + b.X) / 2, (a.Y + b.Y) / 2);
+        const pulse = 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(t * 3 + k));
+        return <line key={k} x1={a.X + ox} y1={a.Y + oy} x2={b.X + ox} y2={b.Y + oy} stroke={dark > 0 && rnd(k * 1.7) < dark ? '#3A1418' : GREEN} strokeWidth={1.6} opacity={pulse * (0.4 + 0.6 * Math.max(a.z, 0))} />; })}
+      {front.map((p) => { const [ox, oy] = off(p.X, p.Y); return <circle key={p.i} cx={p.X + ox} cy={p.Y + oy} r={2.5 + 3 * Math.max(0, p.z)} fill={col(p)} style={{filter: `drop-shadow(0 0 6px ${col(p)})`}} />; })}
+      {shown.length > 1 ? (
+        <g>
+          <polyline points={shown.map((q) => q.join(',')).join(' ')} fill="none" stroke="#FFFFFF" strokeWidth={6 + split * 18} strokeLinejoin="round" style={{filter: `drop-shadow(0 0 14px ${RED}) drop-shadow(0 0 30px ${RED})`}} />
+          <polyline points={shown.map((q) => q.join(',')).join(' ')} fill="none" stroke={RED} strokeWidth={2 + split * 8} strokeLinejoin="round" />
+        </g>
+      ) : null}
+    </svg>
+  );
+}
+// 1) the crack: "What incident cracked the AI world?"
+function O1({t, at, fps, a, b}) {
+  const what = at(0, 'what'), cr = at(0, 'cracked'), ai = at(0, 'AI');
+  const crack = ease(t, cr - 0.15, 0.9, Easing.inOut(Easing.cubic)), split = ease(t, cr + 0.6, 1.4, Easing.out(Easing.cubic));
+  const z = 1 + 0.06 * clamp01(t / 4);
+  return (
+    <AbsoluteFill style={{background: BG}}>
+      <Board t={t} glow={0.25} />
+      <AbsoluteFill style={{transform: `scale(${z})`, transformOrigin: '50% 42%'}}><AIGlobe t={t} crack={crack} split={split} dark={0.5 * split} cy={800} s={0.9} /></AbsoluteFill>
+      <Big t={t} a={Math.max(0.05, what - 0.05)} fps={fps} y={110} size={100} color={WHITE}>WHAT INCIDENT</Big>
+      <Big t={t} a={cr} fps={fps} y={225} size={140} color={RED} glow={RED}>CRACKED</Big>
+      <Big t={t} a={ai} fps={fps} y={375} size={86} color={LIME}>THE AI WORLD?</Big>
+    </AbsoluteFill>
+  );
+}
+// 2) one big number: Nvidia's stock fell as much as 14% in one day (Nov 12, CNBC); counted on the word, a plunging line
+function O2({t, at, fps, a, b}) {
+  const n = at(0, 'fourteen'), day = at(0, 'day'), what = at(0, 'what');
+  const p = ease(t, n - 0.1, 1.1, Easing.out(Easing.cubic));
+  const pts = Array.from({length: 40}, (_, i) => { const u = i / 39; const drop = u < 0.55 ? 0 : (u - 0.55) / 0.45; return [90 + u * 900, 420 + 40 * Math.sin(i * 1.3) * 0.3 + (u < 0.55 ? -12 * Math.sin(i) : drop * 420)]; });
+  const shownN = Math.max(2, Math.round(lerp(18, 40, p)));
+  const lineK = ease(t, 0.05, 0.5);
+  return (
+    <AbsoluteFill style={{background: BG}}>
+      <Board t={t} glow={0.25} />
+      <svg width={W} height={H} style={{position: 'absolute', opacity: lineK}}>
+        <polyline points={pts.slice(0, shownN).map((q) => q.join(',')).join(' ')} fill="none" stroke={p > 0.05 ? RED : GREEN} strokeWidth={10} strokeLinejoin="round" style={{filter: `drop-shadow(0 0 16px ${p > 0.05 ? RED : GREEN})`}} />
+        <circle cx={pts[shownN - 1][0]} cy={pts[shownN - 1][1]} r={16} fill={WHITE} />
+      </svg>
+      <Pill t={t} a={0.05} fps={fps} y={300} bg={GREEN} size={40}>NVIDIA STOCK</Pill>
+      {t >= n - 0.1 ? <div style={{position: 'absolute', left: 0, right: 0, top: 790, textAlign: 'center', fontFamily: BIG, fontSize: 250, color: RED, WebkitTextStroke: `14px ${INK}`, paintOrder: 'stroke fill',
+        textShadow: `0 0 40px ${RED}, 0 0 90px ${RED}88`, transform: `scale(${0.75 + 0.25 * pop(t, n - 0.1, fps, heavy)})`}}>-{Math.round(lerp(0, 14, p))}%</div> : null}
+      <Big t={t} a={day - 0.1} fps={fps} y={1060} size={74} color={WHITE} glow={RED}>IN ONE DAY</Big>
+      <Big t={t} a={what} fps={fps} y={110} size={92} color={LIME}>WHAT HAPPENED?</Big>
+    </AbsoluteFill>
+  );
+}
+// 3) the zoom out: one chip -> a wall of chips -> server rows -> the glowing AI world, which starts to go dark: "The day the AI world started to fall apart."
+function O3({t, at, fps, a, b}) {
+  const ai = at(0, 'AI'), fall = at(0, 'fall');
+  const z = Math.exp(lerp(Math.log(3.2), Math.log(0.16), ease(t, 0.05, 1.7, Easing.inOut(Easing.cubic))));   // camera pull-back
+  const globeK = ease(t, 1.35, 0.5);
+  const dark = ease(t, Math.max(fall - 0.1, 1.9), 1.2);
+  return (
+    <AbsoluteFill style={{background: BG}}>
+      <Board t={t} glow={0.2} />
+      <svg width={W} height={H} style={{position: 'absolute', opacity: 1 - globeK}}>
+        <g transform={`translate(${GX},650) scale(${z})`}>
+          {Array.from({length: 49}, (_, i) => { const r = Math.floor(i / 7) - 3, c = (i % 7) - 3; return <Chip key={i} cx={c * 520} cy={r * 520} s={1} t={t} lit={0.5} />; })}
+          {Array.from({length: 24}, (_, i) => { const side = i % 2 ? 1 : -1, k = Math.floor(i / 2); return <Server key={'s' + i} x={side * 2000 - (side < 0 ? 1600 : 0)} y={-2200 + k * 380} w={1600} h={300} t={t} />; })}
+        </g>
+      </svg>
+      <AbsoluteFill style={{opacity: globeK, transform: `scale(${0.6 + 0.4 * globeK})`, transformOrigin: '50% 34%'}}><AIGlobe t={t} dark={0.85 * dark} cy={650} s={0.85} /></AbsoluteFill>
+      <Big t={t} a={Math.max(0.05, ai - 0.6)} fps={fps} y={110} size={92} color={WHITE}>THE DAY THE<br />AI WORLD</Big>
+      <Big t={t} a={fall - 0.05} fps={fps} y={945} size={96} color={RED} glow={RED}>STARTED TO<br />FALL APART</Big>
+    </AbsoluteFill>
+  );
+}
+const openPiece = (O) => ({lines = [], words = [], seconds = 10}) => {
+  const {fps} = useVideoConfig();
+  const t = useCurrentFrame() / fps;
+  const at = makeAt(lines);
+  const T = (i) => (lines[i] ? lines[i].t0 : seconds);
+  const S = [O, W1];
+  const scenes = S.map((C, i) => [i ? T(i) : 0, i < S.length - 1 ? T(i + 1) : seconds + 1, C]);
+  return (
+    <AbsoluteFill style={{background: BG}}>
+      {scenes.map(([a, b, C], i) => (t >= a - 0.01 && t < b + XF ? <C key={i} t={t} at={at} fps={fps} a={a} b={b} /> : null))}
+      <AbsoluteFill style={{background: BG, opacity: interpolate(t, [seconds - 0.5, seconds], [0, 1], CL), pointerEvents: 'none'}} />
+    </AbsoluteFill>
+  );
+};
+export const NvdaOpen1 = openPiece(O1), NvdaOpen2 = openPiece(O2), NvdaOpen3 = openPiece(O3);
