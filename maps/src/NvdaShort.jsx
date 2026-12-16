@@ -918,11 +918,11 @@ function N3s(p) {
   return (
     <AbsoluteFill>
       <N3 {...p} />
-      {dim > 0.001 ? <AbsoluteFill style={{background: BG, opacity: 0.72 * dim}} /> : null}
-      <Pill t={t} a={s0} fps={fps} y={420} bg={WHITE} size={36}>NEWS REPORTS</Pill>
-      <Big t={t} a={at(3, 'affair')} fps={fps} y={520} size={96} color={WHITE}>THE AFFAIR WAS WITH</Big>
-      <Stamp t={t} a={spy - 0.1} fps={fps} text="SUSPECTED CHINESE SPY" y={700} size={78} />
-      <Pill t={t} a={spy + 0.5} fps={fps} y={930} bg={GREEN} size={30}>U.S. INTELLIGENCE · CHINA DENIES IT</Pill>
+      {dim > 0.001 ? <AbsoluteFill style={{background: BG, opacity: 0.86 * dim}} /> : null}
+      <Pill t={t} a={s0} fps={fps} y={400} bg={WHITE} size={36}>NEWS REPORTS</Pill>
+      <Big t={t} a={at(3, 'affair')} fps={fps} y={500} size={70} color={WHITE}>THE AFFAIR WAS WITH</Big>
+      <Stamp t={t} a={spy - 0.1} fps={fps} text="SUSPECTED CHINESE SPY" y={720} size={62} />
+      <Pill t={t} a={spy + 0.5} fps={fps} y={1010} bg={GREEN} size={30}>U.S. INTELLIGENCE · CHINA DENIES IT</Pill>
     </AbsoluteFill>
   );
 }
