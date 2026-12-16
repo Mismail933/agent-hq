@@ -1,0 +1,146 @@
+{
+ "date": "2026-12-16",
+ "focus": "reliability",
+ "note": "No idea today. One thing looked possible (a retry when a worker's structured answer comes back empty) but its only evidence is one closed GitHub issue whose author blamed their own schema, so it is not worth your time. This run was a bit short (10 searches, 11 pages); read 'nothing new' as 'nothing obvious'.",
+ "research": {
+  "searches": 10,
+  "pages_read": 11,
+  "minutes": 20,
+  "questions": [
+   "Did Claude Code 2.1.348 or the API notes change anything about claude -p --json-schema, sessions or permissions that our workers rely on?",
+   "Do our workers (workers.run) handle an empty or failed structured answer, and is there a known failure pattern that would justify an automatic retry?",
+   "Do the new async tools or advisor tool (Dec 2026) apply to any of our API fallback paths in llm.py?"
+  ],
+  "gaps": [
+   "No data on how often our own workers hit 'Claude Code finished without the structured answer' (hq.db usage table is not in the cloud checkout), so a retry idea cannot be sized.",
+   "Changelog page is 1.6 MB; I read only the top four versions (2.1.345-2.1.348).",
+   "Advisor tool page: last 13 KB (compatibility for Sonnet 4.6 / Haiku 4.5) not read; irrelevant to us.",
+   "No official YouTube page dated December 2026 other than the YPP help page; policy claims in blogs are grade C."
+  ]
+ },
+ "new_today": [
+  "Claude Code 2.1.348: -p with CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP restores a damaged ~/.claude.json; failed managed hooks now warn on stderr; auto memory MEMORY.md no longer treated as strict rules. Nothing we need.",
+  "Claude Code 2.1.346-2.1.347: claude -p exits 1 when a skill/command can't build its prompt; commands with timeout over 10 min no longer cut in -p; Bash allow rules like Bash(rm *) no longer cover xargs. We pass explicit --allowedTools, so no change.",
+  "API 2026-12-09: async tools (tool_result status 'running') on the Messages API; Batch API rejects them. We do not use the API for long tools.",
+  "API 2026-12-10/16: tracing spans for batches and for advisor-tool calls. Nothing for us.",
+  "Anthropic news 12-15: two safety/policy posts, no model or product change. Latest model still Fable 5.2 (11-09).",
+  "Telegram Bot API 10.5 (per secondary sources, Dec 2026): getMe returns BotFullInfo, bot flags moved. phone.py uses getMe only for pairing; worth a glance by the Builder if the bot ever breaks, not an idea.",
+  "Remotion 5.0 still unreleased; migration page says contractors will count toward team size and company licences bind to new terms. We pin 4.0.250."
+ ],
+ "checked": [
+  {
+   "title": "Claude Code CHANGELOG (2.1.345-2.1.348)",
+   "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "-p fixes are all minor; none touches --json-schema or our flags"
+  },
+  {
+   "title": "Anthropic news",
+   "url": "https://www.anthropic.com/news",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "no model or product change since Fable 5.2"
+  },
+  {
+   "title": "Claude Platform release notes",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "async tools, tracing, deprecations of Sonnet 4.5 / Opus 4.5; we use 5.x models"
+  },
+  {
+   "title": "Advisor tool docs",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool",
+   "tier": "A",
+   "result": "rejected",
+   "why": "Beta, API only, not in Claude Code; Sonnet 5.5 executor can only use encrypted advisors; our API path is a rare fallback"
+  },
+  {
+   "title": "Async tools docs (via search)",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools",
+   "tier": "A",
+   "result": "rejected",
+   "why": "I saw it only in search results, did not open it; our workers run through claude -p, not the Messages API"
+  },
+  {
+   "title": "Claude Code prompt caching doc",
+   "url": "https://code.claude.com/docs/en/prompt-caching",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "-p main conversation = 1 h TTL on subscription within plan; already in watch.json"
+  },
+  {
+   "title": "YouTube Partner Program help page",
+   "url": "https://support.google.com/youtube/answer/72851",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Today 1,000 subs + 4,000 h or 10M Shorts views/90 days; updated YPP terms from 2027-02-01, accept by 2027-01-31"
+  },
+  {
+   "title": "GitHub: claude code subagents skills (30 d)",
+   "url": "https://api.github.com/search/repositories?q=claude+code+subagents+skills+pushed:%3E2026-11-16&sort=stars&order=desc",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Mostly big skill/agent collections (wshobson/agents already watched); nothing for headless workers"
+  },
+  {
+   "title": "GitHub: youtube shorts faceless automation (30 d)",
+   "url": "https://api.github.com/search/repositories?q=youtube+shorts+automation+faceless+pushed:%3E2026-11-16&sort=stars&order=desc",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "All tiny (under 70 stars) or no licence"
+  },
+  {
+   "title": "GitHub: LLM token cost reduction (30 d)",
+   "url": "https://api.github.com/search/repositories?q=llm+token+cost+reduction+prompt+caching+pushed:%3E2026-11-16&sort=stars&order=desc",
+   "tier": "A",
+   "result": "rejected",
+   "why": "Only glyphdown, PolyForm Noncommercial (already skipped)"
+  },
+  {
+   "title": "sasharun/awesome-faceless",
+   "url": "https://github.com/sasharun/awesome-faceless",
+   "tier": "B",
+   "result": "nothing new",
+   "why": "CC0 link list; no pipeline that beats ours; some listed projects have no licence"
+  },
+  {
+   "title": "anthropics/claude-code issue 23265 (--json-schema first call fails)",
+   "url": "https://github.com/anthropics/claude-code/issues/23265",
+   "tier": "B",
+   "result": "rejected",
+   "why": "Feb 2026, versions 2.1.30-31, closed by the reporter who blamed their own schemas; no maintainer reply, no later confirmations"
+  },
+  {
+   "title": "Remotion 5.0 migration",
+   "url": "https://www.remotion.dev/docs/5-0-migration",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Seen via search only; still unreleased"
+  },
+  {
+   "title": "ElevenLabs API price (aggregators)",
+   "url": "https://aliteq.com/elevenlabs-pricing",
+   "tier": "C",
+   "result": "nothing new",
+   "why": "v3 at $0.08 per 1,000 characters per secondary sites; not verified on elevenlabs.io"
+  },
+  {
+   "title": "Wikimedia API rate limits",
+   "url": "https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Seen via search; matches what the Builder already does (descriptive user agent, 40 s spacing)"
+  },
+  {
+   "title": "Claude Code routines limits (blogs)",
+   "url": "https://www.coaleypeak.co.uk/news/claude-code-routines-explained",
+   "tier": "C",
+   "result": "nothing new",
+   "why": "Blogs disagree on daily vs hourly caps; Richard runs once a day so it cannot matter"
+  }
+ ],
+ "repo_watch": [],
+ "ideas": []
+}

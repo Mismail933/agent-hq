@@ -2,23 +2,23 @@
  "sources": {
   "claude-code-changelog": {
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
-   "last_seen": "2.1.347",
-   "checked": "2026-12-15"
+   "last_seen": "2.1.348",
+   "checked": "2026-12-16"
   },
   "api-release-notes": {
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
-   "last_seen": "2026-12-14 Plugins API GA; 12-11 Compliance API project delete",
-   "checked": "2026-12-15"
+   "last_seen": "2026-12-16 advisor tracing; 12-10 batch spans; 12-09 async tools on Messages API",
+   "checked": "2026-12-16"
   },
   "anthropic-news": {
    "url": "https://www.anthropic.com/news",
-   "last_seen": "2026-12-10 risk report update; no new model since Fable 5.2 (11-09)",
-   "checked": "2026-12-15"
+   "last_seen": "2026-12-15 two policy/safety posts; no new model since Fable 5.2 (11-09)",
+   "checked": "2026-12-16"
   },
   "youtube-ypp-help": {
    "url": "https://support.google.com/youtube/answer/72851",
-   "last_seen": "4,000 h / 10M today; 2FA required; terms by 2027-01-31",
-   "checked": "2026-12-14",
+   "last_seen": "4,000 h / 10M Shorts views per 90 d today; updated terms from 2027-02-01, accept by 2027-01-31",
+   "checked": "2026-12-16",
    "note": "Aug 2026 reports: new-creator bar 8,000 h or 20M Shorts views from Feb 2027 (press only, B/C)"
   },
   "claude-code-prompt-caching-docs": {
@@ -54,7 +54,7 @@
   "remotion-5-migration": {
    "url": "https://remotion.dev/docs/5-0-migration",
    "last_seen": "5.0 not released; contractors will count toward team size; we pin 4.0.250",
-   "checked": "2026-12-12"
+   "checked": "2026-12-16"
   },
   "claude-code-errors": {
    "url": "https://code.claude.com/docs/en/errors",
@@ -145,6 +145,11 @@
    "url": "https://blog.youtube/news-and-events/youtube-partner-program-updates-2027-new-opportunities-earn/",
    "last_seen": "1 Feb 2027: 10M Shorts views/90d for Shorts revenue; new applicants 8,000 h or 20M; 55/45 split",
    "checked": "2026-12-01"
+  },
+  "advisor-tool": {
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool",
+   "last_seen": "beta, API only, not Claude Code",
+   "checked": "2026-12-16"
   }
  },
  "repos": {
