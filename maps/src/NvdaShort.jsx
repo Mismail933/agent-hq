@@ -911,16 +911,16 @@ export const NvdaPiece6 = ({lines = [], words = [], seconds = 122}) => {
 
 // v11 (Bassel 12-16 14:37): the spy line after the quote (NYT 10-29 / FT: U.S. intelligence suspected the woman of spying for China; China denies it),
 // a pause after "So why does one CEO matter so much?" (its own voice line, merged back into one line for the scenes), the last line with an exclamation.
-function N3s(p) {
+function N4s(p) {
   const {t, at, fps} = p;
-  const s0 = at(3, 'News'), spy = at(3, 'spying');
+  const s0 = at(4, 'Those'), spy = at(4, 'spying');
   const dim = ease(t, s0 - 0.1, 0.4);
   return (
     <AbsoluteFill>
-      <N3 {...p} />
+      <N4 {...p} />
       {dim > 0.001 ? <AbsoluteFill style={{background: BG, opacity: 0.86 * dim}} /> : null}
       <Pill t={t} a={s0} fps={fps} y={400} bg={WHITE} size={36}>NEWS REPORTS</Pill>
-      <Big t={t} a={at(3, 'affair')} fps={fps} y={500} size={70} color={WHITE}>THE AFFAIR WAS WITH</Big>
+      <Big t={t} a={at(4, 'affair')} fps={fps} y={500} size={70} color={WHITE}>THE AFFAIR WAS WITH</Big>
       <Stamp t={t} a={spy - 0.1} fps={fps} text={<div style={{textAlign: 'center', lineHeight: 1.05}}>SUSPECTED<br />CHINESE SPY</div>} y={640} size={86} rot={-6} />
       <Pill t={t} a={spy + 0.5} fps={fps} y={1010} bg={GREEN} size={30}>U.S. INTELLIGENCE · CHINA DENIES IT</Pill>
     </AbsoluteFill>
@@ -933,7 +933,7 @@ export const NvdaPiece7 = ({lines = [], words = [], seconds = 130}) => {
   const L = mergeLines(lines, 9);
   const at = makeAt(L);
   const T = (i) => (L[i] ? L[i].t0 : seconds);
-  const S = [O4, W1, N2, N3s, N4, N5,
+  const S = [O4, W1, N2, N3, N4s, N5,
              (p) => <N6 {...p} clip="fs/huang-computex.mp4" cfrom={15.85} cdur={2.8} crop={1.3} credit={'Video: 눈쟁이 (Computex 2025) / Wikimedia Commons, CC BY 3.0'} />,
              N7, N8b, V10, N10, V12, V12s, (p) => <V13 {...p} at={shiftAt(p.at, 1)} />, V14move];
   const scenes = S.map((C, i) => [i ? T(i) : 0, i < S.length - 1 ? T(i + 1) : seconds + 1, C]);
