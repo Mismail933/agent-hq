@@ -890,3 +890,21 @@ const openPiece = (O) => ({lines = [], words = [], seconds = 10}) => {
   );
 };
 export const NvdaOpen1 = openPiece(O1), NvdaOpen2 = openPiece(O2), NvdaOpen3 = openPiece(O3), NvdaOpen4 = openPiece(O4);
+
+// v10 (Bassel 12-16 14:06 "Perfect add it to the video"): v9 with opening test 4 (O4) in place of W0; everything after it unchanged.
+export const NvdaPiece6 = ({lines = [], words = [], seconds = 122}) => {
+  const {fps} = useVideoConfig();
+  const t = useCurrentFrame() / fps;
+  const at = makeAt(lines);
+  const T = (i) => (lines[i] ? lines[i].t0 : seconds);
+  const S = [O4, W1, N2, N3, N4, N5,
+             (p) => <N6 {...p} clip="fs/huang-computex.mp4" cfrom={15.85} cdur={2.8} crop={1.3} credit={'Video: 눈쟁이 (Computex 2025) / Wikimedia Commons, CC BY 3.0'} />,
+             N7, N8b, V10, N10, V12, V12s, (p) => <V13 {...p} at={shiftAt(p.at, 1)} />, V14move];
+  const scenes = S.map((C, i) => [i ? T(i) : 0, i < S.length - 1 ? T(i + 1) : seconds + 1, C]);
+  return (
+    <AbsoluteFill style={{background: BG}}>
+      {scenes.map(([a, b, C], i) => (t >= a - 0.01 && t < b + XF ? <C key={i} t={t} at={at} fps={fps} a={a} b={b} /> : null))}
+      <AbsoluteFill style={{background: BG, opacity: interpolate(t, [seconds - 0.6, seconds], [0, 1], CL), pointerEvents: 'none'}} />
+    </AbsoluteFill>
+  );
+};
