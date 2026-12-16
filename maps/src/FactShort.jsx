@@ -51,7 +51,8 @@ function Shot({s, fps}) {
         <div style={{position: 'absolute', left: 0, top: H / 2 - 3, width: W, height: 6, background: '#fff', opacity: 0.85}} />
       </AbsoluteFill>);
   }
-  if (s.kind === 'anim') return <AbsoluteFill style={{opacity: fade}}>{s.anim === 'cyclones' ? <Cyclones s={s} fps={fps} /> : <Equator s={s} fps={fps} />}</AbsoluteFill>;
+  if (s.kind === 'anim') return <AbsoluteFill style={{opacity: fade}}>{s.anim === 'cyclones' ? <Cyclones s={s} fps={fps} /> : s.anim === 'year' ? <YearCard s={s} fps={fps} /> : s.anim === 'source' ? <SourceCard s={s} fps={fps} /> : <Equator s={s} fps={fps} />}</AbsoluteFill>;
+  if (s.paper) return <AbsoluteFill style={{opacity: fade}}><Paper s={s} fps={fps} media={media} /></AbsoluteFill>;
   return (
     <AbsoluteFill style={{opacity: fade, background: '#000'}}>
       {s.fit ? <>
@@ -62,6 +63,7 @@ function Shot({s, fps}) {
       </> : media(style)}
       {/* a soft dark band top and bottom so the words always read */}
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)'}} />
+      <Marks s={s} fps={fps} z={s.fit ? 1 : z} />
       {s.ai || s.tag ? (
         <div style={{position: 'absolute', left: 44, top: 150, padding: '8px 16px', borderRadius: 10, background: 'rgba(0,0,0,0.55)',
                      fontFamily: 'Montserrat', fontWeight: 700, fontSize: 26, color: '#F2F2F2', letterSpacing: 1,
@@ -218,3 +220,122 @@ export const FactShort = ({shots = [], pops = [], words = [], hook = null, credi
     </AbsoluteFill>
   );
 };
+
+// --- Bassel 12-16 (La Minute Geographie's Nauru Short as the reference): map pins, outlines, a paper collage, a year card, a source card.
+const SERIF = "'Playfair Display', Georgia, 'Times New Roman', serif";
+const HAND = "'Caveat', 'Segoe Print', 'Comic Sans MS', cursive";
+// pin {x, y (% of the frame), label, at (s into the shot)}, arrow: true; outline {cx, cy, rx, ry (%), label, at}; label {text, at, y} = a serif word
+function Marks({s, fps, z}) {
+  const f = useCurrentFrame();
+  const fx = (s.fx ?? 50) / 100, fy = (s.fy ?? 50) / 100;
+  // a point at (x%, y%) of the frame moves with the zoom about the focus
+  const P = (x, y) => [W * (fx + (x / 100 - fx) * z), H * (fy + (y / 100 - fy) * z)];
+  const out = [];
+  if (s.pin) {
+    const k = spring({frame: f - Math.round((s.pin.at || 0.3) * fps), fps, config: {damping: 9, stiffness: 200, mass: 0.5}});
+    const [x, y] = P(s.pin.x, s.pin.y);
+    const pulse = 1 + 0.25 * Math.abs(Math.sin(f / 8));
+    out.push(<div key="pin" style={{position: 'absolute', left: x - 20, top: y - 20, width: 40, height: 40, borderRadius: 20, background: '#E8202A', border: '5px solid #fff',
+      boxShadow: `0 0 0 ${10 * pulse}px rgba(232,32,42,0.28)`, transform: `scale(${k})`}} />);
+    if (s.pin.label) out.push(<div key="pl" style={{position: 'absolute', left: x - 300, width: 600, top: y - 120, textAlign: 'center', fontFamily: 'Montserrat', fontWeight: 900,
+      fontSize: 58, color: '#fff', textShadow: '0 4px 18px rgba(0,0,0,0.85)', opacity: Math.min(1, k * 1.4), transform: `translateY(${(1 - k) * 20}px)`}}>{s.pin.label}</div>);
+    if (s.pin.arrow) out.push(<svg key="pa" width={W} height={H} style={{position: 'absolute', left: 0, top: 0, opacity: Math.min(1, k)}}>
+      <path d={`M ${x - 150} ${y + 150} L ${x - 34} ${y + 34}`} stroke="#fff" strokeWidth={12} strokeLinecap="round" />
+      <path d={`M ${x - 34} ${y + 34} l -8 46 M ${x - 34} ${y + 34} l -46 8`} stroke="#fff" strokeWidth={12} strokeLinecap="round" /></svg>);
+  }
+  if (s.outline) {
+    const o = s.outline, at = Math.round((o.at || 0.4) * fps);
+    const d = interpolate(f, [at, at + Math.round(1.1 * fps)], [0, 1], {...clamp, easing: Easing.inOut(Easing.cubic)});
+    const [cx, cy] = P(o.cx, o.cy), rx = W * o.rx / 100 * z, ry = H * o.ry / 100 * z;
+    const L = Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)));
+    out.push(<svg key="ol" width={W} height={H} style={{position: 'absolute', left: 0, top: 0}}>
+      <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="none" stroke="#fff" strokeWidth={9} strokeDasharray={L} strokeDashoffset={L * (1 - d)} transform={`rotate(${o.rot || 0} ${cx} ${cy})`} style={{filter: 'drop-shadow(0 0 8px rgba(0,0,0,0.7))'}} /></svg>);
+    if (o.label) out.push(<div key="olt" style={{position: 'absolute', left: cx - rx - 20, top: cy - ry - 90, fontFamily: HAND, fontWeight: 700, fontSize: 76, color: '#fff',
+      textShadow: '0 3px 14px rgba(0,0,0,0.9)', opacity: interpolate(f, [at + 15, at + 25], [0, 1], clamp)}}>{o.label}</div>);
+  }
+  if (s.label) {
+    const at = Math.round((s.label.at || 0.3) * fps);
+    const k = interpolate(f, [at, at + 12], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
+    out.push(<div key="lb" style={{position: 'absolute', left: 0, right: 0, top: s.label.y ?? 980, textAlign: 'center', fontFamily: SERIF, fontSize: s.label.size || 92,
+      letterSpacing: 14, color: '#fff', textShadow: '0 4px 22px rgba(0,0,0,0.8)', opacity: k, transform: `translateY(${(1 - k) * 18}px)`}}>{s.label.text}</div>);
+  }
+  return <>{out}</>;
+}
+// paper {label, sub}: the photo as an old print with torn edges, pinned on cream paper, a handwritten label and a red underline drawn on
+function Paper({s, fps, media}) {
+  const f = useCurrentFrame();
+  const k = spring({frame: f, fps, config: {damping: 13, stiffness: 120}});
+  const drift = interpolate(f, [0, 6 * fps], [0, 1], clamp);
+  const pw = 860, ph = Math.round(pw / (s.aspect || 1.35));
+  const torn = 'polygon(' + Array.from({length: 40}, (_, i) => {
+    const side = Math.floor(i / 10), t = (i % 10) / 10, j = ((i * 37) % 7) * 0.45;
+    return side === 0 ? `${t * 100}% ${j}%` : side === 1 ? `${100 - j}% ${t * 100}%` : side === 2 ? `${100 - t * 100}% ${100 - j}%` : `${j}% ${100 - t * 100}%`;
+  }).join(',') + ')';
+  const lab = s.paper.label || '', at = Math.round((s.paper.at || 0.5) * fps);
+  const u = interpolate(f, [at + 8, at + 22], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
+  return (
+    <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 40%, #EFE6D2 0%, #D9CCB0 70%, #C4B591 100%)'}}>
+      <AbsoluteFill style={{opacity: 0.18, background: 'repeating-linear-gradient(17deg, rgba(90,70,40,0.25) 0 2px, transparent 2px 7px)'}} />
+      {s.paper.top ? <div style={{position: 'absolute', left: 0, right: 0, top: 300, textAlign: 'center', fontFamily: SERIF, fontSize: 34, letterSpacing: 6, color: '#6B5B43'}}>{s.paper.top}</div> : null}
+      <div style={{position: 'absolute', left: (W - pw) / 2, top: 560 - 30 * drift, width: pw, height: ph, clipPath: torn, overflow: 'hidden',
+                   transform: `rotate(${-2.5 + 1.5 * drift}deg) scale(${0.85 + 0.15 * k})`, filter: 'grayscale(1) contrast(1.1) sepia(0.25)', boxShadow: '0 16px 40px rgba(0,0,0,0.35)'}}>
+        {media({position: 'absolute', width: pw, height: ph, objectFit: 'cover', objectPosition: `${s.fx ?? 50}% ${s.fy ?? 50}%`, transform: `scale(${1.05 + 0.08 * drift})`})}
+      </div>
+      {lab ? <div style={{position: 'absolute', left: 0, right: 0, top: 440 - 30 * drift, textAlign: 'center'}}>
+        <span style={{display: 'inline-block', padding: '6px 26px', background: '#F7F1E3', border: '3px solid #3B2F22', fontFamily: SERIF, fontWeight: 700, fontSize: 52, color: '#2A2118',
+                      transform: `rotate(-3deg) scale(${interpolate(f, [at, at + 8], [0.6, 1], clamp)})`, opacity: interpolate(f, [at, at + 6], [0, 1], clamp)}}>{lab}</span></div> : null}
+      {lab ? <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0}}>
+        <path d={`M ${W / 2 - 230} ${560 + ph + 40 - 30 * drift} q 230 -26 460 4`} fill="none" stroke="#C8102E" strokeWidth={10} strokeLinecap="round" strokeDasharray={480} strokeDashoffset={480 * (1 - u)} /></svg> : null}
+    </AbsoluteFill>
+  );
+}
+// year card: a big serif year on parchment, then a ranking row slides in (rank, name, bar) and the runner(s)-up under it
+function YearCard({s, fps}) {
+  const f = useCurrentFrame();
+  const k = spring({frame: f, fps, config: {damping: 12, stiffness: 140}});
+  const rows = s.rows || [];
+  return (
+    <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 35%, #F1E9D6 0%, #D8CBAE 75%, #BFAF8C 100%)'}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 330, textAlign: 'center', fontFamily: SERIF, fontSize: 230, color: '#1E1A14', letterSpacing: 8,
+                   transform: `scale(${0.8 + 0.2 * k})`, opacity: Math.min(1, k * 1.5)}}>{s.year}</div>
+      <div style={{position: 'absolute', left: 180, right: 180, top: 640, height: 4, background: '#1E1A14', transform: `scaleX(${k})`}} />
+      {s.title ? <div style={{position: 'absolute', left: 0, right: 0, top: 680, textAlign: 'center', fontFamily: SERIF, fontStyle: 'italic', fontSize: 46, color: '#4A3F30',
+                              opacity: interpolate(f, [10, 20], [0, 1], clamp)}}>{s.title}</div> : null}
+      {rows.map((r, i) => {
+        const at = Math.round(((s.cues || {})[`r${i}`] ?? 0.6 + 0.35 * i) * fps);
+        const p = interpolate(f, [at, at + 14], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
+        const hi = !!r.hi;
+        return (
+          <div key={i} style={{position: 'absolute', left: 110, right: 110, top: 800 + i * 120, height: 96, display: 'flex', alignItems: 'center', gap: 26,
+                               opacity: p, transform: `translateX(${(1 - p) * -80}px)`}}>
+            <div style={{width: 80, fontFamily: SERIF, fontSize: 72, color: hi ? '#1A7F37' : '#6B5B43', textAlign: 'right'}}>{r.rank}</div>
+            <div style={{flex: 1, height: 74, background: hi ? '#1A7F37' : '#9C8B6E', borderRadius: 8, display: 'flex', alignItems: 'center', paddingLeft: 26,
+                         fontFamily: 'Montserrat', fontWeight: 900, fontSize: 40, color: '#fff', letterSpacing: 2, width: `${r.w || 100}%`, maxWidth: `${r.w || 100}%`}}>{r.name}</div>
+          </div>);
+      })}
+      {s.note ? <div style={{position: 'absolute', left: 0, right: 0, top: 1150, textAlign: 'center', fontFamily: 'Montserrat', fontSize: 24, color: '#6B5B43'}}>{s.note}</div> : null}
+    </AbsoluteFill>
+  );
+}
+// source card: an index card with a date, a fact, one phrase circled in red and highlighted, and the outlet that reported it (our own words)
+function SourceCard({s, fps}) {
+  const f = useCurrentFrame();
+  const k = spring({frame: f, fps, config: {damping: 13, stiffness: 150}});
+  const at = Math.round(((s.cues || {}).mark ?? 0.8) * fps);
+  const d = interpolate(f, [at, at + Math.round(0.6 * fps)], [0, 1], {...clamp, easing: Easing.inOut(Easing.cubic)});
+  const [pre, mark, post] = s.text.split('|');
+  return (
+    <AbsoluteFill style={{background: '#14171C'}}>
+      {s.bg ? <Img src={staticFile(s.bg)} style={{position: 'absolute', width: W, height: H, objectFit: 'cover', filter: 'blur(22px) brightness(0.35)'}} /> : null}
+      <div style={{position: 'absolute', left: 70, right: 70, top: 380, padding: '54px 56px', background: '#FBFAF6', borderRadius: 14, boxShadow: '0 30px 80px rgba(0,0,0,0.55)',
+                   transform: `rotate(${-1.5 * (1 - k) - 1}deg) scale(${0.85 + 0.15 * k})`, opacity: Math.min(1, k * 1.6)}}>
+        <div style={{fontFamily: 'Montserrat', fontWeight: 800, fontSize: 30, letterSpacing: 4, color: '#8A8578'}}>{s.date}</div>
+        <div style={{marginTop: 18, fontFamily: SERIF, fontSize: 66, lineHeight: 1.18, color: '#1B1B1B'}}>
+          {pre}<span style={{position: 'relative', whiteSpace: 'nowrap', background: `linear-gradient(90deg, #FFE45C ${d * 100}%, transparent ${d * 100}%)`, padding: '0 6px'}}>{mark}
+            <svg width="120%" height="170%" viewBox="0 0 100 100" preserveAspectRatio="none" style={{position: 'absolute', left: '-10%', top: '-35%', overflow: 'visible'}}>
+              <ellipse cx="50" cy="50" rx="48" ry="44" fill="none" stroke="#D7262E" strokeWidth="2.6" vectorEffect="non-scaling-stroke" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - d} /></svg></span>{post}</div>
+        <div style={{marginTop: 30, fontFamily: 'Montserrat', fontWeight: 700, fontSize: 28, color: '#8A8578'}}>{s.outlet}</div>
+      </div>
+    </AbsoluteFill>
+  );
+}
