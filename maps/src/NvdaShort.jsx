@@ -921,7 +921,7 @@ function N3s(p) {
       {dim > 0.001 ? <AbsoluteFill style={{background: BG, opacity: 0.86 * dim}} /> : null}
       <Pill t={t} a={s0} fps={fps} y={400} bg={WHITE} size={36}>NEWS REPORTS</Pill>
       <Big t={t} a={at(3, 'affair')} fps={fps} y={500} size={70} color={WHITE}>THE AFFAIR WAS WITH</Big>
-      <Stamp t={t} a={spy - 0.1} fps={fps} text="SUSPECTED CHINESE SPY" y={720} size={62} />
+      <Stamp t={t} a={spy - 0.1} fps={fps} text={<div style={{textAlign: 'center', lineHeight: 1.05}}>SUSPECTED<br />CHINESE SPY</div>} y={640} size={86} rot={-6} />
       <Pill t={t} a={spy + 0.5} fps={fps} y={1010} bg={GREEN} size={30}>U.S. INTELLIGENCE · CHINA DENIES IT</Pill>
     </AbsoluteFill>
   );
