@@ -840,6 +840,41 @@ function O3({t, at, fps, a, b}) {
     </AbsoluteFill>
   );
 }
+
+// 4) Bassel 12-16 13:41-13:45: a number first, then the affair that cracked the AI world, then "here's what happened, and why".
+// $1.16 trillion: Nvidia's market value lost after Huang resigned (Al Jazeera 2026-11-24, citing a Financial Times analysis).
+function O4({t, at, fps, a, b}) {
+  const one = at(0, 'one'), wiped = at(0, 'wiped'), affair = at(0, 'affair'), cr = at(0, 'cracked'), here = at(0, "here's"), why = at(0, 'why');
+  const p = ease(t, Math.max(0.05, one - 0.1), 1.6, Easing.out(Easing.cubic));
+  const numOut = 1 - ease(t, affair - 0.35, 0.35);
+  const globeK = ease(t, affair - 0.3, 0.5);
+  const crack = ease(t, cr - 0.15, 0.9, Easing.inOut(Easing.cubic)), split = ease(t, cr + 0.6, 1.4, Easing.out(Easing.cubic));
+  const kNum = pop(t, Math.max(0.05, one - 0.1), fps, heavy);
+  return (
+    <AbsoluteFill style={{background: BG}}>
+      <Board t={t} glow={0.25} />
+      {numOut > 0.01 ? (
+        <AbsoluteFill style={{opacity: numOut}}>
+          <div style={{position: 'absolute', left: 0, right: 0, top: 470, textAlign: 'center', fontFamily: BIG, fontSize: 210, color: RED, WebkitTextStroke: `11px ${INK}`, paintOrder: 'stroke fill',
+            textShadow: `0 0 40px ${RED}, 0 0 90px ${RED}88`, transform: `scale(${0.75 + 0.25 * kNum})`, opacity: Math.min(1, kNum * 1.5)}}>-${lerp(0, 1.16, p).toFixed(2)}</div>
+          <Big t={t} a={at(0, 'trillion') - 0.05} fps={fps} y={720} size={120} color={WHITE}>TRILLION</Big>
+          <Pill t={t} a={Math.max(0.1, one + 0.4)} fps={fps} y={330} bg={GREEN} size={40}>NVIDIA'S MARKET VALUE</Pill>
+          <Stamp t={t} a={wiped} fps={fps} text="WIPED OUT" y={900} size={110} />
+        </AbsoluteFill>
+      ) : null}
+      {globeK > 0.01 ? (
+        <AbsoluteFill style={{opacity: globeK}}>
+          <AbsoluteFill style={{transform: `scale(${0.8 + 0.2 * globeK})`, transformOrigin: '50% 42%'}}><AIGlobe t={t} crack={crack} split={split} dark={0.5 * split} cy={800} s={0.9} /></AbsoluteFill>
+          <Big t={t} a={affair - 0.05} fps={fps} y={110} size={100} color={WHITE} until={here - 0.15}>THE AFFAIR</Big>
+          <Big t={t} a={cr - 0.05} fps={fps} y={225} size={104} color={RED} glow={RED} until={here - 0.15}>THAT CRACKED</Big>
+          <Big t={t} a={cr + 0.35} fps={fps} y={350} size={86} color={LIME} until={here - 0.15}>THE AI WORLD</Big>
+          <Big t={t} a={here - 0.05} fps={fps} y={150} size={104} color={WHITE}>WHAT HAPPENED</Big>
+          <Big t={t} a={why - 0.05} fps={fps} y={285} size={124} color={LIME}>AND WHY</Big>
+        </AbsoluteFill>
+      ) : null}
+    </AbsoluteFill>
+  );
+}
 const openPiece = (O) => ({lines = [], words = [], seconds = 10}) => {
   const {fps} = useVideoConfig();
   const t = useCurrentFrame() / fps;
@@ -854,4 +889,4 @@ const openPiece = (O) => ({lines = [], words = [], seconds = 10}) => {
     </AbsoluteFill>
   );
 };
-export const NvdaOpen1 = openPiece(O1), NvdaOpen2 = openPiece(O2), NvdaOpen3 = openPiece(O3);
+export const NvdaOpen1 = openPiece(O1), NvdaOpen2 = openPiece(O2), NvdaOpen3 = openPiece(O3), NvdaOpen4 = openPiece(O4);
