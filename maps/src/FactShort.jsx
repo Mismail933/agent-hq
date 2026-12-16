@@ -296,7 +296,7 @@ function YearCard({s, fps}) {
   const rows = s.rows || [];
   return (
     <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 35%, #F1E9D6 0%, #D8CBAE 75%, #BFAF8C 100%)'}}>
-      <div style={{position: 'absolute', left: 0, right: 0, top: 330, textAlign: 'center', fontFamily: SERIF, fontSize: 230, color: '#1E1A14', letterSpacing: 8,
+      <div style={{position: 'absolute', left: 0, right: 0, top: 330, textAlign: 'center', fontFamily: SERIF, fontSize: 230, color: '#1E1A14', letterSpacing: 8, textTransform: 'none', fontVariantNumeric: 'lining-nums',
                    transform: `scale(${0.8 + 0.2 * k})`, opacity: Math.min(1, k * 1.5)}}>{s.year}</div>
       <div style={{position: 'absolute', left: 180, right: 180, top: 640, height: 4, background: '#1E1A14', transform: `scaleX(${k})`}} />
       {s.title ? <div style={{position: 'absolute', left: 0, right: 0, top: 680, textAlign: 'center', fontFamily: SERIF, fontStyle: 'italic', fontSize: 46, color: '#4A3F30',
