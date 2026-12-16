@@ -8,6 +8,7 @@ import React from 'react';
 import {AbsoluteFill, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
 import {FONT_CSS} from './fonts';
 import {Cyclones} from './Cyclones';
+import {SatStage, WorldStage} from './NauruStage';
 
 const W = 1080, H = 1920;
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'};
@@ -51,7 +52,7 @@ function Shot({s, fps}) {
         <div style={{position: 'absolute', left: 0, top: H / 2 - 3, width: W, height: 6, background: '#fff', opacity: 0.85}} />
       </AbsoluteFill>);
   }
-  if (s.kind === 'anim') return <AbsoluteFill style={{opacity: fade}}>{s.anim === 'cyclones' ? <Cyclones s={s} fps={fps} /> : s.anim === 'year' ? <YearCard s={s} fps={fps} /> : s.anim === 'source' ? <SourceCard s={s} fps={fps} /> : s.anim === 'island' ? <Island s={s} fps={fps} /> : <Equator s={s} fps={fps} />}</AbsoluteFill>;
+  if (s.kind === 'anim') return <AbsoluteFill style={{opacity: fade}}>{s.anim === 'cyclones' ? <Cyclones s={s} fps={fps} /> : s.anim === 'year' ? <YearCard s={s} fps={fps} /> : s.anim === 'source' ? <SourceCard s={s} fps={fps} /> : s.anim === 'island' ? <Island s={s} fps={fps} /> : s.anim === 'sat' ? <SatStage s={s} fps={fps} /> : s.anim === 'world' ? <WorldStage s={s} fps={fps} /> : <Equator s={s} fps={fps} />}</AbsoluteFill>;
   if (s.paper) return <AbsoluteFill style={{opacity: fade}}><Paper s={s} fps={fps} media={media} /></AbsoluteFill>;
   return (
     <AbsoluteFill style={{opacity: fade, background: '#000'}}>
