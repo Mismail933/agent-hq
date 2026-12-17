@@ -86,7 +86,7 @@ function Rank({f, fps, r}) {
 
 function Passport({f, fps, p}) {
   const k = pop(f, fps, p.on) * (p.off != null ? interpolate(f / fps, [p.off, p.off + 0.3], [1, 0], clamp) : 1);
-  const pk = pop(f, fps, p.price_on ?? p.on + 0.6);
+  const pk = pop(f, fps, p.price_on ?? p.on + 0.6) * (p.off != null ? interpolate(f / fps, [p.off, p.off + 0.3], [1, 0], clamp) : 1);
   return (
     <>
       {p.price ? <div style={{position: 'absolute', left: 0, right: 0, top: 330, textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 110,
@@ -173,6 +173,7 @@ export function SatStage({s, fps}) {
       {L.rank ? <Rank f={f} fps={fps} r={L.rank} /> : null}
       {L.money ? <Money f={f} fps={fps} on={L.money.on} dir={L.money.dir} n={L.money.n} src={s.emoji[L.money.dir === 'down' ? 'wings' : 'cash']} /> : null}
       {L.passport ? <Passport f={f} fps={fps} p={L.passport} /> : null}
+      {L.camp ? <Camp f={f} fps={fps} l={L.camp} P={P} S={S} /> : null}
       <div style={{display: s.show_credit ? 'block' : 'none', position: 'absolute', left: 40, right: 180, bottom: 300, fontFamily: FONT, fontSize: 17, color: 'rgba(255,255,255,0.5)'}}>{s.credit}</div>
     </AbsoluteFill>
   );
@@ -509,7 +510,7 @@ function Wreck({f, fps, l}) {
 // a price tag swinging on a string over the island + money flowing in (citizenship for sale, to help the economy)
 function PriceTag({f, fps, l, emoji}) {
   const t = f / fps;
-  const k = pop(f, fps, l.on);
+  const k = pop(f, fps, l.on) * (l.off != null ? interpolate(t, [l.off, l.off + 0.3], [1, 0], clamp) : 1);
   const sw = Math.sin((t - l.on) * 3.2) * 9 * Math.exp(-(t - l.on) * 0.6);
   return (
     <>
@@ -526,4 +527,40 @@ function PriceTag({f, fps, l, emoji}) {
       {l.label ? <Label text={l.label} sub={l.sub} x={540} y={l.label_y ?? 220} o={fadeIn(f, fps, l.label_on ?? l.on)} size={72} /> : null}
     </>
   );
+}
+
+// Detention camp drawn on the island (Bassel 12-17 16:46: stay on the Nauru map, animate the camp and the people arriving, no zoom out).
+// l: {x, y (image px of the camp), on (fence draws), tents_on, boats_on (boats come in from the sea), coast [x, y] (image px where they land), off}
+function Camp({f, fps, l, P, S}) {
+  const t = f / fps;
+  const [X, Y] = P(l.x, l.y), k = Math.min(1.6, Math.max(0.8, S / 0.5));
+  const fade = l.off != null ? interpolate(t, [l.off, l.off + 0.4], [1, 0], clamp) : 1;
+  const fence = interpolate(t, [l.on, l.on + 0.9], [0, 1], {...clamp, easing: io});
+  const w = 300 * k, h = 210 * k;
+  const tents = [];
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) tents.push([X - w / 2 + 50 * k + c * 62 * k, Y - h / 2 + 52 * k + r * 58 * k, r * 4 + c]);
+  const [CX, CYc] = l.coast_xy || P(...(l.coast || [l.x + 260, l.y + 300]));
+  const boats = [[1250, 1500, 0], [1330, 1300, 0.35], [1260, 1700, 0.7]];
+  return (
+    <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0, opacity: fade}}>
+      <defs><filter id="campsh"><feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#000" floodOpacity="0.55" /></filter></defs>
+      {fence > 0 ? <g filter="url(#campsh)">
+        <rect x={X - w / 2} y={Y - h / 2} width={w} height={h} rx={10} fill={`rgba(222,214,196,${0.85 * fence})`} />
+        <rect x={X - w / 2} y={Y - h / 2} width={w} height={h} rx={10} fill="none" stroke="#F4F4F4" strokeWidth={6} pathLength={1} strokeDasharray={`${fence} 1`} />
+        <rect x={X - w / 2 - 12 * k} y={Y - h / 2 - 12 * k} width={w + 24 * k} height={h + 24 * k} rx={14} fill="none" stroke="#C9C9C9" strokeWidth={3} strokeDasharray="10 8" opacity={fence} />
+        {fence > 0.9 ? <g transform={`translate(${X + w / 2 - 6 * k} ${Y - h / 2 - 6 * k}) scale(${k})`}>
+          <rect x={-9} y={-70} width={18} height={70} fill="#6B6F78" /><rect x={-22} y={-96} width={44} height={30} rx={4} fill="#3F434C" stroke="#F4F4F4" strokeWidth={3} />
+          <path d="M -26 -96 L 0 -116 L 26 -96 Z" fill="#2A2D33" /></g> : null}
+      </g> : null}
+      {tents.map(([x, y, i]) => { const p = pop(f, fps, (l.tents_on ?? l.on + 0.7) + i * 0.06); if (p <= 0.01) return null;
+        return <g key={i} transform={`translate(${x} ${y}) scale(${p * k})`}>
+          <path d="M -24 14 L 0 -16 L 24 14 Z" fill={i % 3 === 1 ? '#3D7BD9' : '#F2F2F2'} stroke="#2A2D33" strokeWidth={3} strokeLinejoin="round" />
+          <path d="M 0 -16 L 0 14" stroke="#2A2D33" strokeWidth={2} /></g>; })}
+      {l.boats_on != null ? boats.map(([bx, by, d], i) => { const u = interpolate(t, [l.boats_on + d, l.boats_on + d + 2.2], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
+        if (u <= 0) return null; const x = bx + (CX + i * 30 - bx) * u, y = by + (CYc + (i - 1) * 90 - by) * u;
+        return <g key={'b' + i} transform={`translate(${x} ${y}) rotate(-24) scale(1.7)`} filter="url(#campsh)">
+          <path d={`M 30 6 q 40 10 90 4`} stroke="rgba(255,255,255,0.6)" strokeWidth={4} fill="none" opacity={1 - u} />
+          <path d="M -46 -4 L 46 -4 L 34 14 L -36 14 Z" fill="#8B5A2B" stroke="#2A2D33" strokeWidth={3} strokeLinejoin="round" />
+          {[-30, -15, 0, 15, 30].map((hx, j) => <circle key={j} cx={hx} cy={-12} r={7} fill={['#6B4A32', '#3A2A1E', '#8A6648', '#4E3424', '#7A5236'][j]} stroke="#2A2D33" strokeWidth={2} />)}</g>; }) : null}
+    </svg>);
 }
