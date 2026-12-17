@@ -13,12 +13,13 @@ const io = Easing.inOut(Easing.cubic);
 const FONT = 'Montserrat';
 
 // camera keys [[t (s), a, b, z], ...] -> eased [a, b, z] at time t
-function camAt(keys, t) {
+const EASE = {in: Easing.in(Easing.cubic), out: Easing.out(Easing.cubic), linear: (u) => u};
+function camAt(keys, t, ease) {
   if (!keys || !keys.length) return null;
   if (t <= keys[0][0]) return keys[0].slice(1);
   for (let i = 0; i < keys.length - 1; i++) {
     const [t0, ...p0] = keys[i], [t1, ...p1] = keys[i + 1];
-    if (t <= t1) { const u = io((t - t0) / Math.max(0.001, t1 - t0)); return p0.map((v, j) => v + (p1[j] - v) * u); }
+    if (t <= t1) { const u = (EASE[ease] || io)(Math.max(0, Math.min(1, (t - t0) / Math.max(0.001, t1 - t0)))); return p0.map((v, j) => v + (p1[j] - v) * u); }
   }
   return keys[keys.length - 1].slice(1);
 }
@@ -107,7 +108,9 @@ export function SatStage({s, fps}) {
   const t = f / fps;
   const L = s.layers || {};
   const B = 900 / (s.bbox[2] - s.bbox[0]);
-  const [cx, cy, z] = camAt(s.cam, t) || [s.cx, s.cy, 1];
+  const ck = s.cam ? s.cam.map(([tt, x, y, zz]) => [tt, x, y, Math.log(zz)]) : null;
+  const [cx, cy, lz] = camAt(ck, t, s.ease) || [s.cx, s.cy, 0];
+  const z = Math.exp(lz);
   const S = B * z, ox = 540 - cx * S, oy = CY - cy * S;
   const P = (x, y) => [ox + x * S, oy + y * S];
   const k0 = interpolate(f, [0, 8], [0, 1], clamp);
@@ -255,7 +258,9 @@ export function GlobeStage({s, fps}) {
   const f = useCurrentFrame();
   const t = f / fps;
   const keys = s.cam.map(([tt, lo, la, r]) => [tt, lo, la, Math.log(r)]);
-  const [lon, lat, lr] = camAt(keys, t);
+  let [lon, lat, lr] = camAt(keys, t, s.ease);
+  if (s.pan) [lon, lat] = camAt(s.pan, t);                                            // centre on the target early (eased)
+  if (s.zoom) [lr] = camAt(s.zoom.map(([tt, r]) => [tt, Math.log(r)]), t, s.ease);     // one continuous zoom (log space)
   const R = Math.exp(lr), CYg = s.cy ?? 860;
   const out = s.out ? interpolate(t, [s.out, s.out + 0.35], [1, 0], clamp) : 1;
   // Nauru on the globe (orthographic)
