@@ -273,113 +273,222 @@ export function GlobeStage({s, fps}) {
       <Earth cam={[lon, lat, R]} cx={540} cy={CYg} W={1080} H={1920} k={0.5} dim={1.0} sat={1.05} tintA={0.03} />
       {R < 2600 ? <div style={{position: 'absolute', left: 540 - R, top: CYg - R, width: 2 * R, height: 2 * R, borderRadius: '50%',
                                boxShadow: `0 0 ${60}px ${18}px rgba(110,170,255,0.35), inset 0 0 40px rgba(140,190,255,0.35)`}} /> : null}
+      {s.clouds !== false && R < 6000 ? <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0}}>
+        <defs><clipPath id="gdisc"><circle cx={540} cy={CYg} r={R} /></clipPath>
+          <filter id="gcl" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency={0.9 / R * 4.2} numOctaves="5" seed="11" />
+            <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 3.0 -1.55" /></filter>
+          <radialGradient id="gshade" cx="0.38" cy="0.35" r="0.75"><stop offset="0.55" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity="0.55" /></radialGradient></defs>
+        <g clipPath="url(#gdisc)"><rect x={540 - R - (lon - 130) * R / 60} y={CYg - R + lat * R / 60} width={2 * R + 4 * R} height={2 * R} filter="url(#gcl)" opacity={0.75} />
+          <circle cx={540} cy={CYg} r={R} fill="url(#gshade)" /></g></svg> : null}
       {pin ? <>
-        <div style={{position: 'absolute', left: pin.X - 20, top: pin.Y - 20, width: 40, height: 40, borderRadius: 20, background: '#E8202A', border: '5px solid #fff',
-                     transform: `scale(${pin.k})`, boxShadow: `0 0 0 ${10 + 8 * Math.abs(Math.sin(f / 6))}px rgba(232,32,42,0.35)`}} />
-        {p.label ? <div style={{position: 'absolute', left: pin.X - 300, width: 600, top: pin.Y - 120, textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 70,
-                                color: '#fff', opacity: Math.min(1, pin.k * 1.4), textShadow: '0 4px 18px rgba(0,0,0,0.9)'}}>{p.label}</div> : null}
-        <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0, opacity: Math.min(1, pin.k)}}>
-          <path d={`M ${pin.X - 190} ${pin.Y + 190} L ${pin.X - 38} ${pin.Y + 38}`} stroke="#fff" strokeWidth={14} strokeLinecap="round" />
-          <path d={`M ${pin.X - 38} ${pin.Y + 38} l -8 50 M ${pin.X - 38} ${pin.Y + 38} l -50 8`} stroke="#fff" strokeWidth={14} strokeLinecap="round" /></svg>
+        <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0}}>
+          <g transform={`translate(${pin.X} ${pin.Y}) scale(${pin.k})`}>
+            <ellipse cx={0} cy={4} rx={16} ry={6} fill="rgba(0,0,0,0.45)" />
+            <path d="M 0 0 C -10 -22 -38 -44 -38 -72 A 38 38 0 1 1 38 -72 C 38 -44 10 -22 0 0 Z" fill="#E3202B" stroke="#7A0E14" strokeWidth={4} />
+            <circle cx={0} cy={-72} r={15} fill="#7A0E14" />
+            <path d="M -22 -92 A 26 26 0 0 1 10 -100" stroke="#FF8A8F" strokeWidth={6} fill="none" strokeLinecap="round" />
+          </g>
+          {p.arrow !== false ? (() => { const a = interpolate(t, [(p.arrow_on ?? p.on ?? 0.6), (p.arrow_on ?? p.on ?? 0.6) + 0.35], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
+            const x1 = pin.X - 300, y1 = pin.Y + 250, x2 = pin.X - 46, y2 = pin.Y + 30;
+            const d = `M ${x1} ${y1} Q ${x1 + 190} ${y1 - 10} ${x2} ${y2}`;
+            return a > 0 ? <g opacity={Math.min(1, a * 2)}>
+              <path d={d} stroke="rgba(0,0,0,0.35)" strokeWidth={30} fill="none" strokeLinecap="round" pathLength={1} strokeDasharray={`${a} 1`} transform="translate(4 6)" />
+              <path d={d} stroke="#fff" strokeWidth={24} fill="none" strokeLinecap="round" pathLength={1} strokeDasharray={`${a} 1`} />
+              {a > 0.95 ? <path d={`M ${x2} ${y2} l -64 6 l 46 -46 Z`} fill="#fff" stroke="#fff" strokeWidth={10} strokeLinejoin="round" /> : null}</g> : null; })() : null}
+        </svg>
+        {p.label ? <div style={{position: 'absolute', left: pin.X - 300, width: 600, top: pin.Y - 200, textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 74,
+                                color: '#fff', opacity: Math.min(1, pin.k * 1.4), WebkitTextStroke: '3px #111', textShadow: '0 5px 0 #111, 0 6px 18px rgba(0,0,0,0.9)'}}>{p.label}</div> : null}
       </> : null}
+      {s.blur != null && t > s.blur ? <AbsoluteFill style={{background: `radial-gradient(circle at 50% ${CYg / 19.2}%, rgba(255,255,255,0) 20%, rgba(220,235,255,${interpolate(t, [s.blur, (s.out ?? s.blur + 0.4)], [0, 0.85], clamp)}) 85%)`}} /> : null}
       <div style={{position: 'absolute', left: 40, right: 180, bottom: 300, fontFamily: FONT, fontSize: 17, color: 'rgba(255,255,255,0.5)'}}>{s.credit || 'NASA Blue Marble'}</div>
     </AbsoluteFill>
   );
 }
 
-// a flat cartoon Lamborghini (wedge, side view) and the police chief bouncing beside it; on `squeeze` he tries to get in and doesn't fit
+// ---- v6 cartoon (Bassel 12-17 13:24: "use the animation from the GIF"): a chubby outlined police chief with cel shading and a
+// detailed supercar side view, used by the opening (yellow) and the abandoned-car ending (red, rusting and falling apart).
+const INK = '#14161C';
+function Supercar({color = '#FFC414', dark = '#C98A00', light = '#FFE27A', rust = 0, door = 0, wheelOff = 0, flat = 0, spin = 0, crack = 0, id = 'a'}) {
+  const mix = (a, b) => { const p = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b);
+    return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * rust)).join(',')})`; };
+  const c = mix(color, '#8A4E2A'), cd = mix(dark, '#5A3018'), cl = mix(light, '#A8693E');
+  const Wheel = ({x, off = 0, fl = 0}) => (
+    <g transform={`translate(${x - off * 420} ${-58 + fl * 14 + off * 20}) rotate(${spin - off * 620})`}>
+      <ellipse rx={60} ry={60 - fl * 12} fill={INK} />
+      <circle r={41} fill="#3B4048" stroke="#9AA1AA" strokeWidth={5} />
+      {[0, 72, 144, 216, 288].map(a => <path key={a} d="M 0 0 L 0 -36" transform={`rotate(${a})`} stroke="#C9CED6" strokeWidth={9} strokeLinecap="round" />)}
+      <path d="M -26 -26 A 37 37 0 0 1 10 -36" stroke="#D7262E" strokeWidth={9} fill="none" strokeLinecap="round" />
+      <circle r={9} fill="#C9CED6" stroke={INK} strokeWidth={3} />
+    </g>);
+  return (
+    <g>
+      <defs><linearGradient id={`body-${id}`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor={cl} /><stop offset="0.45" stopColor={c} /><stop offset="1" stopColor={cd} /></linearGradient></defs>
+      <ellipse cx={0} cy={4} rx={340} ry={22} fill="rgba(0,0,0,0.35)" />
+      {/* body */}
+      <path d="M -318 -52 L -320 -96 L -280 -118 L -170 -136 L -70 -178 L 20 -184 L 90 -164 L 190 -124 L 300 -96 L 330 -78 L 326 -52 L 290 -40 L -290 -40 Z"
+            fill={`url(#body-${id})`} stroke={INK} strokeWidth={8} strokeLinejoin="round" />
+      <path d="M -270 -112 L -170 -128 L -70 -170 L 20 -176" stroke={cl} strokeWidth={6} fill="none" opacity={0.8} strokeLinecap="round" />
+      {/* windows */}
+      <path d="M -150 -132 L -62 -168 L 18 -172 L 84 -158 L 150 -126 Z" fill={crack > 0 ? '#2A3038' : '#1E2A3A'} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+      <path d="M -120 -136 L -66 -160 L -20 -162" stroke="#7FA6C9" strokeWidth={7} fill="none" opacity={0.7 * (1 - crack)} strokeLinecap="round" />
+      {crack > 0 ? <path d="M 10 -160 L -10 -140 L 20 -132 L 0 -150 L 40 -146 M -10 -140 L -40 -134" stroke="#DCE3EA" strokeWidth={4} fill="none" opacity={crack} /> : null}
+      {/* side intake + door line + sill */}
+      <path d="M -228 -108 L -128 -118 L -170 -62 Z" fill={INK} />
+      <g transform={`translate(${door * -30} ${door * 120}) rotate(${door * 38} -60 -60)`}>
+        <path d="M -120 -122 L 140 -122 L 160 -60 L -110 -56 Z" fill="none" stroke={door > 0 ? INK : cd} strokeWidth={door > 0 ? 7 : 5} />
+        {door > 0 ? <path d="M -120 -122 L 140 -122 L 160 -60 L -110 -56 Z" fill={c} stroke={INK} strokeWidth={7} /> : null}
+      </g>
+      {door > 0 ? <path d="M -120 -122 L 140 -122 L 160 -60 L -110 -56 Z" fill="#20242B" opacity={Math.min(1, door * 3)} /> : null}
+      <path d="M -290 -42 L 296 -42 L 286 -30 L -280 -30 Z" fill={INK} />
+      <path d="M 300 -88 L 326 -80" stroke="#FFF6C8" strokeWidth={8} strokeLinecap="round" opacity={1 - rust} />
+      <path d="M -316 -90 L -300 -84" stroke="#E0262E" strokeWidth={9} strokeLinecap="round" opacity={1 - rust * 0.7} />
+      {/* wheel arches */}
+      <path d="M -270 -40 A 74 74 0 0 1 -122 -40 Z" fill={INK} />
+      <path d="M 122 -40 A 74 74 0 0 1 270 -40 Z" fill={INK} />
+      {rust > 0 ? <g opacity={rust}>{[[-240, -80, 30], [-60, -150, 18], [60, -100, 26], [230, -90, 22], [-120, -70, 16], [150, -60, 14]].map(([x, y, r], i) =>
+        <ellipse key={i} cx={x} cy={y} rx={r * 1.5} ry={r} fill="#6B3415" opacity={0.7} />)}</g> : null}
+      <Wheel x={-196} off={wheelOff} />
+      <Wheel x={196} fl={flat} />
+    </g>);
+}
+
+// the chief: origin = between his feet; ~640 units tall. expr: laugh | angry | grin | calm. armL/armR angles (deg from down).
+function Chief({expr = 'laugh', armL = 20, armR = -20, lean = 0, f = 0, steam = 0, red = 0}) {
+  const skin = `rgb(${Math.round(242 - 20 * red + 13 * red)},${Math.round(185 - 90 * red)},${Math.round(138 - 70 * red)})`;
+  const skinD = `rgb(${Math.round(214 - 10 * red)},${Math.round(150 - 80 * red)},${Math.round(108 - 60 * red)})`;
+  const navy = '#1F2F6E', navyD = '#141F4C', navyL = '#3550A0';
+  const Arm = ({side, a}) => {
+    const sx = side * 150, sy = -360;
+    return (
+      <g transform={`translate(${sx} ${sy}) rotate(${a * side})`}>
+        <path d="M 0 0 L 0 150" stroke={INK} strokeWidth={66} strokeLinecap="round" />
+        <path d="M 0 0 L 0 150" stroke={navy} strokeWidth={52} strokeLinecap="round" />
+        <path d={`M ${-14 * side} 10 L ${-14 * side} 130`} stroke={navyL} strokeWidth={10} strokeLinecap="round" opacity={0.6} />
+        <circle cx={0} cy={182} r={36} fill={skin} stroke={INK} strokeWidth={7} />
+        <path d="M -22 172 Q -12 160 0 172 M 0 172 Q 12 160 22 172" stroke={skinD} strokeWidth={5} fill="none" />
+      </g>);
+  };
+  const eyes = expr === 'angry'
+    ? <g><ellipse cx={-38} cy={-610} rx={20} ry={14} fill="#fff" stroke={INK} strokeWidth={5} /><ellipse cx={38} cy={-610} rx={20} ry={14} fill="#fff" stroke={INK} strokeWidth={5} />
+        <circle cx={-34} cy={-608} r={8} fill={INK} /><circle cx={34} cy={-608} r={8} fill={INK} />
+        <path d="M -70 -650 L -14 -624 M 70 -650 L 14 -624" stroke={INK} strokeWidth={14} strokeLinecap="round" /></g>
+    : expr === 'laugh'
+    ? <g><path d="M -60 -612 Q -38 -636 -16 -612 M 16 -612 Q 38 -636 60 -612" stroke={INK} strokeWidth={9} fill="none" strokeLinecap="round" />
+        <path d="M -66 -654 Q -40 -672 -16 -656 M 16 -656 Q 40 -672 66 -654" stroke={INK} strokeWidth={10} fill="none" strokeLinecap="round" /></g>
+    : <g><ellipse cx={-38} cy={-614} rx={18} ry={22} fill="#fff" stroke={INK} strokeWidth={5} /><ellipse cx={38} cy={-614} rx={18} ry={22} fill="#fff" stroke={INK} strokeWidth={5} />
+        <circle cx={-34} cy={-610} r={9} fill={INK} /><circle cx={34} cy={-610} r={9} fill={INK} />
+        <path d="M -62 -652 Q -40 -664 -18 -652 M 18 -652 Q 40 -664 62 -652" stroke={INK} strokeWidth={9} fill="none" strokeLinecap="round" /></g>;
+  const mouth = expr === 'angry'
+    ? <g><path d="M -54 -530 Q 0 -560 54 -530 L 48 -508 Q 0 -530 -48 -508 Z" fill="#5A1418" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+        <path d="M -44 -528 Q 0 -550 44 -528 L 42 -518 Q 0 -538 -42 -518 Z" fill="#fff" /><path d="M -20 -540 L -20 -520 M 0 -544 L 0 -524 M 20 -540 L 20 -520" stroke="#999" strokeWidth={3} /></g>
+    : expr === 'laugh'
+    ? <g><path d="M -62 -552 Q 0 -548 62 -552 Q 54 -476 0 -470 Q -54 -476 -62 -552 Z" fill="#5A1418" stroke={INK} strokeWidth={7} strokeLinejoin="round" />
+        <path d="M -54 -548 Q 0 -544 54 -548 L 50 -530 Q 0 -526 -50 -530 Z" fill="#fff" />
+        <ellipse cx={0} cy={-490} rx={30} ry={14} fill="#E0566A" /></g>
+    : <path d="M -40 -540 Q 0 -512 40 -540" stroke={INK} strokeWidth={9} fill="none" strokeLinecap="round" />;
+  return (
+    <g transform={`rotate(${lean} 0 0)`}>
+      {/* shoes + legs */}
+      <ellipse cx={-56} cy={-12} rx={56} ry={22} fill={INK} /><ellipse cx={56} cy={-12} rx={56} ry={22} fill={INK} />
+      <path d="M -96 -150 L -92 -22 L -20 -22 L -14 -150 Z" fill={navyD} stroke={INK} strokeWidth={7} strokeLinejoin="round" />
+      <path d="M 96 -150 L 92 -22 L 20 -22 L 14 -150 Z" fill={navyD} stroke={INK} strokeWidth={7} strokeLinejoin="round" />
+      {/* arms behind for the far side */}
+      <Arm side={1} a={armR} />
+      {/* belly */}
+      <path d="M -130 -390 Q -215 -260 -140 -150 Q 0 -105 140 -150 Q 215 -260 130 -390 Q 0 -425 -130 -390 Z" fill={navy} stroke={INK} strokeWidth={8} strokeLinejoin="round" />
+      <path d="M 80 -370 Q 150 -260 100 -160 Q 130 -250 80 -370 Z" fill={navyD} opacity={0.8} />
+      <path d="M -100 -360 Q -140 -280 -112 -200" stroke={navyL} strokeWidth={12} fill="none" strokeLinecap="round" opacity={0.7} />
+      <rect x={-170} y={-196} width={340} height={34} rx={10} fill={INK} />
+      <rect x={-24} y={-198} width={48} height={38} rx={6} fill="#E9C25A" stroke={INK} strokeWidth={5} />
+      {[-330, -280, -232].map(y => <circle key={y} cx={0} cy={y} r={9} fill="#E9C25A" stroke={INK} strokeWidth={3} />)}
+      <path d="M -24 -398 L 0 -340 L 24 -398 Z" fill="#0E1636" stroke={INK} strokeWidth={4} />
+      <path d="M -82 -318 l 10 -22 l 10 22 l 24 2 l -18 16 l 6 24 l -22 -12 l -22 12 l 6 -24 l -18 -16 Z" fill="#F2CF5B" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+      <path d="M -150 -392 L -86 -400 L -92 -378 L -146 -370 Z M 150 -392 L 86 -400 L 92 -378 L 146 -370 Z" fill={navyD} stroke={INK} strokeWidth={5} />
+      <Arm side={-1} a={armL} />
+      <g transform="translate(0 62)">
+      {/* head: big round face with jowls */}
+      <path d="M -96 -600 Q -104 -520 -80 -490 Q -40 -446 0 -446 Q 40 -446 80 -490 Q 104 -520 96 -600 Q 90 -690 0 -694 Q -90 -690 -96 -600 Z"
+            fill={skin} stroke={INK} strokeWidth={8} strokeLinejoin="round" />
+      <path d="M 60 -650 Q 98 -600 82 -506 Q 70 -480 46 -462 Q 84 -540 60 -650 Z" fill={skinD} opacity={0.7} />
+      <ellipse cx={-102} cy={-596} rx={18} ry={28} fill={skin} stroke={INK} strokeWidth={6} />
+      <ellipse cx={102} cy={-596} rx={18} ry={28} fill={skin} stroke={INK} strokeWidth={6} />
+      <ellipse cx={-62} cy={-560} rx={22} ry={13} fill="#E8846C" opacity={expr === 'angry' ? 0.2 : 0.55} />
+      <ellipse cx={62} cy={-560} rx={22} ry={13} fill="#E8846C" opacity={expr === 'angry' ? 0.2 : 0.55} />
+      {eyes}
+      <path d="M -10 -600 Q -30 -570 -12 -560 Q 0 -552 14 -562 Q 26 -572 10 -600" fill={skinD} stroke={INK} strokeWidth={5} />
+      <path d="M -50 -556 Q -26 -572 0 -562 Q 26 -572 50 -556 Q 30 -548 0 -552 Q -30 -548 -50 -556 Z" fill="#5B3A22" stroke={INK} strokeWidth={4} />
+      {mouth}
+      {/* cap */}
+      <path d="M -104 -664 Q -110 -740 -60 -770 Q 0 -800 70 -776 Q 124 -752 106 -664 Z" fill={navy} stroke={INK} strokeWidth={8} strokeLinejoin="round" />
+      <path d="M 40 -780 Q 110 -760 100 -680" stroke={navyD} strokeWidth={22} fill="none" opacity={0.7} />
+      <path d="M -112 -668 Q 0 -690 116 -668 L 120 -650 Q 0 -668 -116 -650 Z" fill={INK} />
+      <path d="M -60 -662 Q 20 -690 150 -650 Q 30 -640 -60 -648 Z" fill="#0A0C12" stroke={INK} strokeWidth={4} />
+      <path d="M 0 -742 l 12 18 l 20 0 l -14 14 l 6 20 l -24 -12 l -24 12 l 6 -20 l -14 -14 l 20 0 Z" fill="#F2CF5B" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+      {steam > 0 ? [-1, 1].map(d => <g key={d} opacity={steam * (0.55 + 0.45 * Math.abs(Math.sin(f / 3 + d)))}>
+        <circle cx={d * 140} cy={-720 - (f % 12) * 4} r={22 + (f % 12) * 1.4} fill="#F2F2F2" stroke="#BBB" strokeWidth={3} />
+        <circle cx={d * 168} cy={-770 - (f % 12) * 4} r={14 + (f % 12)} fill="#F2F2F2" stroke="#BBB" strokeWidth={3} /></g>) : null}
+      </g>
+    </g>);
+}
+
+// Opening scene (GIF timing): he walks in laughing, hops beside his Lamborghini, tries to squeeze in through the door on `squeeze`,
+// gets stuck (car squashes), pops back out ANGRY (red face, steam, stomping) and TOO BIG?! slams in on `too_big`.
 function LamboChief({f, fps, l}) {
   const t = f / fps;
-  const k = pop(f, fps, l.on);
+  const x0 = l.x ?? 540, y0 = l.y ?? 1180, S = l.scale ?? 0.9;
+  const walkIn = interpolate(t, [l.on, l.on + 0.7], [-700, 0], {...clamp, easing: Easing.out(Easing.quad)});
+  const walking = t < l.on + 0.7;
+  const bob = walking ? Math.abs(Math.sin((t - l.on) * Math.PI * 5)) * 26 : Math.abs(Math.sin((t - l.on) * Math.PI * 2.4)) * 30;
   const sq = l.squeeze != null ? t - l.squeeze : -1;
-  const x0 = l.x ?? 540, y0 = l.y ?? 900;
-  const hop = Math.abs(Math.sin((t - l.on) * Math.PI * 2.2)) * 34;
-  // squeeze: he steps to the door (0-0.35 s), pushes in (car squashes, 0.35-0.9), pops back out (0.9-1.2)
-  const step = sq < 0 ? 0 : interpolate(sq, [0, 0.35, 0.9, 1.2], [0, 1, 1, 0.25], {...clamp, easing: io});
-  const push = sq < 0 ? 0 : interpolate(sq, [0.35, 0.6, 0.85, 1.0], [0, 1, 1, 0], clamp);
-  const carSq = 1 - 0.1 * push + 0.04 * Math.sin(push * 20);
-  const cx = x0 + 60, chiefX = x0 - 260 + step * 170, chiefY = y0 - (sq < 0 ? hop : 0) - push * 40;
-  // Bassel's prompt 12-17: he WADDLES to the car (sway side to side while stepping) and pops back out with a cheeky grin
-  const walking = sq >= 0 && sq < 0.4;
-  const waddle = walking ? Math.sin(sq * Math.PI * 10) * 9 : 0;
-  const waddleY = walking ? -Math.abs(Math.sin(sq * Math.PI * 10)) * 18 : 0;
-  const grin = 0;
-  const mad = sq < 0 ? 0 : interpolate(sq, [0.6, 0.9], [0, 1], clamp);   // Bassel 12:54: ANGRY when he doesn't fit
-  const stomp = mad > 0 ? Math.abs(Math.sin(sq * Math.PI * 6)) * 14 * mad : 0;
+  const step = sq < 0 ? 0 : interpolate(sq, [0, 0.3, 0.8, 1.05], [0, 1, 1, 0.1], {...clamp, easing: io});
+  const push = sq < 0 ? 0 : interpolate(sq, [0.3, 0.5, 0.75, 0.9], [0, 1, 1, 0], clamp);
+  const mad = sq < 0 ? 0 : interpolate(sq, [0.8, 1.0], [0, 1], clamp);
+  const stomp = mad > 0 ? Math.abs(Math.sin(sq * Math.PI * 5)) * 22 : 0;
+  const carSq = 1 - 0.09 * push + 0.03 * Math.sin(push * 18);
+  const chiefX = x0 - 330 + walkIn + step * 220, chiefY = y0 - (sq < 0 ? bob : stomp) - push * 30;
+  const expr = mad > 0.4 ? 'angry' : (sq >= 0 && sq < 0.8 ? 'grin' : 'laugh');
+  const armL = mad > 0 ? 150 + Math.sin(sq * 16) * 25 : (push > 0 ? 95 : 30 + Math.sin(t * 9) * (walking ? 25 : 10));
+  const armR = mad > 0 ? 150 - Math.sin(sq * 16) * 25 : (push > 0 ? 70 : (walking ? -25 : 120 + Math.sin(t * 7) * 10));
   const tb = l.too_big != null ? pop(f, fps, l.too_big) : 0;
+  const carIn = interpolate(t, [l.car_on ?? l.on - 0.4, (l.car_on ?? l.on - 0.4) + 0.3], [0, 1], clamp);
   return (
     <>
-    <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transform: `scale(${k * (l.scale ?? 1.25)})`, transformOrigin: `${x0}px ${y0}px`}}>
-      <div style={{position: 'absolute', left: x0 - 340, top: y0 + 40, width: 680, height: 60, borderRadius: '50%', background: 'rgba(0,0,0,0.35)', filter: 'blur(8px)'}} />
       <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0}}>
-        <g transform={`translate(${cx} ${y0 + 80}) scale(1 ${carSq}) translate(0 -80)`}>
-          <path d="M -250 40 L -235 -5 L -60 -40 L 40 -75 L 150 -70 L 250 -10 L 262 40 Z" fill="#FFC21A" stroke="#1B1B1B" strokeWidth={8} strokeLinejoin="round" />
-          <path d="M -40 -38 L 45 -68 L 140 -64 L 150 -32 Z" fill="#2B3A4A" stroke="#1B1B1B" strokeWidth={6} strokeLinejoin="round" />
-          <path d="M -230 18 L 250 18" stroke="#C78F00" strokeWidth={6} />
-          <rect x={-255} y={30} width={520} height={16} rx={6} fill="#1B1B1B" />
-          {[-150, 160].map(w => <g key={w}><circle cx={w} cy={45} r={46} fill="#1B1B1B" /><circle cx={w} cy={45} r={22} fill="#C9CED6" /></g>)}
-          <circle cx={240} cy={0} r={9} fill="#fff" />
-        </g>
-        <g transform={`translate(${chiefX} ${chiefY + waddleY - stomp}) rotate(${waddle} 0 90)`}>
-          <ellipse cx={0} cy={-60} rx={92} ry={110} fill="#1F3A8A" stroke="#111" strokeWidth={7} />
-          <circle cx={0} cy={-70} r={10} fill="#E9C766" /><circle cx={0} cy={-30} r={8} fill="#E9C766" />
-          <rect x={-60} y={34} width={40} height={60} rx={10} fill="#16224F" stroke="#111" strokeWidth={6} />
-          <rect x={20} y={34} width={40} height={60} rx={10} fill="#16224F" stroke="#111" strokeWidth={6} />
-          <path d={`M -88 -100 Q -140 ${-60 - push * 40} -130 ${-10 - push * 30}`} stroke="#1F3A8A" strokeWidth={30} fill="none" strokeLinecap="round" />
-          <path d={`M 88 -100 Q 140 ${-80 + push * 20} ${150 + push * 30} ${-40 + push * 10}`} stroke="#1F3A8A" strokeWidth={30} fill="none" strokeLinecap="round" />
-          <circle cx={0} cy={-205} r={66} fill={mad > 0 ? `rgb(${183 + 50 * mad},${123 - 60 * mad},${82 - 40 * mad})` : "#B77B52"} stroke="#111" strokeWidth={7} />
-          <path d="M -30 -180 Q 0 -168 30 -180" stroke="#2A1A10" strokeWidth={12} strokeLinecap="round" fill="none" opacity={1 - mad} />
-          {grin > 0 ? <g opacity={grin}><path d="M -40 -186 Q 0 -138 40 -186 Z" fill="#5A1A14" stroke="#111" strokeWidth={6} strokeLinejoin="round" />
-            <path d="M -32 -184 L 32 -184 L 28 -174 L -28 -174 Z" fill="#fff" />
-            <path d="M -36 -232 Q -22 -240 -8 -232 M 8 -232 Q 22 -240 36 -232" stroke="#111" strokeWidth={6} fill="none" strokeLinecap="round" /></g> : null}
-          <circle cx={-22} cy={-215} r={8} fill="#111" /><circle cx={22} cy={-215} r={8} fill="#111" />
-          {mad > 0 ? <g opacity={mad}>
-            <path d="M -42 -240 L -8 -226 M 42 -240 L 8 -226" stroke="#111" strokeWidth={9} strokeLinecap="round" />
-            <path d="M -30 -168 Q 0 -190 30 -168" stroke="#111" strokeWidth={9} fill="none" strokeLinecap="round" />
-            {[-1, 1].map(d => <g key={d} opacity={0.5 + 0.5 * Math.abs(Math.sin(f / 3 + d))}>
-              <circle cx={d * 95} cy={-265 - (f % 12) * 3} r={16 + (f % 12)} fill="#EEE" />
-              <circle cx={d * 112} cy={-295 - (f % 12) * 3} r={11 + (f % 12) * 0.6} fill="#EEE" /></g>)}
-          </g> : null}
-          <path d="M -78 -250 L 78 -250 L 64 -300 L -64 -300 Z" fill="#16224F" stroke="#111" strokeWidth={7} strokeLinejoin="round" />
-          <rect x={-86} y={-258} width={172} height={18} rx={8} fill="#111" />
-          <circle cx={0} cy={-280} r={11} fill="#E9C766" />
+        <g transform={`translate(${x0 + 120} ${y0}) scale(${S * 1.3 * (0.9 + 0.1 * carIn)} ${S * 1.3 * carSq})`} opacity={carIn}><Supercar id="lam" /></g>
+        <g transform={`translate(${chiefX} ${chiefY}) scale(${S * 0.82})`}>
+          <Chief expr={expr} armL={armL} armR={armR} lean={push * 18 + (walking ? Math.sin((t - l.on) * Math.PI * 5) * 5 : 0)} f={f} steam={mad} red={mad} />
         </g>
       </svg>
-    </div>
-      {l.label ? <Label text={l.label} sub={l.sub} x={540} y={l.label_y ?? 240} o={fadeIn(f, fps, l.on + 0.1) * (1 - Math.min(1, tb * 1.5))} size={86} /> : null}
-      {tb > 0 ? <div style={{position: 'absolute', left: 0, right: 0, top: 230, textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 150, color: '#FF4D4D',
-                             transform: `scale(${tb}) rotate(-4deg)`, textShadow: '0 6px 20px rgba(0,0,0,0.85)'}}>TOO BIG?!</div> : null}
+      {l.label ? <Label text={l.label} sub={l.sub} x={540} y={l.label_y ?? 210} o={fadeIn(f, fps, l.label_on ?? l.on) * (1 - Math.min(1, tb * 1.5))} size={86} /> : null}
+      {tb > 0 ? <div style={{position: 'absolute', left: 0, right: 0, top: 220, textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 160, color: '#FF3B3B',
+                             transform: `scale(${tb}) rotate(-7deg)`, WebkitTextStroke: '6px #111', textShadow: '0 8px 0 #111, 0 10px 24px rgba(0,0,0,0.8)'}}>TOO BIG?!</div> : null}
     </>
   );
 }
 
-// Bassel 12:54: "an animation of a Ferrari and you break it apart, show it abandoned" instead of a random photo.
-// A red sports car drives in and parks; on `on` it rusts, a wheel rolls off, the door drops, it sags, weeds grow.
+// Bassel: "the Ferrari breaking down ... the same type of car ... with the better animation". The same supercar, red, drives in,
+// parks; on `on` it rusts, a wheel rolls off, the door drops, the glass cracks, a tyre goes flat, weeds grow, a puff of dust.
 function Wreck({f, fps, l}) {
   const t = f / fps;
-  const x0 = l.x ?? 540, y0 = l.y ?? 1000;
-  const inn = interpolate(t, [l.drive ?? 0, (l.drive ?? 0) + 1.0], [-900, 0], {...clamp, easing: Easing.out(Easing.cubic)});
-  const r = interpolate(t, [l.on, l.on + 1.4], [0, 1], {...clamp, easing: io});          // rust + break
-  const lerp = (a, b) => a + (b - a) * r;
-  const body = `rgb(${lerp(214, 138)},${lerp(30, 78)},${lerp(36, 40)})`;
-  const wheelOff = interpolate(t, [l.on + 0.3, l.on + 1.3], [0, 1], {...clamp, easing: Easing.in(Easing.quad)});
-  const door = interpolate(t, [l.on + 0.6, l.on + 1.1], [0, 1], {...clamp, easing: Easing.in(Easing.quad)});
-  const sag = r * 10;
+  const x0 = l.x ?? 540, y0 = l.y ?? 1180, S = l.scale ?? 1.25;
+  const inn = interpolate(t, [l.drive ?? 0, (l.drive ?? 0) + 1.0], [-1100, 0], {...clamp, easing: Easing.out(Easing.cubic)});
+  const spin = inn * 0.9;
+  const r = interpolate(t, [l.on, l.on + 1.6], [0, 1], {...clamp, easing: io});
+  const wheelOff = interpolate(t, [l.on + 0.35, l.on + 1.4], [0, 1], {...clamp, easing: Easing.in(Easing.quad)});
+  const door = interpolate(t, [l.on + 0.7, l.on + 1.15], [0, 1], {...clamp, easing: Easing.in(Easing.quad)});
+  const flat = interpolate(t, [l.on + 0.2, l.on + 0.6], [0, 1], clamp);
+  const sag = wheelOff * 9;
+  const dust = interpolate(t, [l.on + 1.1, l.on + 1.7], [0, 1], clamp);
   return (
     <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0}}>
-      <ellipse cx={x0 + inn} cy={y0 + 96} rx={300} ry={26} fill="rgba(0,0,0,0.35)" />
-      <g transform={`translate(${x0 + inn} ${y0}) rotate(${sag * 0.5})`}>
-        <path d="M -250 40 L -235 -5 L -60 -40 L 40 -75 L 150 -70 L 250 -10 L 262 40 Z" fill={body} stroke="#1B1B1B" strokeWidth={8} strokeLinejoin="round" />
-        {r > 0 ? <g opacity={r}>{[[-170, 10, 26], [-40, -10, 18], [90, 0, 30], [200, 10, 16], [10, 22, 14]].map(([x, y, rr], i) =>
-          <ellipse key={i} cx={x} cy={y} rx={rr * 1.4} ry={rr} fill="#5A2E14" opacity={0.75} />)}</g> : null}
-        <path d="M -40 -38 L 45 -68 L 140 -64 L 150 -32 Z" fill={r > 0.5 ? '#3A3F44' : '#2B3A4A'} stroke="#1B1B1B" strokeWidth={6} strokeLinejoin="round" />
-        {r > 0.5 ? <path d="M 20 -60 L 50 -40 L 80 -58 M 50 -40 L 60 -36" stroke="#DDE" strokeWidth={4} fill="none" /> : null}
-        <g transform={`translate(${-20} ${door * 130}) rotate(${door * 35} -20 0)`}><path d="M -90 -30 L 30 -50 L 40 15 L -90 15 Z" fill={body} stroke="#1B1B1B" strokeWidth={6} /></g>
-        <rect x={-255} y={30} width={520} height={16} rx={6} fill="#1B1B1B" />
-        <g transform={`translate(${-150 - wheelOff * 380} ${45 + wheelOff * 30}) rotate(${-wheelOff * 540})`}><circle r={46} fill="#1B1B1B" /><circle r={22} fill="#C9CED6" /><rect x={-4} y={-22} width={8} height={44} fill="#888" /></g>
-        <g transform={`translate(160 ${45 + sag})`}><circle r={46} fill="#1B1B1B" /><circle r={22} fill="#C9CED6" /></g>
-        {r > 0.6 ? [[-230, 46], [-120, 52], [60, 50], [230, 48]].map(([x, y], i) =>
-          <path key={i} d={`M ${x} ${y} q -8 ${-40 * (r - 0.6) * 2.5} -18 ${-60 * (r - 0.6) * 2.5} M ${x} ${y} q 6 ${-35 * (r - 0.6) * 2.5} 16 ${-50 * (r - 0.6) * 2.5}`} stroke="#3E8E3A" strokeWidth={7} fill="none" strokeLinecap="round" />) : null}
+      <g transform={`translate(${x0 + inn} ${y0}) scale(${S}) rotate(${-sag} 196 0)`}>
+        <Supercar id="fer" color="#E0242C" dark="#9C1018" light="#FF7A6E" rust={r} door={door} wheelOff={wheelOff} flat={flat} spin={spin} crack={r} />
+        {r > 0.55 ? [[-300, 0], [-180, 0], [-40, 0], [90, 0], [250, 0], [320, 0]].map(([x], i) => { const g = (r - 0.55) / 0.45;
+          return <path key={i} d={`M ${x} 0 q -10 ${-50 * g} -24 ${-80 * g} M ${x} 0 q 8 ${-44 * g} 22 ${-70 * g} M ${x} 0 q 0 ${-56 * g} 4 ${-90 * g}`}
+                       stroke="#3E8E3A" strokeWidth={8} fill="none" strokeLinecap="round" />; }) : null}
+        {false ? <g opacity={1 - dust}>{[-120, -40, 60, 160].map((x, i) =>
+          <circle key={i} cx={x + dust * (i - 1.5) * 60} cy={-20 - dust * 40} r={30 + dust * 50} fill="#D9C9A8" />)}</g> : null}
       </g>
     </svg>
   );
