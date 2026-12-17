@@ -5,6 +5,7 @@
 // passport with a price, ships sailing from a pin. Every frame is a pure function of the frame number.
 import React from 'react';
 import {AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, Easing} from 'remotion';
+import {Earth} from './Earth';
 
 const W = 1080, H = 1920, CY = 800;
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'};
@@ -146,6 +147,7 @@ export function SatStage({s, fps}) {
       </svg>
       {car ? <Img src={staticFile(s.emoji.car)} style={{position: 'absolute', left: car.X - 45, top: car.Y - 45, width: 90, height: 90,
                   transform: `rotate(${car.ang}deg) scaleY(${Math.abs(car.ang) > 90 ? -1 : 1})`, filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.6))'}} /> : null}
+      {L.lambo ? <LamboChief f={f} fps={fps} l={L.lambo} /> : null}
       {L.pin ? (() => { const k = pop(f, fps, L.pin.on), [X, Y] = P(L.pin.x, L.pin.y); return (
         <div style={{position: 'absolute', left: X - 18, top: Y - 18, width: 36, height: 36, borderRadius: 18, background: '#E8202A', border: '5px solid #fff', transform: `scale(${k})`,
                      boxShadow: `0 0 0 ${8 + 6 * Math.abs(Math.sin(f / 8))}px rgba(232,32,42,0.3)`}} />); })() : null}
@@ -222,5 +224,92 @@ export function WorldStage({s, fps}) {
       {s.title ? <Label text={s.title.text} sub={s.title.sub} x={540} y={s.title.y ?? 230} o={fadeIn(f, fps, s.title.on ?? 0.1)} size={s.title.size || 64} /> : null}
       <div style={{position: 'absolute', left: 40, right: 180, bottom: 300, fontFamily: FONT, fontSize: 17, color: 'rgba(255,255,255,0.5)'}}>{s.credit || 'NASA Blue Marble'}</div>
     </AbsoluteFill>
+  );
+}
+
+// Bassel 12-17: the opening = a globe that zooms onto Nauru (his 2nd reference), then the island as the stage.
+// cam keys [[t, lon, lat, radius px]], radius eased on a log scale (a fall towards the Earth, not a linear crawl).
+export function GlobeStage({s, fps}) {
+  const f = useCurrentFrame();
+  const t = f / fps;
+  const keys = s.cam.map(([tt, lo, la, r]) => [tt, lo, la, Math.log(r)]);
+  const [lon, lat, lr] = camAt(keys, t);
+  const R = Math.exp(lr), CYg = s.cy ?? 860;
+  const out = s.out ? interpolate(t, [s.out, s.out + 0.35], [1, 0], clamp) : 1;
+  // Nauru on the globe (orthographic)
+  const RAD = Math.PI / 180, p = s.pin;
+  let pin = null;
+  if (p) {
+    const dl = (p.lon - lon) * RAD, la0 = lat * RAD, la1 = p.lat * RAD;
+    const x = Math.cos(la1) * Math.sin(dl), y = Math.cos(la0) * Math.sin(la1) - Math.sin(la0) * Math.cos(la1) * Math.cos(dl);
+    pin = {X: 540 + x * R, Y: CYg - y * R, k: pop(f, fps, p.on ?? 0.6)};
+  }
+  return (
+    <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 45%, #0E1C33 0%, #03060C 75%)', opacity: out}}>
+      {Array.from({length: 60}, (_, i) => <div key={i} style={{position: 'absolute', left: (i * 397) % 1080, top: (i * 769) % 1920, width: 3, height: 3, borderRadius: 2,
+                                                             background: '#fff', opacity: 0.25 + ((i * 7) % 10) / 20}} />)}
+      <Earth cam={[lon, lat, R]} cx={540} cy={CYg} W={1080} H={1920} k={0.5} dim={1.0} sat={1.05} tintA={0.03} />
+      {R < 2600 ? <div style={{position: 'absolute', left: 540 - R, top: CYg - R, width: 2 * R, height: 2 * R, borderRadius: '50%',
+                               boxShadow: `0 0 ${60}px ${18}px rgba(110,170,255,0.35), inset 0 0 40px rgba(140,190,255,0.35)`}} /> : null}
+      {pin ? <>
+        <div style={{position: 'absolute', left: pin.X - 20, top: pin.Y - 20, width: 40, height: 40, borderRadius: 20, background: '#E8202A', border: '5px solid #fff',
+                     transform: `scale(${pin.k})`, boxShadow: `0 0 0 ${10 + 8 * Math.abs(Math.sin(f / 6))}px rgba(232,32,42,0.35)`}} />
+        {p.label ? <div style={{position: 'absolute', left: pin.X - 300, width: 600, top: pin.Y - 120, textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 70,
+                                color: '#fff', opacity: Math.min(1, pin.k * 1.4), textShadow: '0 4px 18px rgba(0,0,0,0.9)'}}>{p.label}</div> : null}
+        <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0, opacity: Math.min(1, pin.k)}}>
+          <path d={`M ${pin.X - 190} ${pin.Y + 190} L ${pin.X - 38} ${pin.Y + 38}`} stroke="#fff" strokeWidth={14} strokeLinecap="round" />
+          <path d={`M ${pin.X - 38} ${pin.Y + 38} l -8 50 M ${pin.X - 38} ${pin.Y + 38} l -50 8`} stroke="#fff" strokeWidth={14} strokeLinecap="round" /></svg>
+      </> : null}
+      <div style={{position: 'absolute', left: 40, right: 180, bottom: 300, fontFamily: FONT, fontSize: 17, color: 'rgba(255,255,255,0.5)'}}>{s.credit || 'NASA Blue Marble'}</div>
+    </AbsoluteFill>
+  );
+}
+
+// a flat cartoon Lamborghini (wedge, side view) and the police chief bouncing beside it; on `squeeze` he tries to get in and doesn't fit
+function LamboChief({f, fps, l}) {
+  const t = f / fps;
+  const k = pop(f, fps, l.on);
+  const sq = l.squeeze != null ? t - l.squeeze : -1;
+  const x0 = l.x ?? 540, y0 = l.y ?? 900;
+  const hop = Math.abs(Math.sin((t - l.on) * Math.PI * 2.2)) * 34;
+  // squeeze: he steps to the door (0-0.35 s), pushes in (car squashes, 0.35-0.9), pops back out (0.9-1.2)
+  const step = sq < 0 ? 0 : interpolate(sq, [0, 0.35, 0.9, 1.2], [0, 1, 1, 0.25], {...clamp, easing: io});
+  const push = sq < 0 ? 0 : interpolate(sq, [0.35, 0.6, 0.85, 1.0], [0, 1, 1, 0], clamp);
+  const carSq = 1 - 0.1 * push + 0.04 * Math.sin(push * 20);
+  const cx = x0 + 60, chiefX = x0 - 260 + step * 170, chiefY = y0 - (sq < 0 ? hop : 0) - push * 40;
+  const tb = l.too_big != null ? pop(f, fps, l.too_big) : 0;
+  return (
+    <>
+    <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transform: `scale(${k * (l.scale ?? 1.25)})`, transformOrigin: `${x0}px ${y0}px`}}>
+      <div style={{position: 'absolute', left: x0 - 340, top: y0 + 40, width: 680, height: 60, borderRadius: '50%', background: 'rgba(0,0,0,0.35)', filter: 'blur(8px)'}} />
+      <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0}}>
+        <g transform={`translate(${cx} ${y0 + 80}) scale(1 ${carSq}) translate(0 -80)`}>
+          <path d="M -250 40 L -235 -5 L -60 -40 L 40 -75 L 150 -70 L 250 -10 L 262 40 Z" fill="#FFC21A" stroke="#1B1B1B" strokeWidth={8} strokeLinejoin="round" />
+          <path d="M -40 -38 L 45 -68 L 140 -64 L 150 -32 Z" fill="#2B3A4A" stroke="#1B1B1B" strokeWidth={6} strokeLinejoin="round" />
+          <path d="M -230 18 L 250 18" stroke="#C78F00" strokeWidth={6} />
+          <rect x={-255} y={30} width={520} height={16} rx={6} fill="#1B1B1B" />
+          {[-150, 160].map(w => <g key={w}><circle cx={w} cy={45} r={46} fill="#1B1B1B" /><circle cx={w} cy={45} r={22} fill="#C9CED6" /></g>)}
+          <circle cx={240} cy={0} r={9} fill="#fff" />
+        </g>
+        <g transform={`translate(${chiefX} ${chiefY})`}>
+          <ellipse cx={0} cy={-60} rx={92} ry={110} fill="#1F3A8A" stroke="#111" strokeWidth={7} />
+          <circle cx={0} cy={-70} r={10} fill="#E9C766" /><circle cx={0} cy={-30} r={8} fill="#E9C766" />
+          <rect x={-60} y={34} width={40} height={60} rx={10} fill="#16224F" stroke="#111" strokeWidth={6} />
+          <rect x={20} y={34} width={40} height={60} rx={10} fill="#16224F" stroke="#111" strokeWidth={6} />
+          <path d={`M -88 -100 Q -140 ${-60 - push * 40} -130 ${-10 - push * 30}`} stroke="#1F3A8A" strokeWidth={30} fill="none" strokeLinecap="round" />
+          <path d={`M 88 -100 Q 140 ${-80 + push * 20} ${150 + push * 30} ${-40 + push * 10}`} stroke="#1F3A8A" strokeWidth={30} fill="none" strokeLinecap="round" />
+          <circle cx={0} cy={-205} r={66} fill="#B77B52" stroke="#111" strokeWidth={7} />
+          <path d="M -30 -180 Q 0 -168 30 -180" stroke="#2A1A10" strokeWidth={12} strokeLinecap="round" fill="none" />
+          <circle cx={-22} cy={-215} r={8} fill="#111" /><circle cx={22} cy={-215} r={8} fill="#111" />
+          <path d="M -78 -250 L 78 -250 L 64 -300 L -64 -300 Z" fill="#16224F" stroke="#111" strokeWidth={7} strokeLinejoin="round" />
+          <rect x={-86} y={-258} width={172} height={18} rx={8} fill="#111" />
+          <circle cx={0} cy={-280} r={11} fill="#E9C766" />
+        </g>
+      </svg>
+    </div>
+      {l.label ? <Label text={l.label} sub={l.sub} x={540} y={l.label_y ?? 240} o={fadeIn(f, fps, l.on + 0.1) * (1 - Math.min(1, tb * 1.5))} size={86} /> : null}
+      {tb > 0 ? <div style={{position: 'absolute', left: 0, right: 0, top: 230, textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 150, color: '#FF4D4D',
+                             transform: `scale(${tb}) rotate(-4deg)`, textShadow: '0 6px 20px rgba(0,0,0,0.85)'}}>TOO BIG?!</div> : null}
+    </>
   );
 }
