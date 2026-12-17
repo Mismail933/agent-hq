@@ -2,18 +2,18 @@
  "sources": {
   "claude-code-changelog": {
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
-   "last_seen": "2.1.348",
-   "checked": "2026-12-16"
+   "last_seen": "2.1.351 (2.1.349 adds CLAUDE_CODE_WEB_SEARCH_MODEL)",
+   "checked": "2026-12-17"
   },
   "api-release-notes": {
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
-   "last_seen": "2026-12-16 advisor tracing; 12-10 batch spans; 12-09 async tools on Messages API",
-   "checked": "2026-12-16"
+   "last_seen": "2026-12-16 OTel out of beta, advisor tracing, Rust SDK beta",
+   "checked": "2026-12-17"
   },
   "anthropic-news": {
    "url": "https://www.anthropic.com/news",
-   "last_seen": "2026-12-15 two policy/safety posts; no new model since Fable 5.2 (11-09)",
-   "checked": "2026-12-16"
+   "last_seen": "2026-12-16 Model Hardware Standard w/ Arm; no new model since Fable 5.2 (11-09)",
+   "checked": "2026-12-17"
   },
   "youtube-ypp-help": {
    "url": "https://support.google.com/youtube/answer/72851",
@@ -203,10 +203,10 @@
    "note": "MIT; picks the best of several tries of a task"
   },
   "eat-pray-ai/yutu": {
-   "stars": 741,
-   "last_commit": "2026-12-03",
+   "stars": 752,
+   "last_commit": "2026-12-16",
    "verdict": "watch",
-   "checked": "2026-12-03",
+   "checked": "2026-12-17",
    "note": "Apache-2.0 YouTube CLI/MCP; we are read-only on YouTube, no need now"
   },
   "Hao0321/video-autopilot-kit": {

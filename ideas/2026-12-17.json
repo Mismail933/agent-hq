@@ -1,0 +1,121 @@
+{
+ "date": "2026-12-17",
+ "focus": "tools",
+ "note": "No idea today. Claude Code moved to 2.1.351 (fixes only after 2.1.349) and the API notes are about telemetry and sign-in, nothing we use. One small thing to remember: 2.1.349 added CLAUDE_CODE_WEB_SEARCH_MODEL, a way to pick the model that runs web searches (Sage's job); I could not read its docs row, so I did not turn it into an idea. This was a short run (7 searches/queries, 5 pages), below my usual bar, so read 'nothing new' as 'nothing obvious'.",
+ "research": {
+  "searches": 7,
+  "pages_read": 5,
+  "minutes": 10,
+  "questions": [
+   "Did Claude Code 2.1.349-2.1.351 add anything that changes how our claude -p workers run or cost?",
+   "Does the new web-search model setting give us a cheaper Sage run without hurting quality?",
+   "Is there a new, permissively licensed repo that would replace part of our Shorts/video pipeline?"
+  ],
+  "gaps": [
+   "Could not read the CLAUDE_CODE_WEB_SEARCH_MODEL row in the official env-vars page (the page is 200k characters and my reader cut it off); only the changelog line and a secondary write-up say what it does.",
+   "No official YouTube policy page opened today; only secondary blogs came up for December."
+  ]
+ },
+ "new_today": [
+  "Claude Code 2.1.349: CLAUDE_CODE_WEB_SEARCH_MODEL (choose the model that runs web searches), MCP event subscriptions (beta), fix for hook-deferred tool calls resumed with claude -p --resume, resumed sessions told a command may have run after a crash",
+  "Claude Code 2.1.350 and 2.1.351: bug fixes only",
+  "Claude Code 2.1.347 (seen earlier, still relevant): Bash allow rules like Bash(rm *) no longer cover xargs; in claude -p those commands are refused",
+  "API 12-16: OpenTelemetry export out of beta; tracing covers the advisor tool; Rust SDK public beta; no new model",
+  "Anthropic news: no new model since Fable 5.2 (11-09); latest posts are policy/safety and a hardware standard"
+ ],
+ "checked": [
+  {
+   "title": "Claude Code CHANGELOG",
+   "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+   "tier": "A",
+   "result": "used",
+   "why": "2.1.349-2.1.351 read; nothing needs action; web-search model variable noted"
+  },
+  {
+   "title": "Claude API release notes",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "telemetry, sign-in, Rust SDK; none used by us"
+  },
+  {
+   "title": "Anthropic news",
+   "url": "https://www.anthropic.com/news",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "no model or product that changes our choices"
+  },
+  {
+   "title": "Claude Code env vars",
+   "url": "https://code.claude.com/docs/en/env-vars",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "read the first half only; AUTO_MODE_MODEL, AGENT_PROGRESS_SUMMARIES already known; the web-search row was cut off"
+  },
+  {
+   "title": "Claude Code 2.1.349 coverage (search results)",
+   "url": "https://x.com/ClaudeCodeLog/status/2133268225223725532",
+   "tier": "C",
+   "result": "used",
+   "why": "only to confirm the one-line meaning of CLAUDE_CODE_WEB_SEARCH_MODEL; not opened"
+  },
+  {
+   "title": "GitHub search: claude code skills (30 d)",
+   "url": "https://api.github.com/search/repositories?q=claude+code+skills+pushed:>2026-11-17&sort=stars&order=desc",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "big generic skill lists; no fit"
+  },
+  {
+   "title": "GitHub search: youtube shorts automation (30 d)",
+   "url": "https://api.github.com/search/repositories?q=youtube+shorts+automation+pushed:>2026-11-17&sort=stars&order=desc",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "small hobby pipelines (under 100 stars) except yutu, already watched"
+  },
+  {
+   "title": "GitHub search: llm token cost reduction (30 d)",
+   "url": "https://api.github.com/search/repositories?q=llm+token+cost+reduction+pushed:>2026-11-17&sort=stars&order=desc",
+   "tier": "A",
+   "result": "rejected",
+   "why": "2-star or 0-star repos; glyphdown is noncommercial"
+  },
+  {
+   "title": "GitHub search: remotion video agent (30 d)",
+   "url": "https://api.github.com/search/repositories?q=remotion+video+agent+pushed:>2026-11-17&sort=stars&order=desc",
+   "tier": "A",
+   "result": "rejected",
+   "why": "OpenMontage and OpenChatCut are AGPL (off-limits); motion-skills etc. only ideas, our kit already does this"
+  },
+  {
+   "title": "YouTube Shorts policy, December 2026 (web search)",
+   "url": "https://www.markstudios.com/blog/youtube-shorts-original-content-update-2026",
+   "tier": "C",
+   "result": "nothing new",
+   "why": "no December policy change found; Oct 1 originality update and Jan 31 2027 terms deadline already in watch.json"
+  }
+ ],
+ "repo_watch": [
+  {
+   "name": "eat-pray-ai/yutu",
+   "url": "https://github.com/eat-pray-ai/yutu",
+   "licence": "Apache-2.0",
+   "stars": 752,
+   "last_commit": "2026-12-16",
+   "verdict": "watch",
+   "fit": "YouTube CLI/MCP; would only matter if the owner ever lets an agent upload (never without his decision)",
+   "why": "actively maintained; needs OAuth to the channel; we have youtube.py read-only"
+  },
+  {
+   "name": "motion-skills (agent skill pack)",
+   "url": "https://github.com/search?q=motion-skills",
+   "licence": "MIT",
+   "stars": 3238,
+   "last_commit": "2026-12-09",
+   "verdict": "skip",
+   "fit": "56 motion-graphics skills; our Remotion kit already covers this",
+   "why": "not opened beyond the search listing; no gap it fills"
+  }
+ ],
+ "ideas": []
+}
