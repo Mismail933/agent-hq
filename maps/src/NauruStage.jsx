@@ -112,7 +112,10 @@ export function SatStage({s, fps}) {
   const [cx, cy, lz] = camAt(ck, t, s.ease) || [s.cx, s.cy, 0];
   const z = Math.exp(lz);
   const S = B * z, ox = 540 - cx * S, oy = CY - cy * S;
-  const P = (x, y) => [ox + x * S, oy + y * S];
+  // s.turn [[t, deg]]: the map turns a little (Bassel 17:34: "turn it a bit without changing the zoom" on each new animation)
+  const rot = s.turn ? camAt(s.turn, t, 'io')[0] : 0, ra = rot * Math.PI / 180, rc = Math.cos(ra), rs = Math.sin(ra);
+  const P = (x, y) => { const X = ox + x * S - 540, Y = oy + y * S - CY; return [540 + X * rc - Y * rs, CY + X * rs + Y * rc]; };
+  const ref = s.look === 'ref';
   const k0 = interpolate(f, [0, 8], [0, 1], clamp);
   // phosphate / mined: the plateau = the coast scaled toward the island's middle (the coastal strip and the ring road stay outside it)
   const mx = s.mx ?? s.cx + 30, my = s.my ?? s.cy + 12, ms = s.ms ?? 0.6;
@@ -129,9 +132,11 @@ export function SatStage({s, fps}) {
     car = {X, Y, ang: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI};
   }
   return (
-    <AbsoluteFill style={{background: s.sea || '#27334B', opacity: k0}}>
+    <AbsoluteFill style={{background: ref ? '#2B5596' : (s.sea || '#27334B'), opacity: k0}}>
+      <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, transform: `rotate(${rot}deg)`, transformOrigin: `540px ${CY}px`}}>
+      {ref && s.sea_img ? <Img src={staticFile(s.sea_img)} style={{position: 'absolute', left: 540 - 1500 * z, top: CY - 2100 * z, width: 3000 * z, height: 4200 * z}} /> : null}
       <Img src={staticFile(s.img)} style={{position: 'absolute', left: ox, top: oy, width: s.w * S, height: s.h * S,
-           WebkitMaskImage: 'radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%)', maskImage: 'radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%)'}} />
+           WebkitMaskImage: `radial-gradient(ellipse 50% 50% at 50% 50%, #000 ${ref ? 80 : 62}%, transparent 100%)`, maskImage: `radial-gradient(ellipse 50% 50% at 50% 50%, #000 ${ref ? 80 : 62}%, transparent 100%)`}} />
       <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0}}>
         <defs>
           <filter id="blob" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" />
@@ -147,7 +152,7 @@ export function SatStage({s, fps}) {
           {L.coast ? <path d={s.coast} fill="none" stroke="#fff" strokeWidth={5} vectorEffect="non-scaling-stroke" pathLength={1} strokeDasharray="1"
                            strokeDashoffset={1 - interpolate(f, [L.coast.on * fps, (L.coast.on + 1.2) * fps], [0, 1], {...clamp, easing: io})} /> : null}
         </g>
-      </svg>
+      </svg></div>
       {car ? <Img src={staticFile(s.emoji.car)} style={{position: 'absolute', left: car.X - 45, top: car.Y - 45, width: 90, height: 90,
                   transform: `rotate(${car.ang}deg) scaleY(${Math.abs(car.ang) > 90 ? -1 : 1})`, filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.6))'}} /> : null}
       {L.spot ? <AbsoluteFill style={{background: `radial-gradient(circle at 50% ${CY / 19.2}%, rgba(4,8,16,0) ${18 + 30 * z}%, rgba(4,8,16,${L.spot.a ?? 0.85}) ${40 + 40 * z}%)`,
