@@ -168,6 +168,8 @@ export function SatStage({s, fps}) {
       {L.grey && L.grey.label ? <Label text={L.grey.label} sub={L.grey.sub} x={540} y={L.grey.y ?? 230} o={gr} color="#EDE7D8" /> : null}
       {L.road && L.road.label ? <Label text={L.road.label} sub={L.road.sub} x={540} y={L.road.y ?? 230} o={fadeIn(f, fps, L.road.on + 0.6)} color="#FFD23F" /> : null}
       {L.title ? <Label text={L.title.text} sub={L.title.sub} x={540} y={L.title.y ?? 230} o={fadeIn(f, fps, L.title.on ?? 0.1)} size={L.title.size || 64} /> : null}
+      {(L.titles || []).map((ti, i) => <Label key={'ti' + i} text={ti.text} sub={ti.sub} x={540} y={ti.y ?? 230} size={ti.size || 64}
+        o={fadeIn(f, fps, ti.on ?? 0.1) * (ti.out != null ? 1 - fadeIn(f, fps, ti.out) : 1)} />)}
       {L.rank ? <Rank f={f} fps={fps} r={L.rank} /> : null}
       {L.money ? <Money f={f} fps={fps} on={L.money.on} dir={L.money.dir} n={L.money.n} src={s.emoji[L.money.dir === 'down' ? 'wings' : 'cash']} /> : null}
       {L.passport ? <Passport f={f} fps={fps} p={L.passport} /> : null}
@@ -299,7 +301,12 @@ export function GlobeStage({s, fps}) {
             return a > 0 ? <g opacity={Math.min(1, a * 2)}>
               <path d={d} stroke="rgba(0,0,0,0.35)" strokeWidth={30} fill="none" strokeLinecap="round" pathLength={1} strokeDasharray={`${a} 1`} transform="translate(4 6)" />
               <path d={d} stroke="#fff" strokeWidth={24} fill="none" strokeLinecap="round" pathLength={1} strokeDasharray={`${a} 1`} />
-              {a > 0.95 ? <path d={`M ${x2} ${y2} l -64 6 l 46 -46 Z`} fill="#fff" stroke="#fff" strokeWidth={10} strokeLinejoin="round" /> : null}</g> : null; })() : null}
+              {(() => { const hk = interpolate(a, [0.86, 1], [0, 1], clamp); if (hk <= 0) return null;      // head along the curve's end tangent
+                const ux = x2 - (x1 + 190), uy = y2 - (y1 - 10), n = Math.hypot(ux, uy), dx = ux / n, dy = uy / n, L = 58 * hk;
+                const wing = (sg) => { const c = Math.cos(sg * 0.5), sn = Math.sin(sg * 0.5); return [x2 - L * (dx * c - dy * sn), y2 - L * (dy * c + dx * sn)]; };
+                const [ax, ay] = wing(1), [bx, by] = wing(-1);
+                return <><path d={`M ${ax} ${ay} L ${x2} ${y2} L ${bx} ${by}`} stroke="rgba(0,0,0,0.35)" strokeWidth={30} fill="none" strokeLinecap="round" strokeLinejoin="round" transform="translate(4 6)" />
+                  <path d={`M ${ax} ${ay} L ${x2} ${y2} L ${bx} ${by}`} stroke="#fff" strokeWidth={24} fill="none" strokeLinecap="round" strokeLinejoin="round" /></>; })()}</g> : null; })() : null}
         </svg>
         {p.label ? <div style={{position: 'absolute', left: pin.X - 300, width: 600, top: pin.Y - 200, textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 74,
                                 color: '#fff', opacity: Math.min(1, pin.k * 1.4), WebkitTextStroke: '3px #111', textShadow: '0 5px 0 #111, 0 6px 18px rgba(0,0,0,0.9)'}}>{p.label}</div> : null}
