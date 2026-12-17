@@ -65,9 +65,9 @@ function Money({f, fps, on, dir = 'up', n = 9, src}) {
 }
 
 function Rank({f, fps, r}) {
-  const o = fadeIn(f, fps, r.on);
-  return (
-    <div style={{position: 'absolute', left: 70, right: 70, top: r.y ?? 1180, opacity: o, transform: `translateY(${(1 - o) * 40}px)`}}>
+  const o = fadeIn(f, fps, r.on), go = r.out != null ? interpolate(f / fps, [r.out, r.out + 0.45], [0, 1], {...clamp, easing: Easing.in(Easing.cubic)}) : 0;
+  return (     // r.out: slides off to the left (Bassel 16:20: change the graphics on the map, no cut)
+    <div style={{position: 'absolute', left: 70, right: 70, top: r.y ?? 1180, opacity: o * (1 - go), transform: `translate(${-go * 1100}px, ${(1 - o) * 40}px)`}}>
       <div style={{fontFamily: FONT, fontWeight: 700, fontSize: 28, letterSpacing: 4, color: 'rgba(255,255,255,0.7)', marginBottom: 12}}>{r.title}</div>
       {r.rows.map((row, i) => {
         const at = (row.on ?? r.on + 0.25 * i) * fps;
@@ -173,7 +173,7 @@ export function SatStage({s, fps}) {
       {L.rank ? <Rank f={f} fps={fps} r={L.rank} /> : null}
       {L.money ? <Money f={f} fps={fps} on={L.money.on} dir={L.money.dir} n={L.money.n} src={s.emoji[L.money.dir === 'down' ? 'wings' : 'cash']} /> : null}
       {L.passport ? <Passport f={f} fps={fps} p={L.passport} /> : null}
-      <div style={{position: 'absolute', left: 40, right: 180, bottom: 300, fontFamily: FONT, fontSize: 17, color: 'rgba(255,255,255,0.5)'}}>{s.credit}</div>
+      <div style={{display: s.show_credit ? 'block' : 'none', position: 'absolute', left: 40, right: 180, bottom: 300, fontFamily: FONT, fontSize: 17, color: 'rgba(255,255,255,0.5)'}}>{s.credit}</div>
     </AbsoluteFill>
   );
 }
@@ -249,7 +249,7 @@ export function WorldStage({s, fps}) {
       </> : null}
       {s.money ? <Money f={f} fps={fps} on={s.money.on} dir={s.money.dir} n={s.money.n} src={s.emoji.cash} /> : null}
       {s.title ? <Label text={s.title.text} sub={s.title.sub} x={540} y={s.title.y ?? 230} o={fadeIn(f, fps, s.title.on ?? 0.1)} size={s.title.size || 64} /> : null}
-      <div style={{position: 'absolute', left: 40, right: 180, bottom: 300, fontFamily: FONT, fontSize: 17, color: 'rgba(255,255,255,0.5)'}}>{s.credit || 'NASA Blue Marble'}</div>
+      <div style={{display: s.show_credit ? 'block' : 'none', position: 'absolute', left: 40, right: 180, bottom: 300, fontFamily: FONT, fontSize: 17, color: 'rgba(255,255,255,0.5)'}}>{s.credit || 'NASA Blue Marble'}</div>
     </AbsoluteFill>
   );
 }
@@ -312,7 +312,7 @@ export function GlobeStage({s, fps}) {
                                 color: '#fff', opacity: Math.min(1, pin.k * 1.4), WebkitTextStroke: '3px #111', textShadow: '0 5px 0 #111, 0 6px 18px rgba(0,0,0,0.9)'}}>{p.label}</div> : null}
       </> : null}
       {s.blur != null && t > s.blur ? <AbsoluteFill style={{background: `radial-gradient(circle at 50% ${CYg / 19.2}%, rgba(255,255,255,0) 20%, rgba(220,235,255,${interpolate(t, [s.blur, (s.out ?? s.blur + 0.4)], [0, 0.85], clamp)}) 85%)`}} /> : null}
-      <div style={{position: 'absolute', left: 40, right: 180, bottom: 300, fontFamily: FONT, fontSize: 17, color: 'rgba(255,255,255,0.5)'}}>{s.credit || 'NASA Blue Marble'}</div>
+      <div style={{display: s.show_credit ? 'block' : 'none', position: 'absolute', left: 40, right: 180, bottom: 300, fontFamily: FONT, fontSize: 17, color: 'rgba(255,255,255,0.5)'}}>{s.credit || 'NASA Blue Marble'}</div>
     </AbsoluteFill>
   );
 }
