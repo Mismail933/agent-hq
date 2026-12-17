@@ -277,6 +277,11 @@ function LamboChief({f, fps, l}) {
   const push = sq < 0 ? 0 : interpolate(sq, [0.35, 0.6, 0.85, 1.0], [0, 1, 1, 0], clamp);
   const carSq = 1 - 0.1 * push + 0.04 * Math.sin(push * 20);
   const cx = x0 + 60, chiefX = x0 - 260 + step * 170, chiefY = y0 - (sq < 0 ? hop : 0) - push * 40;
+  // Bassel's prompt 12-17: he WADDLES to the car (sway side to side while stepping) and pops back out with a cheeky grin
+  const walking = sq >= 0 && sq < 0.4;
+  const waddle = walking ? Math.sin(sq * Math.PI * 10) * 9 : 0;
+  const waddleY = walking ? -Math.abs(Math.sin(sq * Math.PI * 10)) * 18 : 0;
+  const grin = sq < 0 ? 0 : interpolate(sq, [0.95, 1.15], [0, 1], clamp);
   const tb = l.too_big != null ? pop(f, fps, l.too_big) : 0;
   return (
     <>
@@ -291,7 +296,7 @@ function LamboChief({f, fps, l}) {
           {[-150, 160].map(w => <g key={w}><circle cx={w} cy={45} r={46} fill="#1B1B1B" /><circle cx={w} cy={45} r={22} fill="#C9CED6" /></g>)}
           <circle cx={240} cy={0} r={9} fill="#fff" />
         </g>
-        <g transform={`translate(${chiefX} ${chiefY})`}>
+        <g transform={`translate(${chiefX} ${chiefY + waddleY}) rotate(${waddle} 0 90)`}>
           <ellipse cx={0} cy={-60} rx={92} ry={110} fill="#1F3A8A" stroke="#111" strokeWidth={7} />
           <circle cx={0} cy={-70} r={10} fill="#E9C766" /><circle cx={0} cy={-30} r={8} fill="#E9C766" />
           <rect x={-60} y={34} width={40} height={60} rx={10} fill="#16224F" stroke="#111" strokeWidth={6} />
@@ -299,7 +304,10 @@ function LamboChief({f, fps, l}) {
           <path d={`M -88 -100 Q -140 ${-60 - push * 40} -130 ${-10 - push * 30}`} stroke="#1F3A8A" strokeWidth={30} fill="none" strokeLinecap="round" />
           <path d={`M 88 -100 Q 140 ${-80 + push * 20} ${150 + push * 30} ${-40 + push * 10}`} stroke="#1F3A8A" strokeWidth={30} fill="none" strokeLinecap="round" />
           <circle cx={0} cy={-205} r={66} fill="#B77B52" stroke="#111" strokeWidth={7} />
-          <path d="M -30 -180 Q 0 -168 30 -180" stroke="#2A1A10" strokeWidth={12} strokeLinecap="round" fill="none" />
+          <path d="M -30 -180 Q 0 -168 30 -180" stroke="#2A1A10" strokeWidth={12} strokeLinecap="round" fill="none" opacity={1 - grin} />
+          {grin > 0 ? <g opacity={grin}><path d="M -40 -186 Q 0 -138 40 -186 Z" fill="#5A1A14" stroke="#111" strokeWidth={6} strokeLinejoin="round" />
+            <path d="M -32 -184 L 32 -184 L 28 -174 L -28 -174 Z" fill="#fff" />
+            <path d="M -36 -232 Q -22 -240 -8 -232 M 8 -232 Q 22 -240 36 -232" stroke="#111" strokeWidth={6} fill="none" strokeLinecap="round" /></g> : null}
           <circle cx={-22} cy={-215} r={8} fill="#111" /><circle cx={22} cy={-215} r={8} fill="#111" />
           <path d="M -78 -250 L 78 -250 L 64 -300 L -64 -300 Z" fill="#16224F" stroke="#111" strokeWidth={7} strokeLinejoin="round" />
           <rect x={-86} y={-258} width={172} height={18} rx={8} fill="#111" />
