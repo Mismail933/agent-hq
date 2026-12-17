@@ -11,6 +11,8 @@ const W = 1080, H = 1920, CY = 800;
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'};
 const io = Easing.inOut(Easing.cubic);
 const FONT = 'Montserrat';
+// an outline made of shadows: -webkit-text-stroke drew the font's overlapping contours as lines inside B and G (Bassel 20:53)
+const ring = (w, c = '#111') => Array.from({length: 24}, (_, i) => { const a = i * Math.PI / 12; return `${(w * Math.cos(a)).toFixed(1)}px ${(w * Math.sin(a)).toFixed(1)}px 0 ${c}`; }).join(', ');
 
 // camera keys [[t (s), a, b, z], ...] -> eased [a, b, z] at time t
 const EASE = {in: Easing.in(Easing.cubic), out: Easing.out(Easing.cubic), linear: (u) => u};
@@ -318,7 +320,7 @@ export function GlobeStage({s, fps}) {
                   <path d={`M ${ax} ${ay} L ${x2} ${y2} L ${bx} ${by}`} stroke="#fff" strokeWidth={24} fill="none" strokeLinecap="round" strokeLinejoin="round" /></>; })()}</g> : null; })() : null}
         </svg>
         {p.label ? <div style={{position: 'absolute', left: pin.X - 300, width: 600, top: pin.Y - 200, textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 74,
-                                color: '#fff', opacity: Math.min(1, pin.k * 1.4), WebkitTextStroke: '3px #111', textShadow: '0 5px 0 #111, 0 6px 18px rgba(0,0,0,0.9)'}}>{p.label}</div> : null}
+                                color: '#fff', opacity: Math.min(1, pin.k * 1.4), textShadow: `${ring(3)}, 0 5px 0 #111, 0 6px 18px rgba(0,0,0,0.9)`}}>{p.label}</div> : null}
       </> : null}
       {s.blur != null && t > s.blur ? <AbsoluteFill style={{background: `radial-gradient(circle at 50% ${CYg / 19.2}%, rgba(255,255,255,0) 20%, rgba(220,235,255,${interpolate(t, [s.blur, (s.out ?? s.blur + 0.4)], [0, 0.85], clamp)}) 85%)`}} /> : null}
       <div style={{display: s.show_credit ? 'block' : 'none', position: 'absolute', left: 40, right: 180, bottom: 300, fontFamily: FONT, fontSize: 17, color: 'rgba(255,255,255,0.5)'}}>{s.credit || 'NASA Blue Marble'}</div>
@@ -483,7 +485,7 @@ function LamboChief({f, fps, l}) {
       </svg>
       {l.label ? <Label text={l.label} sub={l.sub} x={540} y={l.label_y ?? 210} o={fadeIn(f, fps, l.label_on ?? l.on) * (1 - Math.min(1, tb * 1.5))} size={86} /> : null}
       {tb > 0 ? <div style={{position: 'absolute', left: 0, right: 0, top: 220, textAlign: 'center', fontFamily: FONT, fontWeight: 900, fontSize: 160, color: '#FF3B3B',
-                             transform: `scale(${tb}) rotate(-7deg)`, WebkitTextStroke: '6px #111', textShadow: '0 8px 0 #111, 0 10px 24px rgba(0,0,0,0.8)'}}>TOO BIG?!</div> : null}
+                             transform: `scale(${tb}) rotate(-7deg)`, textShadow: `${ring(6)}, 0 8px 0 #111, 0 10px 24px rgba(0,0,0,0.8)`}}>TOO BIG?!</div> : null}
     </>
   );
 }
@@ -608,6 +610,7 @@ function Mining({f, fps, l}) {
       {l.rocks.map((r, i) => {
         const k = pop(f, fps, r.on);
         if (k <= 0.001) return null;
+        const sc = l.scatter_on != null ? interpolate(t, [l.scatter_on + 0.03 * Math.hypot(r.x - 540, r.y - 800) / 100, l.scatter_on + 0.03 * Math.hypot(r.x - 540, r.y - 800) / 100 + 0.75], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)}) : 0;
         const lv = l.leave_on != null ? interpolate(t, [l.leave_on + i * 0.3, l.leave_on + i * 0.3 + 2.2], [0, 1], {...clamp, easing: Easing.in(Easing.quad)}) : 0;
         const sw = Math.sin((t - r.on) * 2 * Math.PI * 1.6);                 // the pickaxe swings, hits the rock at the bottom of the swing
         const hit = Math.max(0, -sw) ** 6;
@@ -617,11 +620,14 @@ function Mining({f, fps, l}) {
           <g key={i}>
             <g transform={`translate(${r.x} ${r.y}) scale(${k}) translate(${-r.x} ${-r.y})`}>{rock(r.x, r.y, i)}
               {[0, 1, 2].map((j) => <circle key={j} cx={r.x - 30 + j * 22} cy={r.y - 30 - hit * (20 + 16 * j)} r={7 - j} fill="#F2EEE3" opacity={hit} />)}
-              {lv < 0.05 ? <g transform={`translate(${r.x - 10} ${r.y - 40}) rotate(${ang})`}>
+              {lv < 0.05 && sc <= 0 ? <g transform={`translate(${r.x - 10} ${r.y - 40}) rotate(${ang})`}>
                 <rect x={-6} y={-140} width={12} height={150} rx={5} fill="#8A5A2B" stroke={INK} strokeWidth={4} />
                 <path d="M-70 -150 Q0 -178 70 -150 L60 -136 Q0 -156 -60 -136 Z" fill="#9AA3AD" stroke={INK} strokeWidth={4} strokeLinejoin="round" /></g> : null}
             </g>
-            {lv < 0.02 ? <g transform={`translate(${r.x + 70} ${r.y - 150}) scale(${k})`}>
+            {sc > 0 ? (() => { const vx = r.x + 70 - 540, vy = r.y - 150 - 800, n = Math.hypot(vx, vy) || 1;   // Bassel 20:53: blown out from the centre to the edges
+                return <g transform={`translate(${r.x + 70 + vx / n * 900 * sc} ${r.y - 150 + vy / n * 900 * sc}) rotate(${(vx > 0 ? 1 : -1) * 220 * sc}) scale(${1 - 0.3 * sc})`} opacity={1 - Math.max(0, sc - 0.6) / 0.4}>
+                <rect x={-5} y={0} width={9} height={190} fill="#5B4636" stroke={INK} strokeWidth={3} /><g transform="translate(4 4)"><Flag c={r.flag} w={140} /></g></g>; })()
+              : lv < 0.02 ? <g transform={`translate(${r.x + 70} ${r.y - 150}) scale(${k})`}>
                 <rect x={-5} y={0} width={9} height={190} fill="#5B4636" stroke={INK} strokeWidth={3} /><g transform="translate(4 4)"><Flag c={r.flag} w={140} /></g></g>
               : <g transform={`translate(${bx} ${by})`} opacity={1 - Math.max(0, lv - 0.85) / 0.15}>
                 <path d="M-80 0 L80 0 L58 34 L-58 34 Z" fill="#8A5A2B" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
@@ -629,6 +635,9 @@ function Mining({f, fps, l}) {
                 <path d={`M-90 36 Q-160 40 -230 30`} stroke="rgba(255,255,255,0.7)" strokeWidth={5} fill="none" opacity={Math.min(1, lv * 4)} /></g>}
           </g>);
       })}
+      {l.scatter_on != null ? (() => { const u = interpolate(t, [l.scatter_on, l.scatter_on + 0.9], [0, 1], {...clamp, easing: Easing.out(Easing.quad)});
+        return u > 0 && u < 1 ? <g><circle cx={540} cy={800} r={40 + 1150 * u} fill="none" stroke="#fff" strokeWidth={26 * (1 - u)} opacity={0.85 * (1 - u)} />
+          <circle cx={540} cy={800} r={40 + 900 * u} fill="none" stroke="#FFC61E" strokeWidth={12 * (1 - u)} opacity={0.7 * (1 - u)} /></g> : null; })() : null}
       {l.home ? (() => { const k = pop(f, fps, l.home.on); return k > 0.001 ? <g transform={`translate(${l.home.x} ${l.home.y}) scale(${k})`}>
         <rect x={-5} y={0} width={10} height={230} fill="#5B4636" stroke={INK} strokeWidth={3} /><g transform="translate(5 4)"><Flag c="nru" w={190} /></g></g> : null; })() : null}
     </svg>);
