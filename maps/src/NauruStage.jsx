@@ -77,7 +77,9 @@ function Rank({f, fps, r}) {
                                transform: `translateX(${(1 - p) * -60}px)`}}>
             <div style={{width: 70, fontFamily: FONT, fontWeight: 900, fontSize: 40, color: row.hi ? '#FFD23F' : '#fff'}}>{i + 1}</div>
             <div style={{flex: 1, fontFamily: FONT, fontWeight: 800, fontSize: 44, color: row.hi ? '#FFD23F' : '#fff'}}>{row.name}</div>
-            {row.hi ? <div style={{width: 200 * p, height: 8, background: '#FFD23F', borderRadius: 4}} /> : null}
+            {row.value ? <div style={{fontFamily: FONT, fontWeight: 900, fontSize: 44, color: row.hi ? '#5CFF7A' : '#fff', textShadow: row.hi ? '0 0 18px rgba(92,255,122,0.6)' : 'none',
+                                      transform: `scale(${row.value_on != null ? pop(f, fps, row.value_on) : 1})`}}>{row.value}</div>
+                       : row.hi ? <div style={{width: 200 * p, height: 8, background: '#FFD23F', borderRadius: 4}} /> : null}
           </div>);
       })}
     </div>
@@ -178,6 +180,7 @@ export function SatStage({s, fps}) {
       {L.rank ? <Rank f={f} fps={fps} r={L.rank} /> : null}
       {L.money ? <Money f={f} fps={fps} on={L.money.on} dir={L.money.dir} n={L.money.n} src={s.emoji[L.money.dir === 'down' ? 'wings' : 'cash']} /> : null}
       {L.passport ? <Passport f={f} fps={fps} p={L.passport} /> : null}
+      {L.mining ? <Mining f={f} fps={fps} l={L.mining} /> : null}
       {L.camp ? <Camp f={f} fps={fps} l={L.camp} P={P} S={S} /> : null}
       <div style={{display: s.show_credit ? 'block' : 'none', position: 'absolute', left: 40, right: 180, bottom: 300, fontFamily: FONT, fontSize: 17, color: 'rgba(255,255,255,0.5)'}}>{s.credit}</div>
     </AbsoluteFill>
@@ -567,5 +570,66 @@ function Camp({f, fps, l, P, S}) {
           <path d={`M 30 6 q 40 10 90 4`} stroke="rgba(255,255,255,0.6)" strokeWidth={4} fill="none" opacity={1 - u} />
           <path d="M -46 -4 L 46 -4 L 34 14 L -36 14 Z" fill="#8B5A2B" stroke="#2A2D33" strokeWidth={3} strokeLinejoin="round" />
           {[-30, -15, 0, 15, 30].map((hx, j) => <circle key={j} cx={hx} cy={-12} r={7} fill={['#6B4A32', '#3A2A1E', '#8A6648', '#4E3424', '#7A5236'][j]} stroke="#2A2D33" strokeWidth={2} />)}</g>; }) : null}
+    </svg>);
+}
+
+// Bassel 18:51: countries mining the island = rocks with pickaxes and each country's flag; when Nauru takes it back the flags leave by boat.
+function Flag({c, w = 150}) {
+  const h = w * 0.6;
+  const uj = (W2, H2) => (   // a Union Jack in a W2 x H2 box
+    <g><rect width={W2} height={H2} fill="#012169" />
+      <path d={`M0 0 L${W2} ${H2} M${W2} 0 L0 ${H2}`} stroke="#fff" strokeWidth={H2 * 0.2} />
+      <path d={`M0 0 L${W2} ${H2} M${W2} 0 L0 ${H2}`} stroke="#C8102E" strokeWidth={H2 * 0.07} />
+      <path d={`M${W2 / 2} 0 V${H2} M0 ${H2 / 2} H${W2}`} stroke="#fff" strokeWidth={H2 * 0.33} />
+      <path d={`M${W2 / 2} 0 V${H2} M0 ${H2 / 2} H${W2}`} stroke="#C8102E" strokeWidth={H2 * 0.2} /></g>);
+  const star = (x, y, r, fill, n = 5, k = 0.45, stroke) => {
+    const pts = []; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, rr = i % 2 ? r * k : r; pts.push(`${x + rr * Math.cos(a)},${y + rr * Math.sin(a)}`); }
+    return <polygon points={pts.join(' ')} fill={fill} stroke={stroke} strokeWidth={stroke ? r * 0.18 : 0} />; };
+  let body;
+  if (c === 'deu') body = <g><rect width={w} height={h / 3} fill="#111" /><rect y={h / 3} width={w} height={h / 3} fill="#fff" /><rect y={2 * h / 3} width={w} height={h / 3} fill="#D21F26" /></g>;   // German Empire, 1871-1918
+  else if (c === 'gbr') body = uj(w, h);
+  else if (c === 'aus') body = <g><rect width={w} height={h} fill="#012169" />{uj(w / 2, h / 2)}{star(w / 4, h * 0.75, h * 0.13, '#fff', 7, 0.45)}
+    {star(w * 0.75, h * 0.82, h * 0.07, '#fff', 7)}{star(w * 0.62, h * 0.45, h * 0.07, '#fff', 7)}{star(w * 0.75, h * 0.18, h * 0.07, '#fff', 7)}{star(w * 0.88, h * 0.4, h * 0.07, '#fff', 7)}{star(w * 0.81, h * 0.56, h * 0.04, '#fff', 5)}</g>;
+  else if (c === 'nzl') body = <g><rect width={w} height={h} fill="#012169" />{uj(w / 2, h / 2)}
+    {star(w * 0.75, h * 0.8, h * 0.08, '#C8102E', 5, 0.42, '#fff')}{star(w * 0.75, h * 0.25, h * 0.065, '#C8102E', 5, 0.42, '#fff')}{star(w * 0.64, h * 0.47, h * 0.065, '#C8102E', 5, 0.42, '#fff')}{star(w * 0.86, h * 0.42, h * 0.055, '#C8102E', 5, 0.42, '#fff')}</g>;
+  else body = <g><rect width={w} height={h} fill="#002B7F" /><rect y={h * 0.46} width={w} height={h * 0.08} fill="#FFC61E" />{star(w * 0.25, h * 0.73, h * 0.13, '#fff', 12, 0.6)}</g>;   // Nauru
+  return <g>{body}<rect width={w} height={h} fill="none" stroke="rgba(0,0,0,0.35)" strokeWidth={2} /></g>;
+}
+function Mining({f, fps, l}) {
+  const t = f / fps, off = l.off != null ? interpolate(t, [l.off, l.off + 0.4], [1, 0], clamp) : 1;
+  const rock = (x, y, i) => (
+    <g transform={`translate(${x} ${y})`}>
+      <ellipse cx={0} cy={38} rx={92} ry={20} fill="rgba(0,0,0,0.35)" />
+      <path d="M-88 36 L-70 -18 L-40 -52 L-8 -30 L20 -70 L52 -34 L78 -10 L90 36 Z" fill="#D9D4C7" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+      <path d="M-40 -52 L-26 0 L-60 30 M20 -70 L14 -8 L44 28 M-8 -30 L-14 10" fill="none" stroke="#A9A293" strokeWidth={4} strokeLinecap="round" />
+    </g>);
+  return (
+    <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0, opacity: off}}>
+      {l.rocks.map((r, i) => {
+        const k = pop(f, fps, r.on);
+        if (k <= 0.001) return null;
+        const lv = l.leave_on != null ? interpolate(t, [l.leave_on + i * 0.3, l.leave_on + i * 0.3 + 2.2], [0, 1], {...clamp, easing: Easing.in(Easing.quad)}) : 0;
+        const sw = Math.sin((t - r.on) * 2 * Math.PI * 1.6);                 // the pickaxe swings, hits the rock at the bottom of the swing
+        const hit = Math.max(0, -sw) ** 6;
+        const ang = -55 + 60 * (sw * 0.5 + 0.5);
+        const bx = r.x + 150 + lv * (r.dx ?? 700), by = r.y + 70 + lv * (r.dy ?? 300);   // the flag's boat: from the rock's shore side out to sea
+        return (
+          <g key={i}>
+            <g transform={`translate(${r.x} ${r.y}) scale(${k}) translate(${-r.x} ${-r.y})`}>{rock(r.x, r.y, i)}
+              {[0, 1, 2].map((j) => <circle key={j} cx={r.x - 30 + j * 22} cy={r.y - 30 - hit * (20 + 16 * j)} r={7 - j} fill="#F2EEE3" opacity={hit} />)}
+              {lv < 0.05 ? <g transform={`translate(${r.x - 10} ${r.y - 40}) rotate(${ang})`}>
+                <rect x={-6} y={-140} width={12} height={150} rx={5} fill="#8A5A2B" stroke={INK} strokeWidth={4} />
+                <path d="M-70 -150 Q0 -178 70 -150 L60 -136 Q0 -156 -60 -136 Z" fill="#9AA3AD" stroke={INK} strokeWidth={4} strokeLinejoin="round" /></g> : null}
+            </g>
+            {lv < 0.02 ? <g transform={`translate(${r.x + 70} ${r.y - 150}) scale(${k})`}>
+                <rect x={-5} y={0} width={9} height={190} fill="#5B4636" stroke={INK} strokeWidth={3} /><g transform="translate(4 4)"><Flag c={r.flag} w={140} /></g></g>
+              : <g transform={`translate(${bx} ${by})`} opacity={1 - Math.max(0, lv - 0.85) / 0.15}>
+                <path d="M-80 0 L80 0 L58 34 L-58 34 Z" fill="#8A5A2B" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+                <rect x={-4} y={-150} width={8} height={152} fill="#5B4636" stroke={INK} strokeWidth={3} /><g transform="translate(4 -146)"><Flag c={r.flag} w={120} /></g>
+                <path d={`M-90 36 Q-160 40 -230 30`} stroke="rgba(255,255,255,0.7)" strokeWidth={5} fill="none" opacity={Math.min(1, lv * 4)} /></g>}
+          </g>);
+      })}
+      {l.home ? (() => { const k = pop(f, fps, l.home.on); return k > 0.001 ? <g transform={`translate(${l.home.x} ${l.home.y}) scale(${k})`}>
+        <rect x={-5} y={0} width={10} height={230} fill="#5B4636" stroke={INK} strokeWidth={3} /><g transform="translate(5 4)"><Flag c="nru" w={190} /></g></g> : null; })() : null}
     </svg>);
 }
