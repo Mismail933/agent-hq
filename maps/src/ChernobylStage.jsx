@@ -223,10 +223,10 @@ export function ChRifle({s, fps}) {
           </g>; })() : null}
         {/* rifle */}
         {rifle > 0.02 ? <g transform={`translate(${-300 + 420 * rifle} 760) rotate(4)`}>
-          <rect x={0} y={0} width={360} height={26} rx={6} fill="#2E2A26" />
-          <rect x={300} y={-4} width={150} height={12} fill="#1E1E1E" />
-          <path d="M 0 0 L -120 10 L -130 70 L -60 60 L 10 26 Z" fill="#6B4A2E" stroke={INK} strokeWidth={3} />
-          <rect x={150} y={24} width={26} height={60} fill="#2E2A26" />
+          <rect x={0} y={0} width={360} height={26} rx={6} fill="#6E6A66" stroke="#C9CDD3" strokeWidth={3} />
+          <rect x={300} y={-4} width={150} height={12} fill="#55514D" stroke="#C9CDD3" strokeWidth={2} />
+          <path d="M 0 0 L -120 10 L -130 70 L -60 60 L 10 26 Z" fill="#9A6A3E" stroke="#C9CDD3" strokeWidth={3} />
+          <rect x={150} y={24} width={26} height={60} fill="#6E6A66" stroke="#C9CDD3" strokeWidth={3} />
           {shot >= 0 && shot < 0.12 ? <circle cx={470} cy={2} r={46} fill="#FFD27A" /> : null}
         </g> : null}
         {/* bullet streak + chips */}
