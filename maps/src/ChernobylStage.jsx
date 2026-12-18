@@ -76,7 +76,8 @@ export function ChPhoto({s, fps}) {
   const tm = s.timer;
   return (
     <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
-      {s.wipe && s.wipe.under ? <Img src={staticFile(s.wipe.under)} style={{position: 'absolute', width: W, height: H, objectFit: 'cover'}} /> : null}
+      {s.wipe ? <Img src={staticFile(s.wipe.under || s.src)} style={{position: 'absolute', width: W, height: H, objectFit: 'cover', objectPosition: `${fx}% ${fy}%`,
+                                                         transform: `scale(${z})`, transformOrigin: `${fx}% ${fy}%`, filter: 'brightness(0.35) blur(2px)'}} /> : null}
       <Img src={staticFile(s.src)} style={{position: 'absolute', width: W, height: H, objectFit: 'cover', objectPosition: `${fx}% ${fy}%`, clipPath: clip,
                                            transform: `translate(${sx}px, ${sy}px) scale(${z})`, transformOrigin: `${fx}% ${fy}%`, filter: `${s.grade || ''} brightness(${flick})`}} />
       {ft >= 0 && ft < 0.25 ? <AbsoluteFill style={{background: '#FFF3D6', opacity: 0.75 * (1 - ft / 0.25)}} /> : null}
