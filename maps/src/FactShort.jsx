@@ -166,9 +166,10 @@ function Pop({p, fps}) {
   );
 }
 
-export function Captions({words, fps, top = 1260, size = 0}) {
+export function Captions({words, fps, top = 1260, size = 0, zones = null}) {
   const f = useCurrentFrame();
   const t = f / fps;
+  const z = (zones || []).find((q) => t >= q[0] && t < q[1]); if (z) top = z[2];   // a stretch where the picture's own text sits under the captions
   // chunks of up to 3 words, broken after punctuation; a chunk shows from its first word to the next chunk
   const chunks = [];
   let cur = [];
@@ -195,7 +196,7 @@ export function Captions({words, fps, top = 1260, size = 0}) {
   );
 }
 
-export const FactShort = ({shots = [], pops = [], words = [], hook = null, credit = '', theme = null, cap_top = 0, grain = 0}) => {
+export const FactShort = ({shots = [], pops = [], words = [], hook = null, credit = '', theme = null, cap_top = 0, grain = 0, cap_zones = null}) => {
   const {fps} = useVideoConfig();
   TH = {font: 'Archivo Black', accent: YELLOW, caption: 'Montserrat', weight: 900, upper: true, ...(theme || {})};
   const f = useCurrentFrame();
@@ -223,7 +224,7 @@ export const FactShort = ({shots = [], pops = [], words = [], hook = null, credi
           <filter id="fsGrain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed={f % 97} /><feColorMatrix type="saturate" values="0" /></filter>
           <rect width="100%" height="100%" filter="url(#fsGrain)" />
         </svg></> : null}
-      <Captions words={words} fps={fps} {...(cap_top ? {top: cap_top} : {})} />
+      <Captions words={words} fps={fps} zones={cap_zones} {...(cap_top ? {top: cap_top} : {})} />
       {credit ? <div style={{position: 'absolute', left: 40, right: 140, bottom: 70, fontFamily: 'Montserrat', fontSize: 18, color: 'rgba(255,255,255,0.55)'}}>{credit}</div> : null}
     </AbsoluteFill>
   );
