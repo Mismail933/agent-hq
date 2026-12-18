@@ -1,0 +1,174 @@
+{
+ "date": "2026-12-18",
+ "focus": "tokens",
+ "note": "No new idea today. Claude Code is at 2.1.352 (fixes for claude -p results and subagents; nothing we must act on). I looked hard at cutting worker token cost again: the one official flag built for it, --bare, cannot use your subscription login, so our workers can't use it; the other levers (safe mode, effort, 5-minute cache) are already in my earlier ideas and still await your decision. One thing worth knowing: an open, unconfirmed GitHub report says claude -p eats 1.1x-1.8x more of the 5-hour plan window than the same work interactively. We can't act on it, but it is a reason to keep watching the 'api_value_usd' numbers in the usage table. Search count was 13 (9 web searches + 4 GitHub queries), a little under my usual 15.",
+ "research": {
+  "searches": 13,
+  "pages_read": 11,
+  "minutes": 25,
+  "questions": [
+   "Can any official Claude Code flag cut the start-up tokens of our claude -p workers without leaving the subscription?",
+   "Did Claude Code 2.1.347-2.1.352 change how claude -p results, subagents or cost reporting behave for us?",
+   "Is there a new MIT/Apache token-saving tool that works with claude -p on a subscription?",
+   "Is headless claude -p really more expensive against plan limits than interactive use?"
+  ],
+  "gaps": [
+   "Could not read the env-vars rows for CLAUDE_CODE_WEB_SEARCH_MODEL, CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION and CLAUDE_CODE_PROMPT_CACHE_TTL: the page is 200k characters and my reader stops at 100k. Only the changelog line says what the first does.",
+   "claudeissues.com (mirror of GitHub issue 97074) is not reachable from this session, so I only have a search summary of that issue; github.com/anthropics/claude-code/issues/97074 itself I did not open.",
+   "No official page confirms how much a skills list or auto memory adds to a worker's start-up; the '150k tokens' figure is one blog's unexplained claim (C).",
+   "No Fable 5.2 base price found on a page I opened."
+  ]
+ },
+ "new_today": [
+  "Claude Code 2.1.352: claude -p no longer shows only the last part of an answer (or nothing) when a reply ends in thinking; background subagents in -p resume without waiting; headless/SDK/cloud sessions no longer lose earlier conversation on resume; /code-review in -p hides minor findings on Opus 5.5 and Fable below max effort",
+  "Claude Code 2.1.351 and 2.1.350: bug fixes only",
+  "Claude Code 2.1.349 (seen last run): CLAUDE_CODE_WEB_SEARCH_MODEL; subagent limit 20 to 64; OpenTelemetry cost_usd now one event per retry",
+  "API notes 12-17: Enterprise Frontier Safeguards beta; 12-16 OpenTelemetry out of beta; 12-10 Message Batch requests emit tracing spans; 12-09 async tools on the Messages API. No model, caching or price change.",
+  "Anthropic news 12-17: Claude Conjectures (biology); 12-16 Model Hardware Standard with Arm. No new model since Fable 5.2 / Mythos 5.2 (11-09).",
+  "Claude Code docs: headless page says --bare 'will become the default for -p in a future release'; in bare mode Claude Code does not use your claude.ai login or CLAUDE_CODE_OAUTH_TOKEN, only ANTHROPIC_API_KEY or apiKeyHelper"
+ ],
+ "checked": [
+  {
+   "title": "Claude Code CHANGELOG",
+   "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+   "tier": "A",
+   "result": "used",
+   "why": "2.1.352 top; first 100k characters read (newest six versions)"
+  },
+  {
+   "title": "Claude API release notes",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Dec 8-17 entries: telemetry, async tools, plugins API; nothing on models, caching or price"
+  },
+  {
+   "title": "Anthropic news",
+   "url": "https://www.anthropic.com/news",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "No model or product that changes our choices"
+  },
+  {
+   "title": "Claude Code: run programmatically (headless)",
+   "url": "https://code.claude.com/docs/en/headless",
+   "tier": "A",
+   "result": "used",
+   "why": "--bare needs an API key and ignores the subscription login, so it does not fit our workers"
+  },
+  {
+   "title": "Claude Code CLI reference",
+   "url": "https://code.claude.com/docs/en/cli-reference",
+   "tier": "A",
+   "result": "used",
+   "why": "--disable-slash-commands, --setting-sources, --safe-mode, --exclude-dynamic-system-prompt-sections (ignored when --system-prompt is set, which we always do)"
+  },
+  {
+   "title": "Claude Code: manage costs",
+   "url": "https://code.claude.com/docs/en/costs",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "General advice; no figure for headless start-up overhead"
+  },
+  {
+   "title": "Claude Code env vars",
+   "url": "https://code.claude.com/docs/en/env-vars",
+   "tier": "A",
+   "result": "used",
+   "why": "CLAUDE_CODE_DISABLE_AUTO_MEMORY and CLAUDE_CODE_DISABLE_CLAUDE_MDS rows confirmed; the web-search rows not reachable (page cut off)"
+  },
+  {
+   "title": "Use the Agent SDK with your Claude plan",
+   "url": "https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Still: signed-in claude -p draws subscription limits; June 15 change paused; Oct 7 monthly API credits for Max/Team"
+  },
+  {
+   "title": "What headless claude -p actually loads",
+   "url": "https://dev.to/rulestack/claude-p-what-headless-claude-code-actually-loads-and-when-bare-is-the-right-call-182c",
+   "tier": "C",
+   "result": "rejected",
+   "why": "One unexplained '150k tokens' figure; no method"
+  },
+  {
+   "title": "Search: headless vs interactive plan-window cost (GitHub issue 97074 and write-ups)",
+   "url": "https://github.com/anthropics/claude-code/issues/97074",
+   "tier": "C",
+   "result": "nothing new",
+   "why": "Open, no maintainer reply, reports range 1.1x-2.9x; I did not open the issue itself, so this is hearsay for now"
+  },
+  {
+   "title": "Search: YouTube Partner Program December 2026",
+   "url": "https://blog.youtube/news-and-events/youtube-partner-program-updates-2027-new-opportunities-earn/",
+   "tier": "B",
+   "result": "nothing new",
+   "why": "Search results only (blog not opened today); no December change, Feb 1 2027 rules as already in watch.json"
+  },
+  {
+   "title": "Remotion 5.0 license changes",
+   "url": "https://www.remotion.dev/docs/license/5-0-changes",
+   "tier": "B",
+   "result": "nothing new",
+   "why": "Search snippet only: contractors count toward headcount, free tier up to 3 people; 5.0 release not confirmed, we stay on 4.0.250"
+  },
+  {
+   "title": "API pricing search (Sonnet 5.5, Opus 5.5, Fable)",
+   "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "tier": "B",
+   "result": "nothing new",
+   "why": "Search results only; no Fable 5.2 base price found"
+  },
+  {
+   "title": "GitHub search: claude code token cost reduction",
+   "url": "https://api.github.com/search/repositories?q=claude+code+token+cost+reduction",
+   "tier": "A",
+   "result": "used",
+   "why": "Small repos (under 10 stars) plus glyphdown (non-commercial licence, already skipped)"
+  },
+  {
+   "title": "GitHub search: prompt caching llm",
+   "url": "https://api.github.com/search/repositories?q=prompt+caching+llm",
+   "tier": "A",
+   "result": "used",
+   "why": "optscale-kompressor and rightsize read below"
+  },
+  {
+   "title": "GitHub search: youtube shorts faceless automation",
+   "url": "https://api.github.com/search/repositories?q=youtube+shorts+faceless+automation",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Mostly 0-1 star repos with no licence; awesome-faceless (CC0 list) is a link list only"
+  },
+  {
+   "title": "GitHub search: claude code skills subagents",
+   "url": "https://api.github.com/search/repositories?q=claude+code+skills+subagents",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "wshobson/agents (already watched), LibreChat, buildwithclaude; nothing that fits"
+  }
+ ],
+ "repo_watch": [
+  {
+   "name": "hystax/optscale-kompressor",
+   "url": "https://github.com/hystax/optscale-kompressor",
+   "licence": "MIT",
+   "stars": 95,
+   "last_commit": "2026-12-09",
+   "verdict": "skip",
+   "fit": "Compresses tool output and keeps the prompt cache warm for a long coding session; claims -20% on Claude Code in its own benchmark.",
+   "why": "Its own page says only the keep-warm part (~11%) is the real mechanism and 4 tasks drive the result; our workers are short one-shot runs with little tool output; it is a proxy with no auth by default; `claude -p` not documented."
+  },
+  {
+   "name": "archid21/rightsize",
+   "url": "https://github.com/archid21/rightsize",
+   "licence": "MIT",
+   "stars": 58,
+   "last_commit": "2026-12-04",
+   "verdict": "skip",
+   "fit": "Picks model and effort per prompt in an interactive session via a hook.",
+   "why": "We already fix model and effort per agent in settings.py; it adds a Sonnet call per prompt; savings are the author's own benchmark."
+  }
+ ],
+ "ideas": []
+}

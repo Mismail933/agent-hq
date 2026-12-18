@@ -1,27 +1,31 @@
 {
- "date": "2026-12-17",
- "focus": "tools",
- "note": "No idea today. Claude Code moved to 2.1.351 (fixes only after 2.1.349) and the API notes are about telemetry and sign-in, nothing we use. One small thing to remember: 2.1.349 added CLAUDE_CODE_WEB_SEARCH_MODEL, a way to pick the model that runs web searches (Sage's job); I could not read its docs row, so I did not turn it into an idea. This was a short run (7 searches/queries, 5 pages), below my usual bar, so read 'nothing new' as 'nothing obvious'.",
+ "date": "2026-12-18",
+ "focus": "tokens",
+ "note": "No new idea today. Claude Code is at 2.1.352 (fixes for claude -p results and subagents; nothing we must act on). I looked hard at cutting worker token cost again: the one official flag built for it, --bare, cannot use your subscription login, so our workers can't use it; the other levers (safe mode, effort, 5-minute cache) are already in my earlier ideas and still await your decision. One thing worth knowing: an open, unconfirmed GitHub report says claude -p eats 1.1x-1.8x more of the 5-hour plan window than the same work interactively. We can't act on it, but it is a reason to keep watching the 'api_value_usd' numbers in the usage table. Search count was 13 (9 web searches + 4 GitHub queries), a little under my usual 15.",
  "research": {
-  "searches": 7,
-  "pages_read": 5,
-  "minutes": 10,
+  "searches": 13,
+  "pages_read": 11,
+  "minutes": 25,
   "questions": [
-   "Did Claude Code 2.1.349-2.1.351 add anything that changes how our claude -p workers run or cost?",
-   "Does the new web-search model setting give us a cheaper Sage run without hurting quality?",
-   "Is there a new, permissively licensed repo that would replace part of our Shorts/video pipeline?"
+   "Can any official Claude Code flag cut the start-up tokens of our claude -p workers without leaving the subscription?",
+   "Did Claude Code 2.1.347-2.1.352 change how claude -p results, subagents or cost reporting behave for us?",
+   "Is there a new MIT/Apache token-saving tool that works with claude -p on a subscription?",
+   "Is headless claude -p really more expensive against plan limits than interactive use?"
   ],
   "gaps": [
-   "Could not read the CLAUDE_CODE_WEB_SEARCH_MODEL row in the official env-vars page (the page is 200k characters and my reader cut it off); only the changelog line and a secondary write-up say what it does.",
-   "No official YouTube policy page opened today; only secondary blogs came up for December."
+   "Could not read the env-vars rows for CLAUDE_CODE_WEB_SEARCH_MODEL, CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION and CLAUDE_CODE_PROMPT_CACHE_TTL: the page is 200k characters and my reader stops at 100k. Only the changelog line says what the first does.",
+   "claudeissues.com (mirror of GitHub issue 97074) is not reachable from this session, so I only have a search summary of that issue; github.com/anthropics/claude-code/issues/97074 itself I did not open.",
+   "No official page confirms how much a skills list or auto memory adds to a worker's start-up; the '150k tokens' figure is one blog's unexplained claim (C).",
+   "No Fable 5.2 base price found on a page I opened."
   ]
  },
  "new_today": [
-  "Claude Code 2.1.349: CLAUDE_CODE_WEB_SEARCH_MODEL (choose the model that runs web searches), MCP event subscriptions (beta), fix for hook-deferred tool calls resumed with claude -p --resume, resumed sessions told a command may have run after a crash",
-  "Claude Code 2.1.350 and 2.1.351: bug fixes only",
-  "Claude Code 2.1.347 (seen earlier, still relevant): Bash allow rules like Bash(rm *) no longer cover xargs; in claude -p those commands are refused",
-  "API 12-16: OpenTelemetry export out of beta; tracing covers the advisor tool; Rust SDK public beta; no new model",
-  "Anthropic news: no new model since Fable 5.2 (11-09); latest posts are policy/safety and a hardware standard"
+  "Claude Code 2.1.352: claude -p no longer shows only the last part of an answer (or nothing) when a reply ends in thinking; background subagents in -p resume without waiting; headless/SDK/cloud sessions no longer lose earlier conversation on resume; /code-review in -p hides minor findings on Opus 5.5 and Fable below max effort",
+  "Claude Code 2.1.351 and 2.1.350: bug fixes only",
+  "Claude Code 2.1.349 (seen last run): CLAUDE_CODE_WEB_SEARCH_MODEL; subagent limit 20 to 64; OpenTelemetry cost_usd now one event per retry",
+  "API notes 12-17: Enterprise Frontier Safeguards beta; 12-16 OpenTelemetry out of beta; 12-10 Message Batch requests emit tracing spans; 12-09 async tools on the Messages API. No model, caching or price change.",
+  "Anthropic news 12-17: Claude Conjectures (biology); 12-16 Model Hardware Standard with Arm. No new model since Fable 5.2 / Mythos 5.2 (11-09).",
+  "Claude Code docs: headless page says --bare 'will become the default for -p in a future release'; in bare mode Claude Code does not use your claude.ai login or CLAUDE_CODE_OAUTH_TOKEN, only ANTHROPIC_API_KEY or apiKeyHelper"
  ],
  "checked": [
   {
@@ -29,92 +33,141 @@
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
    "tier": "A",
    "result": "used",
-   "why": "2.1.349-2.1.351 read; nothing needs action; web-search model variable noted"
+   "why": "2.1.352 top; first 100k characters read (newest six versions)"
   },
   {
    "title": "Claude API release notes",
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
    "tier": "A",
    "result": "nothing new",
-   "why": "telemetry, sign-in, Rust SDK; none used by us"
+   "why": "Dec 8-17 entries: telemetry, async tools, plugins API; nothing on models, caching or price"
   },
   {
    "title": "Anthropic news",
    "url": "https://www.anthropic.com/news",
    "tier": "A",
    "result": "nothing new",
-   "why": "no model or product that changes our choices"
+   "why": "No model or product that changes our choices"
+  },
+  {
+   "title": "Claude Code: run programmatically (headless)",
+   "url": "https://code.claude.com/docs/en/headless",
+   "tier": "A",
+   "result": "used",
+   "why": "--bare needs an API key and ignores the subscription login, so it does not fit our workers"
+  },
+  {
+   "title": "Claude Code CLI reference",
+   "url": "https://code.claude.com/docs/en/cli-reference",
+   "tier": "A",
+   "result": "used",
+   "why": "--disable-slash-commands, --setting-sources, --safe-mode, --exclude-dynamic-system-prompt-sections (ignored when --system-prompt is set, which we always do)"
+  },
+  {
+   "title": "Claude Code: manage costs",
+   "url": "https://code.claude.com/docs/en/costs",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "General advice; no figure for headless start-up overhead"
   },
   {
    "title": "Claude Code env vars",
    "url": "https://code.claude.com/docs/en/env-vars",
    "tier": "A",
-   "result": "nothing new",
-   "why": "read the first half only; AUTO_MODE_MODEL, AGENT_PROGRESS_SUMMARIES already known; the web-search row was cut off"
-  },
-  {
-   "title": "Claude Code 2.1.349 coverage (search results)",
-   "url": "https://x.com/ClaudeCodeLog/status/2133268225223725532",
-   "tier": "C",
    "result": "used",
-   "why": "only to confirm the one-line meaning of CLAUDE_CODE_WEB_SEARCH_MODEL; not opened"
+   "why": "CLAUDE_CODE_DISABLE_AUTO_MEMORY and CLAUDE_CODE_DISABLE_CLAUDE_MDS rows confirmed; the web-search rows not reachable (page cut off)"
   },
   {
-   "title": "GitHub search: claude code skills (30 d)",
-   "url": "https://api.github.com/search/repositories?q=claude+code+skills+pushed:>2026-11-17&sort=stars&order=desc",
+   "title": "Use the Agent SDK with your Claude plan",
+   "url": "https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan",
    "tier": "A",
    "result": "nothing new",
-   "why": "big generic skill lists; no fit"
+   "why": "Still: signed-in claude -p draws subscription limits; June 15 change paused; Oct 7 monthly API credits for Max/Team"
   },
   {
-   "title": "GitHub search: youtube shorts automation (30 d)",
-   "url": "https://api.github.com/search/repositories?q=youtube+shorts+automation+pushed:>2026-11-17&sort=stars&order=desc",
-   "tier": "A",
-   "result": "nothing new",
-   "why": "small hobby pipelines (under 100 stars) except yutu, already watched"
-  },
-  {
-   "title": "GitHub search: llm token cost reduction (30 d)",
-   "url": "https://api.github.com/search/repositories?q=llm+token+cost+reduction+pushed:>2026-11-17&sort=stars&order=desc",
-   "tier": "A",
+   "title": "What headless claude -p actually loads",
+   "url": "https://dev.to/rulestack/claude-p-what-headless-claude-code-actually-loads-and-when-bare-is-the-right-call-182c",
+   "tier": "C",
    "result": "rejected",
-   "why": "2-star or 0-star repos; glyphdown is noncommercial"
+   "why": "One unexplained '150k tokens' figure; no method"
   },
   {
-   "title": "GitHub search: remotion video agent (30 d)",
-   "url": "https://api.github.com/search/repositories?q=remotion+video+agent+pushed:>2026-11-17&sort=stars&order=desc",
-   "tier": "A",
-   "result": "rejected",
-   "why": "OpenMontage and OpenChatCut are AGPL (off-limits); motion-skills etc. only ideas, our kit already does this"
-  },
-  {
-   "title": "YouTube Shorts policy, December 2026 (web search)",
-   "url": "https://www.markstudios.com/blog/youtube-shorts-original-content-update-2026",
+   "title": "Search: headless vs interactive plan-window cost (GitHub issue 97074 and write-ups)",
+   "url": "https://github.com/anthropics/claude-code/issues/97074",
    "tier": "C",
    "result": "nothing new",
-   "why": "no December policy change found; Oct 1 originality update and Jan 31 2027 terms deadline already in watch.json"
+   "why": "Open, no maintainer reply, reports range 1.1x-2.9x; I did not open the issue itself, so this is hearsay for now"
+  },
+  {
+   "title": "Search: YouTube Partner Program December 2026",
+   "url": "https://blog.youtube/news-and-events/youtube-partner-program-updates-2027-new-opportunities-earn/",
+   "tier": "B",
+   "result": "nothing new",
+   "why": "Search results only (blog not opened today); no December change, Feb 1 2027 rules as already in watch.json"
+  },
+  {
+   "title": "Remotion 5.0 license changes",
+   "url": "https://www.remotion.dev/docs/license/5-0-changes",
+   "tier": "B",
+   "result": "nothing new",
+   "why": "Search snippet only: contractors count toward headcount, free tier up to 3 people; 5.0 release not confirmed, we stay on 4.0.250"
+  },
+  {
+   "title": "API pricing search (Sonnet 5.5, Opus 5.5, Fable)",
+   "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "tier": "B",
+   "result": "nothing new",
+   "why": "Search results only; no Fable 5.2 base price found"
+  },
+  {
+   "title": "GitHub search: claude code token cost reduction",
+   "url": "https://api.github.com/search/repositories?q=claude+code+token+cost+reduction",
+   "tier": "A",
+   "result": "used",
+   "why": "Small repos (under 10 stars) plus glyphdown (non-commercial licence, already skipped)"
+  },
+  {
+   "title": "GitHub search: prompt caching llm",
+   "url": "https://api.github.com/search/repositories?q=prompt+caching+llm",
+   "tier": "A",
+   "result": "used",
+   "why": "optscale-kompressor and rightsize read below"
+  },
+  {
+   "title": "GitHub search: youtube shorts faceless automation",
+   "url": "https://api.github.com/search/repositories?q=youtube+shorts+faceless+automation",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Mostly 0-1 star repos with no licence; awesome-faceless (CC0 list) is a link list only"
+  },
+  {
+   "title": "GitHub search: claude code skills subagents",
+   "url": "https://api.github.com/search/repositories?q=claude+code+skills+subagents",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "wshobson/agents (already watched), LibreChat, buildwithclaude; nothing that fits"
   }
  ],
  "repo_watch": [
   {
-   "name": "eat-pray-ai/yutu",
-   "url": "https://github.com/eat-pray-ai/yutu",
-   "licence": "Apache-2.0",
-   "stars": 752,
-   "last_commit": "2026-12-16",
-   "verdict": "watch",
-   "fit": "YouTube CLI/MCP; would only matter if the owner ever lets an agent upload (never without his decision)",
-   "why": "actively maintained; needs OAuth to the channel; we have youtube.py read-only"
-  },
-  {
-   "name": "motion-skills (agent skill pack)",
-   "url": "https://github.com/search?q=motion-skills",
+   "name": "hystax/optscale-kompressor",
+   "url": "https://github.com/hystax/optscale-kompressor",
    "licence": "MIT",
-   "stars": 3238,
+   "stars": 95,
    "last_commit": "2026-12-09",
    "verdict": "skip",
-   "fit": "56 motion-graphics skills; our Remotion kit already covers this",
-   "why": "not opened beyond the search listing; no gap it fills"
+   "fit": "Compresses tool output and keeps the prompt cache warm for a long coding session; claims -20% on Claude Code in its own benchmark.",
+   "why": "Its own page says only the keep-warm part (~11%) is the real mechanism and 4 tasks drive the result; our workers are short one-shot runs with little tool output; it is a proxy with no auth by default; `claude -p` not documented."
+  },
+  {
+   "name": "archid21/rightsize",
+   "url": "https://github.com/archid21/rightsize",
+   "licence": "MIT",
+   "stars": 58,
+   "last_commit": "2026-12-04",
+   "verdict": "skip",
+   "fit": "Picks model and effort per prompt in an interactive session via a hook.",
+   "why": "We already fix model and effort per agent in settings.py; it adds a Sonnet call per prompt; savings are the author's own benchmark."
   }
  ],
  "ideas": []

@@ -2,18 +2,18 @@
  "sources": {
   "claude-code-changelog": {
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
-   "last_seen": "2.1.351 (2.1.349 adds CLAUDE_CODE_WEB_SEARCH_MODEL)",
-   "checked": "2026-12-17"
+   "last_seen": "2.1.352 (claude -p thinking-ending result fix, background subagent resume)",
+   "checked": "2026-12-18"
   },
   "api-release-notes": {
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
-   "last_seen": "2026-12-16 OTel out of beta, advisor tracing, Rust SDK beta",
-   "checked": "2026-12-17"
+   "last_seen": "2026-12-17 EFS beta; 12-10 batch spans; 12-09 async tools; no model/cache/price change",
+   "checked": "2026-12-18"
   },
   "anthropic-news": {
    "url": "https://www.anthropic.com/news",
-   "last_seen": "2026-12-16 Model Hardware Standard w/ Arm; no new model since Fable 5.2 (11-09)",
-   "checked": "2026-12-17"
+   "last_seen": "2026-12-17 Claude Conjectures; no new model since Fable 5.2 (11-09)",
+   "checked": "2026-12-18"
   },
   "youtube-ypp-help": {
    "url": "https://support.google.com/youtube/answer/72851",
@@ -33,8 +33,8 @@
   },
   "agent-sdk-plan-billing": {
    "url": "https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan",
-   "last_seen": "updated 2026-10-07: signed-in claude -p still draws subscription limits; Max/Team monthly API credits",
-   "checked": "2026-11-26"
+   "last_seen": "signed-in claude -p still on subscription limits; June 15 change paused; Oct 7 credits",
+   "checked": "2026-12-18"
   },
   "claude-code-env-vars": {
    "url": "https://code.claude.com/docs/en/env-vars",
@@ -53,8 +53,8 @@
   },
   "remotion-5-migration": {
    "url": "https://remotion.dev/docs/5-0-migration",
-   "last_seen": "5.0 not released; contractors will count toward team size; we pin 4.0.250",
-   "checked": "2026-12-16"
+   "last_seen": "5.0 license: contractors count toward headcount, free up to 3; release not confirmed",
+   "checked": "2026-12-18"
   },
   "claude-code-errors": {
    "url": "https://code.claude.com/docs/en/errors",
@@ -128,8 +128,8 @@
   },
   "claude-code-headless-docs": {
    "url": "https://code.claude.com/docs/en/headless",
-   "last_seen": "bare mode needs API key, never OAuth; 'will become default for -p in a future release'",
-   "checked": "2026-11-25"
+   "last_seen": "--bare needs API key (no subscription login); will become -p default in a future release",
+   "checked": "2026-12-18"
   },
   "claude-api-pricing": {
    "url": "https://platform.claude.com/docs/en/about-claude/pricing",
@@ -299,6 +299,20 @@
    "verdict": "watch",
    "checked": "2026-12-12",
    "note": "MIT eval tool; Claude Code only via Agent SDK provider; not needed now"
+  },
+  "hystax/optscale-kompressor": {
+   "stars": 95,
+   "last_commit": "2026-12-09",
+   "verdict": "skip",
+   "checked": "2026-12-18",
+   "note": "MIT proxy, ~11% real mechanism by its own text; short one-shot workers gain little"
+  },
+  "archid21/rightsize": {
+   "stars": 58,
+   "last_commit": "2026-12-04",
+   "verdict": "skip",
+   "checked": "2026-12-18",
+   "note": "MIT interactive router; we already fix model per agent"
   }
  },
  "issues": {
