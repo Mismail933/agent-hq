@@ -54,14 +54,32 @@ function Backdrop({glow = 0}) {
 // ---------- a real photo with a slow push, tags on words, an optional countdown ring ----------
 export function ChPhoto({s, fps}) {
   const f = useCurrentFrame(), t = f / fps, dur = (s.b - s.a) || 3;
-  const z = interpolate(t, [0, dur], s.zoom || [1.0, 1.12], clamp);
-  const [fx, fy] = s.focus || [50, 50];
+  let z = interpolate(t, [0, dur], s.zoom || [1.0, 1.12], clamp);
+  let [fx, fy] = s.focus || [50, 50];
+  if (s.keys && s.keys.length) {   // [[t | cue name, fx, fy, z], ...] eased between keys
+    const K = s.keys.map((k) => [typeof k[0] === 'string' ? (cueOf(s, k[0]) ?? 0) : k[0], k[1], k[2], k[3]]);
+    let p = K[0].slice(1);
+    for (let i = 0; i < K.length; i++) {
+      if (t >= K[i][0]) p = K[i].slice(1);
+      if (i + 1 < K.length && t >= K[i][0] && t < K[i + 1][0]) { const u = ease((t - K[i][0]) / Math.max(0.3, Math.min(1.6, K[i + 1][0] - K[i][0]))); p = K[i].slice(1).map((v, j) => v + (K[i + 1][j + 1] - v) * u); }
+    }
+    [fx, fy, z] = p; z *= 1 + 0.03 * (t / dur);
+  }
+  const fl = s.flash != null ? cueOf(s, s.flash) : null, ft = fl != null ? t - fl : -1;
+  if (ft >= 0) z *= 1 + 0.07 * spring({frame: Math.round(ft * fps), fps, config: {damping: 14, stiffness: 200}});
+  const sh = ft >= 0 && ft < 0.32 ? (1 - ft / 0.32) * 7 : 0;   // micro-shake on the impact only (Bassel's brief)
+  const sx = sh * Math.sin(f * 2.7), sy = sh * Math.cos(f * 3.1);
+  const flick = s.flicker ? 1 + 0.06 * Math.sin(f / 3.1) * Math.sin(f / 7.3) : 1;
+  const wp = s.wipe ? ease(ramp(t, cueOf(s, s.wipe.on) ?? 0, s.wipe.dur || 1.2)) : 1;
+  const clip = s.wipe ? (s.wipe.dir === 'right' ? `inset(0 ${(1 - wp) * 100}% 0 0)` : `inset(0 0 ${(1 - wp) * 100}% 0)`) : 'none';
   const dim = s.dim != null ? s.dim : (s.tags || s.timer ? 0.25 : 0);
   const tm = s.timer;
   return (
     <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
-      <Img src={staticFile(s.src)} style={{position: 'absolute', width: W, height: H, objectFit: 'cover', objectPosition: `${fx}% ${fy}%`,
-                                           transform: `scale(${z})`, transformOrigin: `${fx}% ${fy}%`, filter: s.grade || 'none'}} />
+      {s.wipe && s.wipe.under ? <Img src={staticFile(s.wipe.under)} style={{position: 'absolute', width: W, height: H, objectFit: 'cover'}} /> : null}
+      <Img src={staticFile(s.src)} style={{position: 'absolute', width: W, height: H, objectFit: 'cover', objectPosition: `${fx}% ${fy}%`, clipPath: clip,
+                                           transform: `translate(${sx}px, ${sy}px) scale(${z})`, transformOrigin: `${fx}% ${fy}%`, filter: `${s.grade || ''} brightness(${flick})`}} />
+      {ft >= 0 && ft < 0.25 ? <AbsoluteFill style={{background: '#FFF3D6', opacity: 0.75 * (1 - ft / 0.25)}} /> : null}
       {dim ? <AbsoluteFill style={{background: `linear-gradient(180deg, rgba(0,0,0,${dim}) 0%, rgba(0,0,0,${dim * 0.4}) 45%, rgba(0,0,0,${dim * 1.6}) 100%)`}} /> : null}
       {(s.tags || []).map((g, i) => <Tag key={i} text={g.text} sub={g.sub} x={g.x || 540} y={g.y} size={g.size || 50} color={g.color || '#fff'}
                                           k={pop(f, fps, cueOf(s, g.cue) ?? g.at) * (g.off != null && t > (cueOf(s, g.off) ?? g.off) ? Math.max(0, 1 - (t - (cueOf(s, g.off) ?? g.off)) * 4) : 1)} />)}
@@ -241,7 +259,7 @@ export function ChRifle({s, fps}) {
         <path d={lumps(bx, by + 60, 170, 120, 3, 22)} fill="url(#rBlob)" stroke="#0E0E0E" strokeWidth={5} />
         <path d={lumps(bx - 40, by + 20, 60, 30, 11, 12)} fill="#3A3532" />
         {/* drill on a trolley */}
-        {rifle < 0.05 ? (() => { const dx = 150 + 200 * Math.min(1, drill * 1.4) - (broke ? 60 * ramp(t, c('fail'), 0.3) : 0);
+        {rifle < 0.05 && !s.nodrill ? (() => { const dx = 150 + 200 * Math.min(1, drill * 1.4) - (broke ? 60 * ramp(t, c('fail'), 0.3) : 0);
           return <g>
             <rect x={dx - 120} y={880} width={180} height={70} rx={10} fill="#C9A227" stroke={INK} strokeWidth={4} />
             <circle cx={dx - 90} cy={955} r={18} fill={INK} /><circle cx={dx + 30} cy={955} r={18} fill={INK} />
@@ -283,7 +301,7 @@ export function ChDecay({s, fps}) {
   return (
     <AbsoluteFill>
       <Backdrop />
-      <svg width={W} height={H} style={{position: 'absolute', opacity: Math.max(0, 1 - dust * 3)}}>
+      <svg width={W} height={H} style={{position: 'absolute', opacity: s.dust_only ? 0 : Math.max(0, 1 - dust * 3)}}>
         <line x1={x0} y1={y0} x2={x1 + 20} y2={y0} stroke="#8CA3C4" strokeWidth={4} />
         <defs><linearGradient id="dArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={LAVA} stopOpacity="0.45" /><stop offset="1" stopColor={LAVA} stopOpacity="0" /></linearGradient>
           <clipPath id="dClip"><rect x={x0} y={0} width={(x1 - x0) * draw} height={H} /></clipPath>
@@ -296,7 +314,7 @@ export function ChDecay({s, fps}) {
           <text x={X(p[0]) + (i === 0 ? 20 : 0)} y={Y(p[1]) - 40} textAnchor={i === 0 ? 'start' : 'middle'} fontFamily={FONT} fontWeight={900} fontSize={48} fill="#fff">{p[1].toLocaleString('en-US')}</text>
         </g>; })}
       </svg>
-      <Tag text="ROENTGENS PER HOUR" x={540} y={250} k={pop(f, fps, c('draw') ?? 0.2) * (1 - dust)} size={46} color={YEL} plate={false} />
+      <Tag text="ROENTGENS PER HOUR" x={540} y={250} k={s.dust_only ? 0 : pop(f, fps, c('draw') ?? 0.2) * (1 - dust)} size={46} color={YEL} plate={false} />
       {/* the Foot cracking into dust */}
       {dust > 0 ? <svg width={W} height={H} style={{position: 'absolute'}}>
         <path d={lumps(540, 820, 260, 170, 5, 24)} fill="#2B2826" stroke="#0E0E0E" strokeWidth={5} opacity={Math.min(1, dust * 4) * (1 - Math.max(0, dust - 0.75) * 2.5)} />
@@ -393,6 +411,37 @@ export function ChCompare({s, fps}) {
   );
 }
 
+// ---------- Bassel 18:49: what the number means for a body (sieverts): a clock next to the Foot runs, the levels light up ----------
+export function ChScale({s, fps}) {
+  const f = useCurrentFrame(), t = f / fps, c = (k) => cueOf(s, k);
+  const k0 = pop(f, fps, c('on') ?? 0), run = ease(ramp(t, c('run') ?? 0.6, s.run || 3.6));
+  const secs = 360 * run, rate = s.rate || 100 / 3600;   // Sv per second next to it (about 100 Sv an hour)
+  const dose = secs * rate;
+  const L = s.levels || [[0.0024, 'A NORMAL YEAR', '0.0024 Sv'], [1, 'RADIATION SICKNESS', '1 Sv'], [4.5, '50/50 CHANCE OF DEATH', '4.5 Sv'], [10, 'ALMOST CERTAIN DEATH', '10 Sv']];
+  const mm = Math.floor(secs / 60), ss = String(Math.floor(secs % 60)).padStart(2, '0');
+  return (
+    <AbsoluteFill>
+      <Backdrop glow={Math.min(1, dose / 10) * 0.6} />
+      <Tag text={s.head || 'ABOUT 100 SIEVERTS'} sub={s.head_sub || 'every hour, next to it in 1986'} x={540} y={170} k={k0} size={62} plate={false} />
+      <div style={{position: 'absolute', left: 0, width: W, top: 340, textAlign: 'center', opacity: Math.min(1, k0 * 1.5)}}>
+        <div style={{fontFamily: FONT, fontWeight: 800, fontSize: 34, color: '#9FB3CC', letterSpacing: 3}}>TIME NEXT TO IT</div>
+        <div style={{fontFamily: FONT, fontWeight: 900, fontSize: 120, color: '#fff', textShadow: '0 8px 30px rgba(0,0,0,0.6)'}}>{mm}:{ss}</div>
+      </div>
+      {L.map(([lim, name, val], i) => {
+        const y = 600 + i * 132, lit = dose >= lim, k = pop(f, fps, c('on') != null ? (c('on') + 0.15 + i * 0.12) : 0.2 + i * 0.12);
+        const fill = Math.min(1, dose / lim), col = i === 0 ? '#7FC8A9' : i === 1 ? YEL : i === 2 ? '#FF8A3A' : '#FF3B30';
+        return <div key={i} style={{position: 'absolute', left: 110, width: 860, top: y, height: 104, transform: `translateX(${(1 - Math.min(1, k)) * -60}px)`, opacity: Math.min(1, k * 1.4)}}>
+          <div style={{position: 'absolute', inset: 0, borderRadius: 20, background: 'rgba(255,255,255,0.08)', border: `3px solid ${lit ? col : 'rgba(255,255,255,0.18)'}`}} />
+          <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: `${fill * 100}%`, borderRadius: 18, background: `linear-gradient(90deg, ${col}55, ${col}AA)`}} />
+          <div style={{position: 'absolute', left: 28, top: 26, fontFamily: FONT, fontWeight: 900, fontSize: 40, color: '#fff'}}>{name}</div>
+          <div style={{position: 'absolute', right: 28, top: 30, fontFamily: FONT, fontWeight: 800, fontSize: 34, color: lit ? col : '#9FB3CC'}}>{val}</div>
+        </div>;
+      })}
+      {s.foot ? <Tag text={s.foot} x={540} y={1150} k={pop(f, fps, c('foot'))} size={44} color={YEL} plate={false} /> : null}
+    </AbsoluteFill>
+  );
+}
+
 // every graphic drifts slowly in, so nothing ever sits dead still
 const drift = (C) => function Drifting({s, fps}) {
   const f = useCurrentFrame(), dur = Math.max(1, ((s.b || 0) - (s.a || 0)) * fps);
@@ -400,4 +449,4 @@ const drift = (C) => function Drifting({s, fps}) {
   return <AbsoluteFill style={{transform: `scale(${z})`}}><C s={s} fps={fps} /></AbsoluteFill>;
 };
 
-export const CH_ANIMS = {ch_photo: ChPhoto, ch_reactor: drift(ChReactor), ch_geiger: drift(ChGeiger), ch_rifle: drift(ChRifle), ch_decay: drift(ChDecay), ch_shelter: drift(ChShelter), ch_compare: drift(ChCompare)};
+export const CH_ANIMS = {ch_photo: ChPhoto, ch_reactor: drift(ChReactor), ch_geiger: drift(ChGeiger), ch_rifle: drift(ChRifle), ch_decay: drift(ChDecay), ch_shelter: drift(ChShelter), ch_compare: drift(ChCompare), ch_scale: drift(ChScale)};

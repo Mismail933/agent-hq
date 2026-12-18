@@ -195,7 +195,7 @@ export function Captions({words, fps, top = 1260, size = 0}) {
   );
 }
 
-export const FactShort = ({shots = [], pops = [], words = [], hook = null, credit = '', theme = null, cap_top = 0}) => {
+export const FactShort = ({shots = [], pops = [], words = [], hook = null, credit = '', theme = null, cap_top = 0, grain = 0}) => {
   const {fps} = useVideoConfig();
   TH = {font: 'Archivo Black', accent: YELLOW, caption: 'Montserrat', weight: 900, upper: true, ...(theme || {})};
   const f = useCurrentFrame();
@@ -217,6 +217,12 @@ export const FactShort = ({shots = [], pops = [], words = [], hook = null, credi
           {hook.text.split('|').map((x, i) => <div key={i} style={{color: i % 2 ? TH.accent : '#fff'}}>{x}</div>)}
         </div>
       ) : null}
+      {grain ? <>{/* Bassel 12-18: light film grain + vignette over the whole edit */}
+        <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, transparent 58%, rgba(0,0,0,0.5) 100%)', pointerEvents: 'none'}} />
+        <svg width={1080} height={1920} style={{position: 'absolute', opacity: grain, mixBlendMode: 'overlay', pointerEvents: 'none'}}>
+          <filter id="fsGrain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed={f % 97} /><feColorMatrix type="saturate" values="0" /></filter>
+          <rect width="100%" height="100%" filter="url(#fsGrain)" />
+        </svg></> : null}
       <Captions words={words} fps={fps} {...(cap_top ? {top: cap_top} : {})} />
       {credit ? <div style={{position: 'absolute', left: 40, right: 140, bottom: 70, fontFamily: 'Montserrat', fontSize: 18, color: 'rgba(255,255,255,0.55)'}}>{credit}</div> : null}
     </AbsoluteFill>
