@@ -9,6 +9,7 @@ import {AbsoluteFill, Img, OffthreadVideo, Sequence, interpolate, spring, static
 import {FONT_CSS} from './fonts';
 import {Cyclones} from './Cyclones';
 import {SatStage, WorldStage, GlobeStage} from './NauruStage';
+import {CH_ANIMS} from './ChernobylStage';
 
 const W = 1080, H = 1920;
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'};
@@ -52,7 +53,7 @@ function Shot({s, fps}) {
         <div style={{position: 'absolute', left: 0, top: H / 2 - 3, width: W, height: 6, background: '#fff', opacity: 0.85}} />
       </AbsoluteFill>);
   }
-  if (s.kind === 'anim') return <AbsoluteFill style={{opacity: fade}}>{s.anim === 'cyclones' ? <Cyclones s={s} fps={fps} /> : s.anim === 'year' ? <YearCard s={s} fps={fps} /> : s.anim === 'source' ? <SourceCard s={s} fps={fps} /> : s.anim === 'island' ? <Island s={s} fps={fps} /> : s.anim === 'sat' ? <SatStage s={s} fps={fps} /> : s.anim === 'world' ? <WorldStage s={s} fps={fps} /> : s.anim === 'globe' ? <GlobeStage s={s} fps={fps} /> : <Equator s={s} fps={fps} />}</AbsoluteFill>;
+  if (s.kind === 'anim') return <AbsoluteFill style={{opacity: fade}}>{CH_ANIMS[s.anim] ? React.createElement(CH_ANIMS[s.anim], {s, fps}) : s.anim === 'cyclones' ? <Cyclones s={s} fps={fps} /> : s.anim === 'year' ? <YearCard s={s} fps={fps} /> : s.anim === 'source' ? <SourceCard s={s} fps={fps} /> : s.anim === 'island' ? <Island s={s} fps={fps} /> : s.anim === 'sat' ? <SatStage s={s} fps={fps} /> : s.anim === 'world' ? <WorldStage s={s} fps={fps} /> : s.anim === 'globe' ? <GlobeStage s={s} fps={fps} /> : <Equator s={s} fps={fps} />}</AbsoluteFill>;
   if (s.paper) return <AbsoluteFill style={{opacity: fade}}><Paper s={s} fps={fps} media={media} /></AbsoluteFill>;
   return (
     <AbsoluteFill style={{opacity: fade, background: '#000'}}>
