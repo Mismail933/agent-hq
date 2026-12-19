@@ -1,0 +1,99 @@
+{
+ "date": "2026-12-19",
+ "focus": "results",
+ "note": "No idea today. Claude Code is at 2.1.353 (fixes for claude -p / --json-schema when background work starts another turn, plus a new earlier_results field); nothing we must act on. YouTube has no new official Shorts or policy change since your last check: Partner Program term updates still start 2027-02-01 (accept by 2027-01-31) and the 'original content on Shorts' recommendation change from 10-01 still has no start date. This was a short run (5 searches/queries, 6 pages), below my usual bar, so read 'nothing new' as 'nothing obvious'.",
+ "research": {
+  "searches": 5,
+  "pages_read": 6,
+  "minutes": 8,
+  "questions": [
+   "Did YouTube publish any new Shorts, monetization or originality rule since 2026-12-16?",
+   "Did Claude Code 2.1.352-353 or the API notes change anything for claude -p workers, schemas or routines?",
+   "Any new healthy MIT/Apache repo for faceless Shorts or token cost worth a scorecard?"
+  ],
+  "gaps": [
+   "No primary YouTube source dated December 2026 on Shorts rules; only press and the Help Community post from 10-01.",
+   "Did not read the part of the Claude Code changelog beyond 2.1.350 in detail, or the API notes before Dec 11."
+  ]
+ },
+ "new_today": [
+  "Claude Code 2.1.353: structured_output no longer missing from --json-schema output when background work starts a later turn; new earlier_results field; -p no longer returns empty when a reply switches to a fallback model",
+  "Claude Code 2.1.352: -p results no longer cut to the last part of the answer; headless sessions keep earlier conversation on resume",
+  "API notes 12-18: images from MCP tools (beta); nothing on models, caching or prices",
+  "Anthropic news 12-15 to 12-18: safeguards and policy posts only, no new model"
+ ],
+ "checked": [
+  {
+   "title": "Claude Code CHANGELOG",
+   "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+   "tier": "A",
+   "result": "used",
+   "why": "2.1.353 and 2.1.352 are fixes for claude -p; no action needed"
+  },
+  {
+   "title": "Claude API release notes",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "MCP images, tracing, plugins API; no model, cache or price change"
+  },
+  {
+   "title": "Anthropic news",
+   "url": "https://www.anthropic.com/news",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "no new model since Fable 5.2 (11-09)"
+  },
+  {
+   "title": "YouTube Creator updates",
+   "url": "https://support.google.com/youtube/answer/9072033",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "no Shorts or monetization items visible"
+  },
+  {
+   "title": "YouTube Partner Program help",
+   "url": "https://support.google.com/youtube/answer/72851",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "same thresholds; term updates from 2027-02-01, accept by 2027-01-31"
+  },
+  {
+   "title": "ppc.land: re-uploaded Shorts lose reach",
+   "url": "https://ppc.land/re-uploaded-shorts-lose-reach-as-youtube-favours-original-clips/",
+   "tier": "B",
+   "result": "nothing new",
+   "why": "restates the 10-01 post; still no start date"
+  },
+  {
+   "title": "GitHub search: Claude Code subagents/skills",
+   "url": "https://api.github.com/search/repositories?q=claude+code+subagents+skills",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "big generic hubs (wshobson/agents etc.); nothing that fits our pipeline"
+  },
+  {
+   "title": "GitHub search: faceless YouTube Shorts automation",
+   "url": "https://api.github.com/search/repositories?q=faceless+youtube+shorts+automation",
+   "tier": "A",
+   "result": "rejected",
+   "why": "tiny repos (under 70 stars), several with no licence"
+  },
+  {
+   "title": "GitHub search: LLM token cost / caching",
+   "url": "https://api.github.com/search/repositories?q=llm+prompt+caching+token+cost",
+   "tier": "A",
+   "result": "rejected",
+   "why": "small repos; glyphdown is PolyForm Noncommercial; none fit claude -p workers"
+  },
+  {
+   "title": "Web search: YouTube policy December 2026",
+   "url": "https://www.tubefilter.com/2026/07/13/youtube-inauthentic-content-monetization-policy-update/",
+   "tier": "B",
+   "result": "nothing new",
+   "why": "July clarification of inauthentic content; rules unchanged"
+  }
+ ],
+ "repo_watch": [],
+ "ideas": []
+}

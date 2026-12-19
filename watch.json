@@ -2,23 +2,23 @@
  "sources": {
   "claude-code-changelog": {
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
-   "last_seen": "2.1.352 (claude -p thinking-ending result fix, background subagent resume)",
-   "checked": "2026-12-18"
+   "last_seen": "2.1.353 (claude -p structured_output + earlier_results fixes)",
+   "checked": "2026-12-19"
   },
   "api-release-notes": {
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
-   "last_seen": "2026-12-17 EFS beta; 12-10 batch spans; 12-09 async tools; no model/cache/price change",
-   "checked": "2026-12-18"
+   "last_seen": "2026-12-18 MCP images beta; 12-16 OTel GA; no model/cache/price change",
+   "checked": "2026-12-19"
   },
   "anthropic-news": {
    "url": "https://www.anthropic.com/news",
-   "last_seen": "2026-12-17 Claude Conjectures; no new model since Fable 5.2 (11-09)",
-   "checked": "2026-12-18"
+   "last_seen": "2026-12-18 safeguards post; no new model since Fable 5.2 (11-09)",
+   "checked": "2026-12-19"
   },
   "youtube-ypp-help": {
    "url": "https://support.google.com/youtube/answer/72851",
    "last_seen": "4,000 h / 10M Shorts views per 90 d today; updated terms from 2027-02-01, accept by 2027-01-31",
-   "checked": "2026-12-16",
+   "checked": "2026-12-19",
    "note": "Aug 2026 reports: new-creator bar 8,000 h or 20M Shorts views from Feb 2027 (press only, B/C)"
   },
   "claude-code-prompt-caching-docs": {
