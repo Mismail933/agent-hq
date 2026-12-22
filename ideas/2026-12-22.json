@@ -1,0 +1,187 @@
+{
+  "date": "2026-12-22",
+  "focus": "reliability",
+  "note": "One idea today: Claude Code 2.1.354 (out now) makes our 'sonnet' and 'opus' worker aliases point at Sonnet 5.6 and Opus 5.6, released yesterday, so the PC's workers will switch models by themselves on its next update. Prices are unchanged, but the docs say structured answers behave differently on models after 5.5, and all our workers rely on --json-schema. Pin them first, then try 5.6 on purpose. This was a shorter run than my usual bar (see research counts).",
+  "research": {
+    "searches": 5,
+    "pages_read": 13,
+    "minutes": 25,
+    "questions": [
+      "Does the 5.6 release change anything our workers or the cost counter depend on (aliases, prices, structured output, retirement dates)?",
+      "What does Claude Code 2.1.354 change for claude -p, --json-schema, timeouts and sessions?",
+      "Are there deprecations of the model IDs we use (sonnet-5-5, opus-5-5, haiku-4-5)?"
+    ],
+    "gaps": [
+      "No official statement on how claude -p --json-schema behaves on a model after 5.5: the later-models doc describes the API only. Two web searches found no report about 5.6 with --json-schema (the search index was also stale about 5.6, so I used the docs themselves).",
+      "Did not read Sonnet 5.6's own migration guide or the 5.6 announcement page: those URLs I guessed returned 404.",
+      "Did not do a YouTube-policy sweep today (not a results day); last check 12-19.",
+      "Below my usual 15 searches: only 5 searches/queries, 13 pages."
+    ]
+  },
+  "new_today": [
+    "Claude Opus 5.6 and Sonnet 5.6 released 2026-12-21: same prices as 5.5 ($4/$20 and $2/$10), cache hits $0.20 and $0.10 per MTok",
+    "Claude Code 2.1.354: 'opus' now means Opus 5.6, 'sonnet' means Sonnet 5.6 (and 'default' Sonnet 5.6)",
+    "Models after 5.5 can end a structured-output request with stop_reason schema_enforcement_failed (billed); on 5.5 and earlier the schema is guaranteed",
+    "Claude Code 2.1.354 fixes: --json-schema reporting success when the content filter stopped the reply; claude -p exiting 1 'No messages returned' when a usage-limit update arrived after the result; claude -p stopping background subagents after 10 minutes",
+    "Claude Code 2.1.353: claude -p json output gains earlier_results; structured_output no longer lost when background work starts a later turn",
+    "Deprecation table: claude-sonnet-5-5 and claude-opus-5-5 not retired before 2027-09; claude-haiku-4-5-20251001 not before 2026-10-15 (already past: no retirement notice yet); Opus 4.5 retires 2027-01-22",
+    "API 2026-12-18: images from MCP tools (beta); TLS certificates moving to P-384"
+  ],
+  "checked": [
+    {
+      "title": "Claude Code CHANGELOG",
+      "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+      "tier": "A",
+      "result": "used",
+      "why": "2.1.352-2.1.354 read; alias move and claude -p fixes"
+    },
+    {
+      "title": "Claude API release notes",
+      "url": "https://platform.claude.com/docs/en/release-notes/overview",
+      "tier": "A",
+      "result": "used",
+      "why": "12-21 launch of Opus/Sonnet 5.6, schema_enforcement_failed note"
+    },
+    {
+      "title": "Anthropic news",
+      "url": "https://www.anthropic.com/news",
+      "tier": "A",
+      "result": "used",
+      "why": "12-21 'Introducing Claude Opus 5.6 and Claude Sonnet 5.6' listed; I read the headline only, not the post"
+    },
+    {
+      "title": "Claude Code model configuration",
+      "url": "https://code.claude.com/docs/en/model-config",
+      "tier": "A",
+      "result": "used",
+      "why": "alias table and version history; pinning with full model names; effort default medium"
+    },
+    {
+      "title": "Structured outputs",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+      "tier": "A",
+      "result": "used",
+      "why": "guarantee holds on 5.5 and earlier only"
+    },
+    {
+      "title": "Structured outputs on later models",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/later-models",
+      "tier": "A",
+      "result": "used",
+      "why": "an alias does not move an API request to a later model; may never match; billed"
+    },
+    {
+      "title": "Handling output that never matches a schema",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/output-that-never-matches",
+      "tier": "A",
+      "result": "used",
+      "why": "recovery = discard and send again once, then log"
+    },
+    {
+      "title": "Model deprecations",
+      "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "tier": "A",
+      "result": "used",
+      "why": "no retirement date for the IDs we use before late 2027"
+    },
+    {
+      "title": "Pricing",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "tier": "A",
+      "result": "used",
+      "why": "5.6 prices equal 5.5; our PRICES_PER_MTOK has no 5-6 key"
+    },
+    {
+      "title": "Run Claude Code programmatically (headless)",
+      "url": "https://code.claude.com/docs/en/headless",
+      "tier": "A",
+      "result": "used",
+      "why": "no structured_output field when a run ends without valid output; --bare advice; background wait cap"
+    },
+    {
+      "title": "Search: Claude Opus 5.6 Sonnet 5.6 introducing",
+      "url": "https://www.mindstudio.ai/blog/claude-opus-sonnet-5-6-stealth-upgrade",
+      "tier": "C",
+      "result": "rejected",
+      "why": "stale: said 5.6 does not exist; contradicted by the official docs"
+    },
+    {
+      "title": "Search: 2.1.354 sonnet alias json-schema issue",
+      "url": "https://claudeissues.com/issue/18536-bug-json-schema-defined-json-doesnt-exist-in-structured-output",
+      "tier": "C",
+      "result": "nothing new",
+      "why": "older --json-schema bugs, none about 5.6"
+    },
+    {
+      "title": "GitHub search: claude code subagents skills",
+      "url": "https://api.github.com/search/repositories?q=claude+code+subagents+skills",
+      "tier": "B",
+      "result": "nothing new",
+      "why": "wshobson/agents already on watch; others not relevant"
+    },
+    {
+      "title": "GitHub search: prompt regression testing",
+      "url": "https://api.github.com/search/repositories?q=llm+eval+regression+prompt+testing",
+      "tier": "B",
+      "result": "rejected",
+      "why": "all under 10 stars"
+    },
+    {
+      "title": "Anthropic news post for 5.6 / 5.6 migration guide",
+      "url": "https://platform.claude.com/docs/en/models/sonnet-5-6/migration-guide",
+      "tier": "A",
+      "result": "rejected",
+      "why": "not opened: guessed URLs returned 404 (link appears in the deprecations page)"
+    }
+  ],
+  "repo_watch": [
+    {
+      "name": "wshobson/agents",
+      "url": "https://github.com/wshobson/agents",
+      "licence": "MIT",
+      "stars": 44014,
+      "last_commit": "2026-12-21",
+      "verdict": "watch",
+      "fit": "role-prompt library, reference only",
+      "why": "healthy and active; nothing we need to install"
+    }
+  ],
+  "ideas": [
+    {
+      "id": "2026-12-22-1",
+      "title": "Pin our workers to the model we tested, then try 5.6 on purpose",
+      "area": "reliability",
+      "problem": "workers.py starts every worker with --model <alias> (settings.WORKER_MODELS = 'sonnet' / 'opus'). Claude Code's own model table says that from v2.1.354 'sonnet' means Sonnet 5.6 and 'opus' means Opus 5.6. The PC updates Claude Code by itself, so Vera, Sage, Calina, Serge, Doulya, Omar, Scout (sonnet) and Israa, Rana, Ghassan, Tarek (opus) will switch models overnight with no change on our side. Every one of them except the free-text ones asks for --json-schema, and Anthropic's docs say models after 5.5 no longer guarantee that the answer matches the schema (they can stop with schema_enforcement_failed and still bill). Our code treats a missing structured_output as 'Unavailable' and then pays the API fallback (workers.py: 'Claude Code finished without the structured answer'). We also log model='sonnet' in the usage table, so we could not even tell afterwards which model answered. Prices do not change (5.6 = 5.5), so this is about not being surprised, not about money.",
+      "proposal": "1) settings.py WORKER_MODELS: use full names instead of aliases: 'claude-sonnet-5-5' for the sonnet agents, 'claude-opus-5-5' for the opus ones (Claude Code accepts full names and the model-config doc says that is how to hold a version; both IDs are not retired before Sept 2027). 2) settings.py PRICES_PER_MTOK: add 'claude-sonnet-5-6': (2.00, 10.00) and 'claude-opus-5-6': (4.00, 20.00) so the API-fallback cost counter never falls back to the unknown-model default of (5.0, 25.0) in control_plane.price(). 3) workers.run: when ok but structured_output is missing, run the same command once more before raising Unavailable (the doc's own recovery step: discard and send again once), and put the first model name found in out['modelUsage'] into the model_call info so the real model is logged. 4) After a week of normal work, switch ONE low-risk worker (Vera, the shortest run) to 'claude-sonnet-5-6' with settings_local.py and compare against the old runs on: structured_output present, run time, api_value_usd. Move the others only if it is equal or better.",
+      "gain": "No silent model change in our pipeline; a missing structured answer costs one cheap retry instead of a paid API run; the usage table shows the model that really answered. Measured by: zero 'fallback_api' events with reason 'structured answer' after the 5.6 switch, and model_call events showing claude-sonnet-5-5 / claude-opus-5-5.",
+      "test": "Normal: run Vera in practice mode with HQ_WORKER_ENGINE=claude_code on one saved idea; pass = verdict returned, model_call shows model 'claude-sonnet-5-5' and modelUsage has that name. Edge: make Vera's schema impossible on purpose (a required field with an enum of zero values) once; pass = exactly one retry then Unavailable, and the log says retried. Failure: run with --model claude-sonnet-5-6 on Vera and put a deliberately wrong claude path in HQ_CLAUDE_PATH; pass = Unavailable with a clear reason and the API fallback runs as before, no crash.",
+      "effort": "S",
+      "confidence": "moderate",
+      "confidence_why": "The alias move (Claude Code model-config table, A) and the structured-output change after 5.5 (API docs, A) are both documented. The weakest link: no source says what claude -p --json-schema does on 5.6, so the retry and the one-worker trial are how we find out.",
+      "risks": "Full model names mean we must update them by hand when 5.5 retires (not before Sept 2027). Sonnet 5.6 may in fact be better; the one-worker trial in step 4 is how we find out. Retrying once can double the cost of a run that fails for another reason, so retry only when structured_output is missing and the run otherwise succeeded. workers.py and settings.py are protected from Ghassan: Builder chat only.",
+      "links": [
+        {
+          "title": "Claude Code model configuration (alias table, version history)",
+          "url": "https://code.claude.com/docs/en/model-config"
+        },
+        {
+          "title": "Structured outputs on later models",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/later-models"
+        },
+        {
+          "title": "Handling output that never matches a schema",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/output-that-never-matches"
+        },
+        {
+          "title": "API release notes (12-21)",
+          "url": "https://platform.claude.com/docs/en/release-notes/overview"
+        },
+        {
+          "title": "Model deprecations",
+          "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+        }
+      ],
+      "builds_on": ""
+    }
+  ]
+}

@@ -2,18 +2,18 @@
  "sources": {
   "claude-code-changelog": {
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
-   "last_seen": "2.1.353 (claude -p structured_output + earlier_results fixes)",
-   "checked": "2026-12-19"
+   "last_seen": "2.1.354 (aliases -> Sonnet/Opus 5.6; claude -p fixes)",
+   "checked": "2026-12-22"
   },
   "api-release-notes": {
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
-   "last_seen": "2026-12-18 MCP images beta; 12-16 OTel GA; no model/cache/price change",
-   "checked": "2026-12-19"
+   "last_seen": "2026-12-21 Opus 5.6 + Sonnet 5.6 launch, same prices; schema_enforcement_failed after 5.5",
+   "checked": "2026-12-22"
   },
   "anthropic-news": {
    "url": "https://www.anthropic.com/news",
-   "last_seen": "2026-12-18 safeguards post; no new model since Fable 5.2 (11-09)",
-   "checked": "2026-12-19"
+   "last_seen": "2026-12-21 Introducing Claude Opus 5.6 and Sonnet 5.6",
+   "checked": "2026-12-22"
   },
   "youtube-ypp-help": {
    "url": "https://support.google.com/youtube/answer/72851",
@@ -63,8 +63,8 @@
   },
   "claude-code-model-config": {
    "url": "https://code.claude.com/docs/en/model-config",
-   "last_seen": "fable alias = Fable 5.2; -p bills Fable usage credits without asking; efforts low..max",
-   "checked": "2026-11-12"
+   "last_seen": "v2.1.354: opus/sonnet aliases = 5.6; full names pin",
+   "checked": "2026-12-22"
   },
   "claude-code-routines-doc": {
    "url": "https://code.claude.com/docs/en/routines",
@@ -98,8 +98,8 @@
   },
   "model-deprecations": {
    "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-   "last_seen": "Haiku 4.5 active, 'not sooner than 2026-10-15'; Sonnet 4.5 retired 2026-11-30",
-   "checked": "2026-12-01"
+   "last_seen": "sonnet-5-5/opus-5-5 not before 2027-09; Opus 4.5 retires 2027-01-22",
+   "checked": "2026-12-22"
   },
   "anthropic-api-migration-2026-10-21": {
    "url": "https://platform.claude.com/docs/en/api/migration-2026-10-21",
@@ -133,8 +133,8 @@
   },
   "claude-api-pricing": {
    "url": "https://platform.claude.com/docs/en/about-claude/pricing",
-   "last_seen": "Fable 5.2 $8/$40; Opus 5.5 $4/$20; Sonnet 5.5 $2/$10; Haiku 5.5 $0.10/$0.50; 5m write 1.25x, 1h 2x",
-   "checked": "2026-12-11"
+   "last_seen": "5.6 = 5.5 prices; cache hit 0.05x",
+   "checked": "2026-12-22"
   },
   "effort-docs": {
    "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
@@ -150,6 +150,11 @@
    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool",
    "last_seen": "beta, API only, not Claude Code",
    "checked": "2026-12-16"
+  },
+  "structured-outputs-later-models": {
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/later-models",
+   "last_seen": "schema may never match after 5.5; stop_reason schema_enforcement_failed; billed",
+   "checked": "2026-12-22"
   }
  },
  "repos": {
@@ -168,10 +173,10 @@
    "note": "MIT log viewer; workers run without session logs."
   },
   "wshobson/agents": {
-   "stars": 43091,
-   "last_commit": "2026-11-30",
+   "stars": 44014,
+   "last_commit": "2026-12-21",
    "verdict": "watch",
-   "checked": "2026-12-01",
+   "checked": "2026-12-22",
    "note": "MIT role-prompt library; reference only."
   },
   "getagentseal/codeburn": {
