@@ -458,6 +458,8 @@ Agents never spend money without the owner's explicit approval.
   GIF test pass in ~25 s), paper-and-halftone look after the reel he sent, own script/drawings; drawings are inlined as data URLs before the
   first frame (SVG <image> files went missing on some frames); `Film` = a real shot in a frame with an honest dated label. maps/tools/starship_art|
   render|sound.py (the sound script synthesises all music and effects: no song, no samples). Content: content/project-6/long/fs-starship/.
+  2.84.78 v2 (real film for longer): `starship_film.py NAME` cuts a tracked portrait window from a free wide film (keys [t, x, y, width], speed,
+  camera readings inpainted) into art/NAME.mp4; the `film` list in StarshipShort.jsx places it on spoken words, labelled with its true flight and date.
 - `phone.py` (2.22.0, the owner chose Telegram): his private bot. Token `TELEGRAM_BOT_TOKEN` in .env only (START-HERE asks once,
   `.telegram-skip`; or Spend & limits -> Your phone, `POST /api/phone`; never logged, never shown). Pairing: a 6-digit code shown
   in that card and the START-HERE window; the first chat that sends it is the owner (`~/.agent-hq/telegram.json`: chat, seen
