@@ -454,6 +454,10 @@ Agents never spend money without the owner's explicit approval.
   to him (the bot kept saying his Shorts didn't exist; keep that list current with every send). factshort script.json `voice`
   ("eleven:<id>", Chris = iP95p4xoKVk53GoZ742B, only when he asks); maplong re-voices an ElevenLabs line whose take ends louder
   than -40 dB (two honey lines stopped mid-word), up to 3 takes, then fades the last 60 ms.
+  2.84.77 the Starship catch Short (Bassel 12-22): `maps/src/StarshipShort.jsx` + its own entry `starship-index.jsx` (small bundle: a full
+  GIF test pass in ~25 s), paper-and-halftone look after the reel he sent, own script/drawings; drawings are inlined as data URLs before the
+  first frame (SVG <image> files went missing on some frames); `Film` = a real shot in a frame with an honest dated label. maps/tools/starship_art|
+  render|sound.py (the sound script synthesises all music and effects: no song, no samples). Content: content/project-6/long/fs-starship/.
 - `phone.py` (2.22.0, the owner chose Telegram): his private bot. Token `TELEGRAM_BOT_TOKEN` in .env only (START-HERE asks once,
   `.telegram-skip`; or Spend & limits -> Your phone, `POST /api/phone`; never logged, never shown). Pairing: a 6-digit code shown
   in that card and the START-HERE window; the first chat that sends it is the owner (`~/.agent-hq/telegram.json`: chat, seen
