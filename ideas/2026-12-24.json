@@ -1,0 +1,68 @@
+{
+ "date": "2026-12-24",
+ "focus": "tools",
+ "note": "No new idea today. Claude Code went 2.1.357 to 2.1.358 (a Windows auto-mode fix only), and Anthropic news and API notes have nothing since the 5.6 launch. Yesterday's model-pinning advice still stands. This was a light run, so I'm not claiming a deep review.",
+ "research": {
+  "searches": 3,
+  "pages_read": 6,
+  "minutes": 6,
+  "questions": [
+   "Did Claude Code or the API change anything for claude -p, json-schema or caching since 12-23?",
+   "Does a new, permissively licensed repo replace something we built (subagent prompts, faceless Shorts, token cost)?"
+  ],
+  "gaps": [
+   "No web searches beyond three GitHub API queries.",
+   "Did not read the repos' LICENSE files or issues, so no repo got a candidate verdict.",
+   "Did not check YouTube policy pages (results day not due)."
+  ]
+ },
+ "new_today": [
+  "Claude Code 2.1.358: Windows auto mode now checks rm in Git Bash (no effect on us)"
+ ],
+ "checked": [
+  {
+   "title": "Claude Code CHANGELOG",
+   "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "2.1.358 only a Windows fix; 2.1.354 5.6 notes already known"
+  },
+  {
+   "title": "Anthropic news",
+   "url": "https://www.anthropic.com/news",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "newest item is still the 12-21 5.6 launch, plus policy posts"
+  },
+  {
+   "title": "Claude API release notes",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "newest entry 12-22 (Resumable Messages beta), already seen"
+  },
+  {
+   "title": "GitHub search: claude code subagents",
+   "url": "https://api.github.com/search/repositories?q=claude+code+subagents",
+   "tier": "B",
+   "result": "rejected",
+   "why": "big prompt collections; we write our own prompts under our guardrails"
+  },
+  {
+   "title": "GitHub search: faceless YouTube Shorts automation",
+   "url": "https://api.github.com/search/repositories?q=youtube+shorts+automation+faceless",
+   "tier": "B",
+   "result": "rejected",
+   "why": "tiny repos (under 70 stars), mostly no licence"
+  },
+  {
+   "title": "GitHub search: LLM token cost reduction",
+   "url": "https://api.github.com/search/repositories?q=llm+token+cost+reduction",
+   "tier": "B",
+   "result": "rejected",
+   "why": "only hit is PolyForm Noncommercial"
+  }
+ ],
+ "repo_watch": [],
+ "ideas": []
+}

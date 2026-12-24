@@ -1,29 +1,23 @@
 {
- "date": "2026-12-23",
- "focus": "agents",
- "note": "No new idea today. The one live issue is still yesterday's: Claude Code 2.1.354+ maps 'sonnet'/'opus' to 5.6, and today I confirmed Sonnet 5.6 always thinks (default effort medium) and can stop with schema_enforcement_failed. Pinning the models (idea 2026-12-22-1) still covers it. This was a short run (see research counts): I did not find evidence for a second, separate idea.",
+ "date": "2026-12-24",
+ "focus": "tools",
+ "note": "No new idea today. Claude Code went 2.1.357 to 2.1.358 (a Windows auto-mode fix only), and Anthropic news and API notes have nothing since the 5.6 launch. Yesterday's model-pinning advice still stands. This was a light run, so I'm not claiming a deep review.",
  "research": {
-  "searches": 9,
-  "pages_read": 4,
-  "minutes": 15,
+  "searches": 3,
+  "pages_read": 6,
+  "minutes": 6,
   "questions": [
-   "Is there anything new since 12-22 in Claude Code, the API notes or Anthropic news that changes our workers?",
-   "Do public reports show --json-schema failing on the newest models, and what do they say about retries?",
-   "Is there a validated rubric for LLM-written educational Shorts scripts that would improve Israa's script review?"
+   "Did Claude Code or the API change anything for claude -p, json-schema or caching since 12-23?",
+   "Does a new, permissively licensed repo replace something we built (subagent prompts, faceless Shorts, token cost)?"
   ],
   "gaps": [
-   "Sonnet 5.6's own 'what's new' and migration pages: guessed URL returned 404 and search did not index them.",
-   "No report yet of claude -p --json-schema on 5.6 specifically; only older-model issues (cold-start first-call failure, error_max_structured_output_retries).",
-   "Did not read the Claude Code docs pages on subagents or any repo's code; only listings.",
-   "Below the usual 15 searches / 8 pages."
+   "No web searches beyond three GitHub API queries.",
+   "Did not read the repos' LICENSE files or issues, so no repo got a candidate verdict.",
+   "Did not check YouTube policy pages (results day not due)."
   ]
  },
  "new_today": [
-  "Claude Code 2.1.355-2.1.357 released: generic bug-fix notes only",
-  "API 2026-12-22: Resumable Messages beta (resumption-2026-10-08) for max_tokens / timeout / pause_turn stops; API only, not claude -p",
-  "API 2026-12-21 (seen yesterday): Sonnet 5.6 thinking always on, default effort medium; schema_enforcement_failed after 5.5",
-  "Anthropic news: nothing after 2026-12-21",
-  "YouTube: no December 2026 Shorts policy change found; August 2027-rules coverage unchanged"
+  "Claude Code 2.1.358: Windows auto mode now checks rm in Git Bash (no effect on us)"
  ],
  "checked": [
   {
@@ -31,70 +25,42 @@
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
    "tier": "A",
    "result": "nothing new",
-   "why": "2.1.357 latest; 2.1.354 items already known (-p and json-schema fixes)"
-  },
-  {
-   "title": "Claude API release notes",
-   "url": "https://platform.claude.com/docs/en/release-notes/overview",
-   "tier": "A",
-   "result": "used",
-   "why": "12-22 Resumable Messages beta; 5.6 details confirmed"
+   "why": "2.1.358 only a Windows fix; 2.1.354 5.6 notes already known"
   },
   {
    "title": "Anthropic news",
    "url": "https://www.anthropic.com/news",
    "tier": "A",
    "result": "nothing new",
-   "why": "newest is 12-21"
+   "why": "newest item is still the 12-21 5.6 launch, plus policy posts"
   },
   {
-   "title": "Structured outputs troubleshooting (search hit)",
-   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting.md",
+   "title": "Claude API release notes",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
    "tier": "A",
    "result": "nothing new",
-   "why": "seen only as a search result, not opened"
+   "why": "newest entry 12-22 (Resumable Messages beta), already seen"
   },
   {
-   "title": "Do LLM Evaluators Prefer Themselves",
-   "url": "https://arxiv.org/html/2504.03846v3",
+   "title": "GitHub search: claude code subagents",
+   "url": "https://api.github.com/search/repositories?q=claude+code+subagents",
    "tier": "B",
    "result": "rejected",
-   "why": "seen as a search result only; Israa already runs on Opus while Calina runs on Fable/Sonnet, so no clear action"
+   "why": "big prompt collections; we write our own prompts under our guardrails"
   },
   {
-   "title": "Understanding Virality: rubric VLM framework for edutainment Shorts",
-   "url": "https://arxiv.org/abs/2512.21402v1",
+   "title": "GitHub search: faceless YouTube Shorts automation",
+   "url": "https://api.github.com/search/repositories?q=youtube+shorts+automation+faceless",
    "tier": "B",
-   "result": "nothing new",
-   "why": "search result only; scores finished video, not scripts; not opened"
-  },
-  {
-   "title": "GitHub search: claude code subagents skills",
-   "url": "https://api.github.com/search/repositories?q=claude+code+subagents+skills",
-   "tier": "A",
-   "result": "nothing new",
-   "why": "large MIT collections (wshobson/agents) already on watch"
-  },
-  {
-   "title": "GitHub search: agent eval rubric judge",
-   "url": "https://api.github.com/search/repositories?q=llm+agent+evaluation+rubric+judge",
-   "tier": "A",
    "result": "rejected",
-   "why": "all repos under 5 stars"
+   "why": "tiny repos (under 70 stars), mostly no licence"
   },
   {
-   "title": "GitHub search: faceless shorts automation",
-   "url": "https://api.github.com/search/repositories?q=faceless+youtube+shorts+automation",
-   "tier": "A",
-   "result": "rejected",
-   "why": "tiny repos, mostly no licence; ours is richer"
-  },
-  {
-   "title": "YouTube Shorts / YPP coverage",
-   "url": "https://blog.youtube/news-and-events/youtube-partner-program-updates-2027-new-opportunities-earn/",
+   "title": "GitHub search: LLM token cost reduction",
+   "url": "https://api.github.com/search/repositories?q=llm+token+cost+reduction",
    "tier": "B",
-   "result": "nothing new",
-   "why": "search result only; same Feb 2027 rules as before"
+   "result": "rejected",
+   "why": "only hit is PolyForm Noncommercial"
   }
  ],
  "repo_watch": [],
