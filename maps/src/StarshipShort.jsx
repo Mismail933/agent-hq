@@ -47,11 +47,14 @@ const Ground = ({y, x0 = 0, x1 = 1080}) => <g><line x1={x0} x2={x1} y1={y} y2={y
 // launch tower on the right; arms: 0 = open, 1 = closed round the rocket at x
 const Tower = ({x, y, k = 0.72, armY, open}) => <g><Im n="tower" x={x} y={y - 740 * k} k={k} />
   <g transform={`translate(${x - 52 * k} ${armY}) scale(${0.42 + 0.58 * open} 1)`}><use href="#i-arm" transform={`scale(${k})`} x={-430} y={-60} /></g></g>;
+const globePath = (l0, p0, R) => geoPath(geoOrthographic().rotate([-l0, -p0]).scale(R).translate([0, 0]).clipAngle(90).precision(0.6));
+// land one piece at a time: at some angles d3's clipping turns a piece inside out (the whole sea goes dark for a frame); then try a hair to the side, else leave it out
+const landPath = (land, l0, p0, R) => land.map((c) => { const g = {type: 'Polygon', coordinates: c}; for (const e of [0, 0.02, -0.03, 0.05]) { const q = globePath(l0 + e, p0, R); if (q.area(g) < 0.7 * Math.PI * R * R) return q(g) || ''; } return ''; }).join('');
 const Speed = ({t, n = 26, v = 900, up, o = 1}) => <g opacity={o}>{Array.from({length: Math.round(n * 0.5)}, (_, i) => { const x = (i * 379) % 1080, l = 190 + (i * 53) % 190, y = ((i * 733 + (up ? -1 : 1) * t * v * (0.7 + (i % 5) * 0.12)) % 1900 + 1900) % 1900 - 300; return Math.abs(x - 540) < 130 ? null : <rect key={i} x={x} y={y} width={5} height={l} rx={2.5} fill={INK} opacity={0.13} />; })}</g>;
 const RAD = Math.PI / 180;
 const orth = (lon, lat, l0, p0) => { const a = (lon - l0) * RAD, p = lat * RAD, q = p0 * RAD; return [Math.cos(p) * Math.sin(a), -(Math.cos(q) * Math.sin(p) - Math.sin(q) * Math.cos(p) * Math.cos(a)), Math.sin(q) * Math.sin(p) + Math.cos(q) * Math.cos(p) * Math.cos(a)]; };
 function Globe({x, y, R, l0, p0 = 18, dots, tx, ghost}) {
-  const gp = geoPath(geoOrthographic().rotate([-l0, -p0]).scale(R).translate([0, 0]).clipAngle(90).precision(0.6)), d = gp({type: 'MultiPolygon', coordinates: dots}) || '', gr = gp(geoGraticule10());
+  const gp = globePath(l0, p0, R), d = landPath(dots, l0, p0, R), gr = gp(geoGraticule10());
   const T = orth(-97.2, 26, l0, p0);
   return <g transform={`translate(${x} ${y})`}><circle r={R} fill="#EFE9D9" stroke={INK} strokeWidth={5} /><path d={gr} fill="none" stroke={INK} strokeWidth={1.2} opacity={0.14} /><path d={d} fill="#3a3733" />
     {ghost ? <circle cx={ghost[0] * R} cy={ghost[1] * R} r={R * 0.05} fill="none" stroke={OR} strokeWidth={4} /> : null}
@@ -97,10 +100,10 @@ const Paint = (p) => {
       <g transform={`translate(540 ${690 - 260 * L(t, b2, b2 + 2, 0, 1, inn)})`}><path d="M-34 0 V-110 Q-30 -185 0 -215 Q30 -185 34 -110 V0Z" fill="url(#ht)" stroke={PAPER} strokeWidth={6} />{t >= b2 ? <Fire y={0} w={50} len={110} t={t} /> : null}</g>
       <path d="M-40 1230 Q50 1200 140 1230 T320 1230 T500 1230 T680 1230 T860 1230 T1040 1230 T1220 1230 V1332 H-40Z" fill={INK} transform={`translate(${Math.sin(t) * 12} 0)`} /><Chip x={270} y={1000} text="LOST" t={t} on={b1 + 0.15} s={62} bg={OR} fg="#fff" off={b2 + 0.9} /><Chip x={820} y={760} text="BURNED UP" t={t} on={b2 + 0.15} s={62} bg={OR} fg="#fff" /><Chip x={310} y={1150} text="IN THE SEA" t={t} on={b3 + 0.15} s={62} bg={OR} fg="#fff" /></g>; });
   // 3 planes thrown away
-  add(t0(3), Q, () => { const T0 = t0(3), D = Q - T0; return <g key="3" clipPath="url(#sky)"><Ground y={760} x1={620} /><path d="M620 760 V1330" stroke={INK} strokeWidth={5} />{[0, 1, 2].map((i) => { const a = T0 + i * D * 0.27, q = t - a; if (q < 0) return null; const x = Math.min(q, 0.65) / 0.65 * 720 - 180, fall = Math.max(0, q - 0.65); return <g key={i}><Im n="jet" x={x + fall * 190} y={672 + 1250 * fall * fall} r={fall * 95} k={0.62} /></g>; })}
-    <Txt x={90} y={330} s={130} a="start">{`TRIP ${Math.min(3, 1 + Math.floor((t - T0) / (D * 0.27)))}`}</Txt><Chip x={300} y={430} text="NEW PLANE EVERY TIME" t={t} on={c(3, 'after')} s={56} bg={OR} fg="#fff" /></g>; });
+  add(t0(3), Q, () => { const T0 = t0(3), D = Q - T0; return <g key="3" clipPath="url(#sky)"><Ground y={760} x1={620} /><path d="M620 760 V1330" stroke={INK} strokeWidth={5} />{[0, 1, 2, 3].map((i) => { const a = T0 + i * D * 0.21, q = t - a; if (q < 0) return null; const x = Math.min(q, 0.65) / 0.65 * 720 - 180, fall = Math.max(0, q - 0.65); return <g key={i}><Im n="jet" x={x + fall * 190} y={672 + 1250 * fall * fall} r={fall * 95} k={0.62} /></g>; })}
+    <Txt x={90} y={330} s={130} a="start">{`TRIP ${Math.min(4, 1 + Math.floor((t - T0) / (D * 0.21)))}`}</Txt><Chip x={300} y={430} text="NEW PLANE EVERY TIME" t={t} on={c(3, 'after')} s={56} bg={OR} fg="#fff" /><Chip x={300} y={515} text="QUITE COSTLY" t={t} on={c(3, 'costly') - 0.1} s={56} bg={INK} fg="#fff" /></g>; });
   // 4-5 three things
-  add(Q, end(5), () => <Cards key="4" t={t} start={Q} on={[c(4, 'reach'), c(4, 'catch'), c(4, 'catch', 1)].map((x) => x - 0.1)} ticks={[0, 0.28, 0.56].map((x) => c(5, 'each') + x)} split={L(t, c(5, 'never'), c(5, 'never') + 0.35, 0, 1) - L(t, c(5, 'until'), c(5, 'until') + 0.3, 0, 1)} line={L(t, c(5, 'until'), c(5, 'until') + 0.45, 0, 1)} date={c(5, 'december')} />);
+  add(Q, end(5), () => <Cards key="4" t={t} start={Q} on={[c(4, 'reach'), c(4, 'catch'), c(4, 'catch', 1)].map((x) => x - 0.1)} ticks={[0, 0.28, 0.56].map((x) => c(5, 'managed') + x)} split={L(t, c(5, 'separate') - 0.1, c(5, 'separate') + 0.35, 0, 1) - L(t, c(5, 'until'), c(5, 'until') + 0.3, 0, 1)} line={L(t, c(5, 'until'), c(5, 'until') + 0.45, 0, 1)} date={c(5, 'december')} />);
   add(t0(7), end(7), () => { const a = c(7, 'stacked') - 0.5, gap = L(t, t0(7), t0(7) + 0.5, 0, 150); return <g key="7"><Stack x={420} y={1330} s={7.6} gap={gap - L(t, end(7) - 0.4, end(7), 0, 150)} /><line x1={520} x2={640} y1={1040} y2={1040} stroke={INK} strokeWidth={4} opacity={t > c(7, 'booster') ? 1 : 0} /><Chip x={800} y={1040} text="THE BOOSTER" t={t} on={c(7, 'booster')} s={52} /><line x1={520} x2={640} y1={430} y2={430} stroke={INK} strokeWidth={4} opacity={t > c(7, 'ship') ? 1 : 0} /><Chip x={800} y={430} text="THE SHIP" t={t} on={c(7, 'ship')} s={52} /></g>; });
   // 8 engines, power
   const eng = [...Array.from({length: 3}, (_, i) => [52, i * 120 - 90]), ...Array.from({length: 10}, (_, i) => [165, i * 36]), ...Array.from({length: 20}, (_, i) => [300, i * 18])].map(([r, a]) => [r * Math.cos(a * RAD), r * Math.sin(a * RAD)]);
@@ -138,7 +141,7 @@ const Paint = (p) => {
   // the opening: the news itself, big, over one long real catch
   { const a1 = c(0, 'huge') - 0.1, a2 = c(0, 'spacex') - 0.1, a3 = c(0, 'both') - 0.1;
     if (t >= a1 && t < a2 + 0.1) over.push(<g key="hk" opacity={L(t, a2 - 0.1, a2 + 0.1, 1, 0)}><g transform={`translate(540 1010) scale(${L(t, a1, a1 + 0.3, 1.25, 1, out)})`}><rect x={-430} y={-190} width={860} height={400} fill={INK} opacity={0.82} /><Txt x={0} y={-30} s={186} f="#fff">HUGE</Txt><Txt x={0} y={140} s={164} f={OR}>BREAKTHROUGH</Txt></g></g>);
-    over.push(<Chip key="hk2" x={540} y={262} text="CAUGHT OUT OF THE SKY" t={t} on={c(0, 'caught') - 0.1} off={half - 0.1} s={84} bg={OR} fg="#fff" />); }
+    over.push(<Chip key="hk2" x={540} y={262} text="CAUGHT OUT OF THE SKY" t={t} on={c(0, 'catch') - 0.1} off={half - 0.1} s={84} bg={OR} fg="#fff" />); }
   // words over the real film
   const big = L(t, c(6, 'hundred') - 0.4, c(6, 'meters') + 0.2, 0, 124), thr = c(20, 'throw') - 0.1, ca = c(20, 'catch') - 0.1, re = c(20, 'refuel') - 0.1, fl = c(20, 'fly', 1) - 0.1, on11 = c(11, 'catch');
   if (t >= c(6, 'hundred') - 0.4 && t < end(6)) over.push(<Chip key="h" x={250} y={290} text={`${Math.round(big)} M`} t={t} on={c(6, 'hundred') - 0.4} s={130} bg={OR} fg="#fff" />);

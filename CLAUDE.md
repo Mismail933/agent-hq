@@ -463,6 +463,8 @@ Agents never spend money without the owner's explicit approval.
   2.84.79 v3 (Bassel's rule 12-24, for all his videos): every clip or graphic at least 4 s on screen, never cut away and back; words go over the running film (`over`).
   2.84.80 v4 (Bassel 12-24 15:18: 'dots on the screen everywhere'): NO dot, halftone, grid or dashed textures in his videos, smooth shading only; the globe
   = d3-geo land polygons (tiny or wrongly wound rings dropped by geoArea, or the whole globe fills); camera readings painted out with one fixed mask.
+  2.84.81 v5 (his own script): d3-geo turns a land piece inside out at some angles (the sea goes dark for a frame): `landPath` draws piece by piece and
+  re-tries a hair to the side; after a render, measure the globe's brightness on every frame (contact sheets miss single frames).
 - `phone.py` (2.22.0, the owner chose Telegram): his private bot. Token `TELEGRAM_BOT_TOKEN` in .env only (START-HERE asks once,
   `.telegram-skip`; or Spend & limits -> Your phone, `POST /api/phone`; never logged, never shown). Pairing: a 6-digit code shown
   in that card and the START-HERE window; the first chat that sends it is the owner (`~/.agent-hq/telegram.json`: chat, seen
