@@ -88,21 +88,21 @@ def riser(d):
 CL,BO,TK=clank(),boom(),tick();E=[]
 def fx(x,at,db,pan=0):
     p=np.abs(x).max();put(FX,x/p,at,10**(db/20),pan);E.append(round(at,2))
-h0=c(0,"sky")-.25;fx(roar(h0+.35,.05,.4),0,-15);fx(CL,h0,-9);half=c(0,"both");fx(whoosh(),half-.3,-17);fx(BO,c(1,"never"),-11)
+h0=c(0,"sky");fx(roar(h0+.35,.05,.4),0,-15);fx(CL,h0,-9);half=c(0,"on");fx(whoosh(),half-.3,-17);fx(BO,c(1,"never"),-11)
 b1=c(2,"lost");fx(whoosh(.8),b1,-18);fx(roar(1.1),c(2,"burned"),-20);fx(band(rs.randn(int(.9*SR)),300,3500)*np.exp(-np.arange(int(.9*SR))/SR*4),b1+1.5,-22)
-D=(t0(4)-t0(3));[fx(whoosh(.7),t0(3)+i*D*.27+.55,-19,.3) for i in range(3)]
-for i in range(3):fx(TK,t0(4)+.1+i*.35,-17);fx(TK,c(5,"each")+i*.28,-14)
+Q=c(4,"have")-.05;D=Q-t0(3);[fx(whoosh(.7),t0(3)+i*D*.27+.55,-19,.3) for i in range(3)]
+for i in range(3):fx(TK,Q+.1+i*.35,-17);fx(TK,c(5,"each")+i*.28,-14)
 [fx(whoosh(.35),x-.1,-19) for x in(c(4,"reach"),c(4,"catch"),c(4,"catch",1))];fx(BO,c(5,"until")+.1,-11);fx(TK,c(5,"december"),-14)
-fx(whoosh(.5),t0(6),-19);fx(riser(1.6),c(6,"tall")-.6,-24);fx(TK,c(6,"tall")+.88,-14);fx(whoosh(.4),t0(7),-19)
+fx(whoosh(.5),t0(6),-19);fx(riser(1.6),c(6,"tall")-.6,-24);fx(roar(t0(7)-t0(6),.3,.4,30,1200),t0(6),-17);fx(whoosh(.4),t0(7),-19)
 for i in range(11):fx(TK,t0(8)+i*(c(8,"engines")+.3-t0(8))/11,-22)
-p=c(8,"push")-.1;q=c(8,"power")-.1;fx(roar(q-p+.5,.12,.5,30,1400),p,-10);fx(whoosh(.45),q,-19)
-fx(roar(c(9,"separate")-t0(9),.1,.2),t0(9),-15);fx(BO,c(9,"separate")-.3,-9);fx(whoosh(.9),c(9,"turns")-.1,-18);fx(roar(c(10,"landing")+.45-c(9,"falls")+.1,.3,.15,35,1200),c(9,"falls")-.1,-14);fx(roar(c(7,"stacked")-c(6,"largest")-.4,.2,.25,30,1200),c(6,"largest")-.1,-17)
+p=c(8,"push")-.1;fx(roar(t0(9)-p,.12,.6,30,1400),p,-11);fx(TK,c(8,"twice")-.1,-13)
+fx(roar(c(9,"separate")-t0(9),.1,.2),t0(9),-15);fx(BO,c(9,"separate")-.3,-9);fx(whoosh(.9),c(9,"turns")-.1,-18);fx(roar(t0(11)+.8-c(9,"falls"),.3,.8,35,1200),c(9,"falls")-.1,-15);fx(TK,c(6,"largest"),-13)
 fx(TK,c(10,"doesn"),-12);fx(roar(1.2),c(10,"others")-.1,-17);h=c(11,"catch");fx(roar(h+.3-t0(11),1.4,.35),t0(11),-13);fx(CL,h,-6);fx(BO,h,-11);fx(roar(max(.4,t0(12)-h-.75),.05,.2,35,1200),h+.75,-14)
-fx(TK,t0(12)+.1,-15);fx(TK,c(12,"easy")+.1,-14);d0=c(13,"drops")-.15
+d0=c(13,"drops")-.15
 for i in range(8):fx(TK,d0+.2+i*(c(13,"satellites")-d0)/8,-24,(-.5,.5)[i%2])
 E1=c(15,"lines")+.15;fx(riser(1.4),E1-1.4,-23);fx(TK,E1,-13);fx(roar(c(16,"thousands")-t0(16),.8,.4,120,2200),t0(16),-19);fx(roar(t0(17)-c(16,"thousands")+.1,.1,.3,60,1500),c(16,"thousands")-.1,-15)
 fx(whoosh(1.0),t0(17),-20);l=c(17,"three")-.1;h2=c(18,"close");fx(roar(h2+.3-l,.12,.35),l,-11);fx(whoosh(1.1),c(17,"swings")-.1,-16);fx(CL,h2,-5);fx(BO,h2,-9)
-hm=c(19,"whole")-.1;fx(TK,hm+.1,-12);fx(TK,hm+.35,-12);fx(roar(c(20,"if")-t0(20),.1,.3,35,1200),t0(20),-16);fx(whoosh(.3),c(20,"throw")+.2,-15);fx(CL,c(20,"catch")-.1,-13);fl=c(20,"fly",1)-.1;fx(riser(fl-c(20,"refuel")),c(20,"refuel"),-24);fx(roar(T-fl,.15,1.2,28,1300),fl,-9);fx(BO,fl,-10)
+hm=c(19,"whole")-.1;fx(TK,hm+.1,-12);fx(TK,hm+.35,-12);G=c(20,"you",1)-.1;fx(roar(G-t0(20),.1,.5,35,1000),t0(20),-19);fx(whoosh(.3),c(20,"throw")+.2,-15);fx(TK,c(20,"catch")-.1,-11);fx(TK,c(20,"refuel")-.1,-11);fl=c(20,"fly",1)-.1;fx(roar(T-G,.25,1.2,28,1300),G,-10);fx(BO,G+.1,-11);fx(TK,fl,-10)
 # --- mix: the voice leads
 r=subprocess.run([str(shorts.find_ffmpeg()),"-nostdin","-v","error","-i",str(F/"voice.wav"),"-ac","1","-ar",str(SR),"-f","f32le","-"],capture_output=True).stdout;V=np.frombuffer(r,np.float32).copy();V=np.pad(V,(0,max(0,N-len(V))))[:N]
 rm=lambda x:np.sqrt((x[np.abs(x)>.02*np.abs(x).max()]**2).mean());V*=.80/np.abs(V).max();vr=rm(V)
