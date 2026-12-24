@@ -88,7 +88,7 @@ def riser(d):
 CL,BO,TK=clank(),boom(),tick();E=[]
 def fx(x,at,db,pan=0):
     p=np.abs(x).max();put(FX,x/p,at,10**(db/20),pan);E.append(round(at,2))
-h0=c(0,"sky");fx(roar(h0+.35,.05,.4),0,-15);fx(CL,h0,-9);half=c(0,"on");fx(whoosh(),half-.3,-17);fx(BO,c(1,"never"),-11)
+fx(BO,c(0,"huge")-.1,-12);fx(TK,c(1,"holy")-.1,-13);h0=c(0,"sky");fx(roar(h0+.35,.05,.4),0,-15);fx(CL,h0,-9);half=c(0,"on");fx(whoosh(),half-.3,-17);fx(BO,c(1,"never"),-11)
 b1=c(2,"lost");fx(whoosh(.8),b1,-18);fx(roar(1.1),c(2,"burned"),-20);fx(band(rs.randn(int(.9*SR)),300,3500)*np.exp(-np.arange(int(.9*SR))/SR*4),b1+1.5,-22)
 Q=c(4,"have")-.05;D=Q-t0(3);[fx(whoosh(.7),t0(3)+i*D*.27+.55,-19,.3) for i in range(3)]
 for i in range(3):fx(TK,Q+.1+i*.35,-17);fx(TK,c(5,"each")+i*.28,-14)

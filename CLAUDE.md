@@ -461,6 +461,8 @@ Agents never spend money without the owner's explicit approval.
   2.84.78 v2 (real film for longer): `starship_film.py NAME` cuts a tracked portrait window from a free wide film (keys [t, x, y, width], speed,
   camera readings inpainted) into art/NAME.mp4; the `film` list in StarshipShort.jsx places it on spoken words, labelled with its true flight and date.
   2.84.79 v3 (Bassel's rule 12-24, for all his videos): every clip or graphic at least 4 s on screen, never cut away and back; words go over the running film (`over`).
+  2.84.80 v4 (Bassel 12-24 15:18: 'dots on the screen everywhere'): NO dot, halftone, grid or dashed textures in his videos, smooth shading only; the globe
+  = d3-geo land polygons (tiny or wrongly wound rings dropped by geoArea, or the whole globe fills); camera readings painted out with one fixed mask.
 - `phone.py` (2.22.0, the owner chose Telegram): his private bot. Token `TELEGRAM_BOT_TOKEN` in .env only (START-HERE asks once,
   `.telegram-skip`; or Spend & limits -> Your phone, `POST /api/phone`; never logged, never shown). Pairing: a 6-digit code shown
   in that card and the START-HERE window; the first chat that sends it is the owner (`~/.agent-hq/telegram.json`: chat, seen

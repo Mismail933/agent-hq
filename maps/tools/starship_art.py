@@ -4,9 +4,8 @@ from PIL import Image, ImageDraw, ImageFilter
 from pathlib import Path
 O=Path(r"C:\Users\USER\Downloads\agent-hq-core\agent-hq-core\content\project-6\long\fs-starship\art");O.mkdir(exist_ok=True)
 rs=np.random.RandomState(4);K=16;SS=2
-def half(L,cell=5.0,ang=45):   # dots of ink on paper
-    h,w=L.shape;y,x=np.mgrid[0:h,0:w].astype(np.float32);a=math.radians(ang);u=(x*math.cos(a)+y*math.sin(a))/cell;v=(-x*math.sin(a)+y*math.cos(a))/cell
-    t=.5+.25*(np.cos(2*np.pi*u)+np.cos(2*np.pi*v));q=np.clip((L-t)*5+.5,0,1);q=np.where(L<.10,0,q);return q
+def half(L):   # clean, smooth shading (Bassel 12-24: no dots anywhere)
+    return np.clip(L,0,1)**1.15
 def save(n,L,M,edge=7):   # L tone 0-1, M mask 0-255 image
     m=M.filter(ImageFilter.GaussianBlur(.7));ma=np.asarray(m,np.float32)/255;inn=np.asarray(M.filter(ImageFilter.MinFilter(5)),np.float32)/255
     q=half(np.clip(L,0,1));q=np.where(inn<.5,0,q)[...,None];c=np.array([26,25,24])*(1-q)+np.array([240,236,224])*q
@@ -19,7 +18,7 @@ def cyl(w,x0,x1,H,dark=0):   # steel cylinder tone by column
 P=60;w=9*K+2*P+60;h=72*K+30;x0=(w-9*K)//2;x1=x0+9*K
 L=cyl(w,x0,x1,h);y=np.arange(h)
 for r in range(0,h,int(1.83*K)): L[r:r+2]*=.45
-L+=rs.normal(0,.02,L.shape)+np.interp(y,[0,h],[.05,-.08])[:,None];L[h-150:]*=np.interp(np.arange(150),[0,150],[1,.45])[:,None]
+L+=0+np.interp(y,[0,h],[.05,-.08])[:,None];L[h-150:]*=np.interp(np.arange(150),[0,150],[1,.45])[:,None]
 M=Image.new("L",(w,h),0);d=ImageDraw.Draw(M);d.rectangle((x0,0,x1,h-22),fill=255)
 for q in np.linspace(x0+8,x1-28,7): d.polygon((q+4,h-22,q+16,h-22,q+20,h-2,q,h-2),fill=255)
 L[:52]=.12
@@ -36,7 +35,7 @@ save("booster",L,M)
 def ship(tiles):
     w=9*K+2*110+40;h=52*K+26;cx=w//2;x0=cx-72;x1=cx+72;L=cyl(w,x0,x1,h)
     for r in range(260,h,int(1.83*K)): L[r:r+2]*=.45
-    L+=rs.normal(0,.02,L.shape);M=Image.new("L",(w,h),0);d=ImageDraw.Draw(M);nose=250
+    L+=0;M=Image.new("L",(w,h),0);d=ImageDraw.Draw(M);nose=250
     pts=[];
     for i in range(41):
         yy=nose*i/40;r=72*math.sqrt(max(0,1-((nose-yy)/nose)**1.75));pts.append((r,yy))
@@ -47,7 +46,7 @@ def ship(tiles):
         for p in (fw,af):
             d.polygon(p,fill=255);m2=Image.new("L",(w,h),0);ImageDraw.Draw(m2).polygon(p,fill=255);k=np.asarray(m2)>0;L[k]=.16 if (tiles or s>0) else .5
     if tiles:
-        yy,xx=np.mgrid[0:h,0:w];c=13;ro=(yy//int(c*.87)).astype(int);qx=(xx+(ro%2)*c/2)%c;ed=(qx<1.8)|((yy%int(c*.87))<1.8);L=np.where(ed,.62,.14+.10*np.exp(-(((xx-cx)/72+.3)/.4)**2));L[h-120:]*=1
+        yy,xx=np.mgrid[0:h,0:w];c=13;ro=(yy//int(c*.87)).astype(int);qx=(xx+(ro%2)*c/2)%c;ed=(qx<1.8)|((yy%int(c*.87))<1.8);L=np.where(ed,.40,.14+.10*np.exp(-(((xx-cx)/72+.3)/.4)**2));L[h-120:]*=1
     else:
         yy,xx=np.mgrid[0:h,0:w];L=np.where((xx>cx+26)&(yy<h-20),L*.25+.02,L)
         for i in range(4): L[330:333,x0+6:x0+60]=.1
@@ -61,7 +60,7 @@ for i,yy in enumerate(range(60,h,71)):
     d.line((a,yy,b,yy),fill=255,width=8);d.line((a,yy,b,yy+71),fill=255,width=6);d.line((b,yy,a,yy+71),fill=255,width=6)
 d.rectangle((a-26,28,b+26,66),fill=255);d.line((115,0,115,30),fill=255,width=7);d.rectangle((a-6,h-90,b+6,h),fill=255)
 for yy in range(200,h-100,213): d.rectangle((b,yy,b+30,yy+34),fill=255)
-L=np.full((h,w),.22,np.float32)+rs.normal(0,.05,(h,w)).astype(np.float32);save("tower",L,M,5)
+L=np.full((h,w),.22,np.float32);save("tower",L,M,5)
 # arms: 430 long truss, root on the right
 w,h=430,120;M=Image.new("L",(w,h),0);d=ImageDraw.Draw(M);d.polygon((0,34,w-40,10,w-40,24,0,46),fill=255);d.polygon((0,52,w-40,96,w-40,110,0,64),fill=255);d.rectangle((0,30,30,68),fill=255);d.rectangle((w-52,0,w,h),fill=255)
 for i in range(8):
@@ -80,18 +79,11 @@ L[136:154,668:704]=.05;L[(yy<118)]=.35;save("jet",L,M)
 w,h=420,190;M=Image.new("L",(w,h),0);d=ImageDraw.Draw(M);d.ellipse((330,52,392,114),fill=255);d.polygon((150,92,330,70,342,118,160,132),fill=255);d.rounded_rectangle((190,42,310,92),18,fill=255)
 d.line((320,96,372,140,412,104),fill=255,width=24,joint="curve");d.line((300,108,336,158,384,164),fill=255,width=22,joint="curve");d.line((165,112,86,122,40,58),fill=255,width=30,joint="curve");d.line((165,120,70,138,16,84),fill=255,width=26,joint="curve")
 yy,xx=np.mgrid[0:h,0:w];L=(.62-.45*np.clip((yy-50)/90,0,1)+.12*np.sin(xx/19)*np.cos(yy/13)).astype(np.float32);L[60:82,360:392]=.95;save("diver",L,M)
-# paper
-w,h=1080,1920;n=np.asarray(Image.fromarray(rs.randint(0,255,(120,68),np.uint8)).resize((w,h),Image.BICUBIC),np.float32)/255;n2=np.asarray(Image.fromarray(rs.randint(0,255,(480,270),np.uint8)).resize((w,h),Image.BICUBIC),np.float32)/255
-p=np.array([214,206,187])+((n-.5)*11+(n2-.5)*7+rs.normal(0,2.6,(h,w)))[...,None];im=Image.fromarray(np.clip(p,0,255).astype(np.uint8));d=ImageDraw.Draw(im,"RGBA")
-for x in range(90,w,225): d.line((x,0,x,h),fill=(60,52,40,46),width=1)
-for y in range(75,h,225):
-    d.line((0,y,w,y),fill=(60,52,40,46),width=1)
-    for x in range(90,w,225): d.line((x-7,y,x+7,y),fill=(30,26,20,170),width=2);d.line((x,y-7,x,y+7),fill=(30,26,20,170),width=2)
+# paper: a plain, warm, softly lit background
+w,h=1080,1920;yy,xx=np.mgrid[0:h,0:w].astype(np.float32);v=np.clip(1-(((xx-540)/900)**2+((yy-800)/1500)**2)*.5,.6,1)
+p=np.array([224,216,198])*v[...,None]**.35+rs.uniform(-.5,.5,(h,w,1));im=Image.fromarray(np.clip(p+.5,0,255).astype(np.uint8))
 im.save(O/"paper.png")
 S=im.copy()
 for n,s,x,y in (("booster",.8,40,60),("ship",.8,300,60),("ship_tiles",.8,560,60),("tower",.7,860,60),("arm",.8,560,760),("mount",.8,560,880),("jet",.6,560,1040),("diver",.8,560,1260)):
     q=Image.open(O/f"{n}.png");q=q.resize((int(q.width*s),int(q.height*s)),Image.LANCZOS);S.paste(q,(x,y),q)
 S.crop((0,0,1080,1440)).save(O/"_check.png")
-# land dots for the globe
-import json;from pathlib import Path as PP
-g=json.loads((PP.home()/".agent-hq-anim/land.json").read_text());print(type(g),str(g)[:160])
