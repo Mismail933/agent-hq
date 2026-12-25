@@ -465,6 +465,8 @@ Agents never spend money without the owner's explicit approval.
   = d3-geo land polygons (tiny or wrongly wound rings dropped by geoArea, or the whole globe fills); camera readings painted out with one fixed mask.
   2.84.81 v5 (his own script): d3-geo turns a land piece inside out at some angles (the sea goes dark for a frame): `landPath` draws piece by piece and
   re-tries a hair to the side; after a render, measure the globe's brightness on every frame (contact sheets miss single frames).
+  2.84.82 v7 (his OK, then Max 'with emotions, not monotonic'): `starship_max.py` = Eleven v3 at stability 0, one take per thought with its own tag;
+  `starship_max_check.py` measures each take (words, pitch range, pace, end level): re-roll takes ending above -30 dB, level them, slow the rushed ones.
 - `phone.py` (2.22.0, the owner chose Telegram): his private bot. Token `TELEGRAM_BOT_TOKEN` in .env only (START-HERE asks once,
   `.telegram-skip`; or Spend & limits -> Your phone, `POST /api/phone`; never logged, never shown). Pairing: a 6-digit code shown
   in that card and the START-HERE window; the first chat that sends it is the owner (`~/.agent-hq/telegram.json`: chat, seen
