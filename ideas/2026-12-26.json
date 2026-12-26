@@ -1,0 +1,42 @@
+{
+ "date": "2026-12-26",
+ "focus": "results",
+ "note": "No new idea today. Claude Code is still 2.1.358, API notes stop at 12-22 and Anthropic news at 12-21 (5.6 launch). Light holiday run: 3 pages, no GitHub or YouTube search. Model-pinning advice from 12-22 still stands.",
+ "research": {
+  "searches": 0,
+  "pages_read": 3,
+  "minutes": 4,
+  "questions": [
+   "Did Claude Code, API notes or Anthropic news change since 12-25 in a way that touches our workers?"
+  ],
+  "gaps": [
+   "No GitHub repo search or YouTube policy check today"
+  ]
+ },
+ "new_today": [],
+ "checked": [
+  {
+   "title": "Claude Code CHANGELOG",
+   "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Latest still 2.1.358"
+  },
+  {
+   "title": "Claude API release notes",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Top entry 2026-12-22"
+  },
+  {
+   "title": "Anthropic news",
+   "url": "https://www.anthropic.com/news",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Newest 12-21 (Opus/Sonnet 5.6)"
+  }
+ ],
+ "repo_watch": [],
+ "ideas": []
+}
