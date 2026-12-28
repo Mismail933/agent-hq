@@ -1,16 +1,16 @@
 {
- "date": "2026-12-27",
- "focus": "reliability",
- "note": "No new idea today. Claude Code is still 2.1.358, API notes stop at 12-22 (Resumable Messages beta) and Anthropic news at 12-21. Light holiday run: 3 pages, no GitHub or YouTube search. Earlier model-pinning advice still stands.",
+ "date": "2026-12-28",
+ "focus": "agents",
+ "note": "No new idea today. Claude Code is still 2.1.358 (only a Windows auto-mode fix since the 5.6 models), API notes stop at 12-22 and Anthropic news at 12-21. Short holiday run.",
  "research": {
-  "searches": 0,
-  "pages_read": 3,
-  "minutes": 4,
+  "searches": 1,
+  "pages_read": 4,
+  "minutes": 6,
   "questions": [
-   "Did Claude Code, the API or Anthropic news change anything for our workers since 12-26?"
+   "Did anything change in Claude Code, the API or Anthropic news since 12-27 that touches our workers' prompts or `claude -p` use?"
   ],
   "gaps": [
-   "No GitHub repo search or YouTube policy check today (holiday light run)."
+   "No deep agents-focus research: nothing new to build on. No YouTube policy check (not a results day)."
   ]
  },
  "new_today": [],
@@ -20,21 +20,28 @@
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
    "tier": "A",
    "result": "nothing new",
-   "why": "Still 2.1.358"
-  },
-  {
-   "title": "Anthropic news",
-   "url": "https://www.anthropic.com/news",
-   "tier": "A",
-   "result": "nothing new",
-   "why": "Newest real post is 12-21"
+   "why": "Top entry still 2.1.358."
   },
   {
    "title": "Claude API release notes",
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
    "tier": "A",
    "result": "nothing new",
-   "why": "Newest entry 12-22 (first 100k characters read)"
+   "why": "Latest entry 2026-12-22."
+  },
+  {
+   "title": "Anthropic news",
+   "url": "https://www.anthropic.com/news",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Latest dated item seen 2026-12-18 in listing; 12-21 launch already known."
+  },
+  {
+   "title": "GitHub search: claude code subagents (pushed since 11-28)",
+   "url": "https://api.github.com/search/repositories?q=claude+code+subagents",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Same MIT repos as before (wshobson/agents, VoltAgent subagents, Piebald system prompts); nothing that fits a problem of ours."
   }
  ],
  "repo_watch": [],
