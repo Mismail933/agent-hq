@@ -466,6 +466,9 @@ Agents never spend money without the owner's explicit approval.
   2.84.81 v5 (his own script): d3-geo turns a land piece inside out at some angles (the sea goes dark for a frame): `landPath` draws piece by piece and
   re-tries a hair to the side; after a render, measure the globe's brightness on every frame (contact sheets miss single frames).
   2.84.82 v7 (his OK, then Max 'with emotions, not monotonic'): `starship_max.py` = Eleven v3 at stability 0, one take per thought with its own tag;
+  2.84.83 Nuclear series part 1 (Bassel 12-28, wide): `maps/src/NuclearP1.jsx` + `nuclear-index.jsx`, the Starship look at 1920x1080; `add(a, b, fn)` = a drawn
+  shot, the `film` list = framed footage; neighbours overlap 0.35 s (no blank paper between shots). maps/tools/nuclear_sound.py (synthesised), nuclear_render.py.
+  Content: long/nuclear-1/. A 27 MB client-send timed out on a slow line: send a copy near 15 MB (crf 28, maxrate 420k) then.
   `starship_max_check.py` measures each take (words, pitch range, pace, end level): re-roll takes ending above -30 dB, level them, slow the rushed ones.
 - `phone.py` (2.22.0, the owner chose Telegram): his private bot. Token `TELEGRAM_BOT_TOKEN` in .env only (START-HERE asks once,
   `.telegram-skip`; or Spend & limits -> Your phone, `POST /api/phone`; never logged, never shown). Pairing: a 6-digit code shown
