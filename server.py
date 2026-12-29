@@ -729,6 +729,21 @@ def newer_version():
     return remote
 
 
+def update_tries(version, add=False):
+    """How often the office already restarted for this version (2.84.84: a download that kept failing restarted it every 2 minutes)."""
+    f = Path.home() / ".agent-hq" / "update-tries.json"
+    try:
+        d = json.loads(f.read_text(encoding="utf-8"))
+    except Exception:
+        d = {}
+    n = d.get("n", 0) if d.get("version") == version else 0
+    if add:
+        n += 1
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps({"version": version, "n": n}), encoding="utf-8")
+    return n
+
+
 def restart_watch():
     """Every `office.update_check_minutes`: if the office's own program files changed, or GitHub has a new version (the Builder
     chat pushed), restart once nothing is running (`restart_office`; saved jobs resume). Off with the rule `office.auto_restart`."""
@@ -738,6 +753,13 @@ def restart_watch():
         try:
             if rules.get("office.auto_restart") and not RESTARTING["on"] and not ghassan.LOCK.locked() and not SHIPPING["on"]:
                 files, remote = changed_program_files(), newer_version()
+                if remote and update_tries(remote) >= 2:   # the update failed twice: stay up, say it once
+                    if update_tries(remote) == 2:
+                        update_tries(remote, add=True)
+                        atlas_says(f"**The office couldn't install version {remote}** (the download failed twice). It keeps running on the current version; the Builder chat should look at it.")
+                    remote = ""
+                elif remote:
+                    update_tries(remote, add=True)
                 if files or remote:
                     why = f"version {remote}" if remote else "changed program files (" + ", ".join(files[:4]) + ")"
                     cp.log("Office", "auto_restart", None, {"version": remote, "files": files[:20]})

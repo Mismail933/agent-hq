@@ -470,6 +470,8 @@ Agents never spend money without the owner's explicit approval.
   shot, the `film` list = framed footage; neighbours overlap 0.35 s (no blank paper between shots). maps/tools/nuclear_sound.py (synthesised), nuclear_render.py.
   Content: long/nuclear-1/. A 27 MB client-send timed out on a slow line: send a copy near 15 MB (crf 28, maxrate 420k) then.
   `starship_max_check.py` measures each take (words, pitch range, pace, end level): re-roll takes ending above -30 dB, level them, slow the rushed ones.
+  2.84.84 Part 1 v2 = Bassel's own script (12-29): lines carry ids (new ones A, B, C, D; the old ones keep their numbers) so cues survive inserted lines. After a longer voice, recut every film clip to its new
+  slot (a short one freezes). launch.py `tls()`: updates use certifi (Windows' store had expired: every update failed and the office restarted every 2 minutes); `server.update_tries` stops after two failed tries.
 - `phone.py` (2.22.0, the owner chose Telegram): his private bot. Token `TELEGRAM_BOT_TOKEN` in .env only (START-HERE asks once,
   `.telegram-skip`; or Spend & limits -> Your phone, `POST /api/phone`; never logged, never shown). Pairing: a 6-digit code shown
   in that card and the START-HERE window; the first chat that sends it is the owner (`~/.agent-hq/telegram.json`: chat, seen

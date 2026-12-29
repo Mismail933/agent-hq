@@ -13,6 +13,7 @@ import io
 import json
 import os
 import shutil
+import ssl
 import subprocess
 import sys
 import time
@@ -41,15 +42,25 @@ def local_version():
     return p.read_text().strip() if p.exists() else "0"
 
 
+def tls():
+    """Verified HTTPS with certifi's certificates when they are there: Windows' own store can be out of date (2026-12-29: GitHub's
+    download was refused as "certificate has expired" and every update failed)."""
+    try:
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        return ssl.create_default_context()
+
+
 def remote_version():
     """GitHub's API answers with the newest VERSION; raw.githubusercontent.com can serve an old one for minutes."""
     try:
         api = f"https://api.github.com/repos/{REPO}/contents/VERSION?ref={BRANCH}"
         req = urllib.request.Request(api, headers={"Accept": "application/vnd.github.raw", "User-Agent": "agent-hq-launcher"})
-        with urllib.request.urlopen(req, timeout=8) as r:
+        with urllib.request.urlopen(req, timeout=8, context=tls()) as r:
             return r.read().decode().strip()
     except Exception:   # API limit reached or unreachable: fall back to the raw file
-        with urllib.request.urlopen(f"https://raw.githubusercontent.com/{REPO}/{BRANCH}/VERSION", timeout=8) as r:
+        with urllib.request.urlopen(f"https://raw.githubusercontent.com/{REPO}/{BRANCH}/VERSION", timeout=8, context=tls()) as r:
             return r.read().decode().strip()
 
 
@@ -74,7 +85,7 @@ def install_zip(url):
     """Download a GitHub archive and copy its program files over these (data and private files are kept). GitHub writes the
     commit id in the zip's comment: it is remembered so the launcher knows which version is installed."""
     try:
-        with urllib.request.urlopen(url, timeout=60) as r:
+        with urllib.request.urlopen(url, timeout=60, context=tls()) as r:
             data = r.read()
         zf = zipfile.ZipFile(io.BytesIO(data))
         commit = zf.comment.decode("ascii", "ignore").strip()

@@ -72,16 +72,29 @@ const Defs = () => <defs>
 </defs>;
 
 export const NuclearP1 = (p) => {
-  const f = useCurrentFrame(), t = f / 30, S = p.lines;
-  const c = (l, w, n = 0) => { let k = 0; for (const x of S[l].words) if (tok(x[0]).startsWith(w)) { if (k === n) return x[1]; k++; } throw new Error(`no word ${l} ${w} ${n}`); };
-  const t0 = (l) => S[l].words[0][1] - 0.12;
+  const f = useCurrentFrame(), t = f / 30, S = p.lines, G = Object.fromEntries(S.map((x) => [x.id, x]));
+  const c = (l, w, n = 0) => { let k = 0; for (const x of G[l].words) if (tok(x[0]).startsWith(w)) { if (k === n) return x[1]; k++; } throw new Error(`no word ${l} ${w} ${n}`); };
+  const t0 = (l) => G[l].words[0][1] - 0.12;
   const art = [], over = [], add = (a, b, fn) => { if (t >= a && t < b + 0.35) art.push(<g key={a} opacity={(a < 0.1 ? 1 : L(t, a, a + 0.3, 0, 1)) * L(t, b, b + 0.35, 1, 0)}>{fn()}</g>); };
 
+  // B fire -> hot water -> steam -> turbine, and round again
+  add(t0('B'), t0('C'), () => {
+    const fi = c('B', 'combustion') - 0.1, he = c('B', 'heat') - 0.1, wa = c('B', 'pressurized') - 0.1, st = c('B', 'pressurized', 1) - 0.1, tu = c('B', 'turns') - 0.1, cy = c('B', 'simple') - 0.2, pop = (on) => back(cl((t - on) / 0.35)), spin = t > tu ? (t - tu) * 200 : 0;
+    const fl = (k, h, w) => { const q = 1 + 0.05 * Math.sin(t * 11 + k); return `M0 0 C${-w} 0 ${-w * 1.15} ${-h * 0.42} ${-w * 0.35} ${-h * 0.62} C${-w * 0.3} ${-h * 0.45} ${-w * 0.1} ${-h * 0.5} ${w * 0.05 * k} ${-h * q} C${w * 0.35} ${-h * 0.7} ${w * 1.15} ${-h * 0.45} ${w} ${-h * 0.2} C${w * 0.85} ${-h * 0.02} ${w * 0.4} 0 0 0 Z`; };
+    const arrow = (x, on, col) => t < on ? null : <g transform={`translate(${x} 430)`} opacity={L(t, on, on + 0.3, 0, 1)}><path d={`M-60 -14 H${L(t, on, on + 0.35, -40, 22)} V-40 L70 0 L22 40 V14 H-60 Z`} fill={col} stroke={INK} strokeWidth={5} strokeLinejoin="round" /></g>;
+    const loop = [[1640, 590], [1640, 790], [740, 790], [740, 590]];
+    return <g>{t > cy ? <g opacity={L(t, cy, cy + 0.4, 0, 1)}><Pipe pts={loop} f={BL} w={34} /><Flow pts={loop} t={t} v={260} f="#fff" /></g> : null}
+      <g transform={`translate(290 560) scale(${pop(fi)})`}><Burst x={0} y={-120} r={t > he ? L(t, he, he + 0.5, 150, 260, out) : 150} o={t > he ? 0.95 : 0.4} /><path d={fl(1, 290, 118)} fill={OR} stroke={INK} strokeWidth={7} strokeLinejoin="round" /><path d={fl(2, 165, 66)} fill="#FFC24A" /></g>
+      {arrow(515, wa - 0.2, OR)}<g transform={`translate(740 430) scale(${pop(wa)})`}><rect x={-125} y={-150} width={250} height={310} rx={56} fill="url(#met)" stroke={INK} strokeWidth={8} /><rect x={-92} y={-112} width={184} height={236} rx={34} fill="#CFE1F0" stroke={INK} strokeWidth={4} /><path d={`M-92 -40 Q-46 ${-52 + 8 * Math.sin(t * 5)} 0 -40 T92 -40 V90 Q92 124 58 124 H-58 Q-92 124 -92 90 Z`} fill="#FF7A45" />{Array.from({length: 9}, (_, i) => { const u = (t * (0.5 + rnd(i) * 0.4) + rnd(i + 30)) % 1; return <circle key={i} cx={-70 + i * 17.5} cy={112 - u * 145} r={5 + rnd(i + 9) * 7} fill="#FFD9C4" opacity={Math.sin(u * Math.PI)} />; })}</g>
+      {arrow(965, st - 0.2, PAPER)}<g transform={`translate(1190 430) scale(${pop(st)})`}>{[[-62, 30, 62], [60, 34, 66], [0, 46, 74], [-34, -34, 66], [42, -30, 60], [4, -78, 48]].map(([x, y, q], i) => <circle key={i} cx={x + 5 * Math.sin(t * 3 + i)} cy={y + 5 * Math.cos(t * 2.6 + i)} r={q + 7} fill={INK} />)}{[[-62, 30, 62], [60, 34, 66], [0, 46, 74], [-34, -34, 66], [42, -30, 60], [4, -78, 48]].map(([x, y, q], i) => <circle key={i} cx={x + 5 * Math.sin(t * 3 + i)} cy={y + 5 * Math.cos(t * 2.6 + i)} r={q} fill={i % 2 ? '#FFFFFF' : '#F1F5F7'} />)}</g>
+      {arrow(1415, tu - 0.2, PAPER)}<g transform={`translate(1640 430) scale(${pop(tu)})`}><circle r={150} fill="url(#met)" stroke={INK} strokeWidth={8} /><g>{Array.from({length: 10}, (_, i) => <path key={i} d="M0 0 L22 -128 L-22 -128 Z" transform={`rotate(${i * 36 + spin})`} fill={i % 2 ? OR : INK} />)}</g><circle r={28} fill={PAPER} stroke={INK} strokeWidth={6} /></g>
+      <Chip x={290} y={640} text="COMBUSTION" t={t} on={fi} off={he} s={60} bg={INK} fg="#fff" /><Chip x={290} y={640} text="HEAT" t={t} on={he} s={72} bg={OR} fg="#fff" /><Chip x={740} y={210} text="HOT WATER" t={t} on={wa} s={60} bg={INK} fg="#fff" /><Chip x={1190} y={210} text="STEAM" t={t} on={st} s={60} bg={INK} fg="#fff" /><Chip x={1640} y={210} text="TURBINE" t={t} on={tu} s={60} bg={INK} fg="#fff" /><Chip x={1190} y={790} text="SUCH A SIMPLE CYCLE" t={t} on={cy} s={72} /></g>;
+  });
   // 0 the pellet and the ton of coal
-  add(0, t0(1), () => {
+  add(t0(0), t0(1), () => {
     const e = c(0, 'holds'), w = c(0, 'as') - 0.1, px = L(t, e - 0.4, e + 0.4, 960, 520);
-    return <g><g transform={`translate(${px} 0)`}><path d="M-170 925 V560 C-170 395 -110 330 0 330 C110 330 170 395 170 560 V925 Z" fill="url(#skin)" stroke={INK} strokeWidth={7} /><path d="M-104 520 V440 C-104 366 -58 352 0 352 C58 352 104 366 104 440 V520 C104 566 60 580 0 580 C-60 580 -104 566 -104 520 Z" fill="#F9DDCB" stroke="#B87650" strokeWidth={5} /><path d="M-98 526 C-70 498 70 498 98 526 C84 560 50 572 0 572 C-50 572 -84 560 -98 526 Z" fill="#FFF3EA" opacity={0.75} /><path d="M-110 770 Q0 808 110 770 M-124 796 Q0 838 124 796 M-104 824 Q0 860 104 824" stroke="#B87650" strokeWidth={5} fill="none" opacity={0.8} /><Pellet x={0} y={L(t, 0, 0.5, 120, 262, inn)} k={1.02} /></g>
-      <Chip x={px} y={76} text="URANIUM FUEL PELLET" t={t} on={0.5} s={62} bg={OR} fg="#fff" />
+    return <g><g transform={`translate(${px} 0)`}><path d="M-170 925 V560 C-170 395 -110 330 0 330 C110 330 170 395 170 560 V925 Z" fill="url(#skin)" stroke={INK} strokeWidth={7} /><path d="M-104 520 V440 C-104 366 -58 352 0 352 C58 352 104 366 104 440 V520 C104 566 60 580 0 580 C-60 580 -104 566 -104 520 Z" fill="#F9DDCB" stroke="#B87650" strokeWidth={5} /><path d="M-98 526 C-70 498 70 498 98 526 C84 560 50 572 0 572 C-50 572 -84 560 -98 526 Z" fill="#FFF3EA" opacity={0.75} /><path d="M-110 770 Q0 808 110 770 M-124 796 Q0 838 124 796 M-104 824 Q0 860 104 824" stroke="#B87650" strokeWidth={5} fill="none" opacity={0.8} /><Pellet x={0} y={L(t, c(0, 'little') - 0.35, c(0, 'little') + 0.1, -260, 262, inn)} k={1.02} /></g>
+      <Chip x={px} y={76} text="URANIUM FUEL PELLET" t={t} on={c(0, 'little') + 0.1} s={62} bg={OR} fg="#fff" />
       <Txt x={920} y={590} s={260} f={OR} o={L(t, c(0, 'energy'), c(0, 'energy') + 0.3, 0, 1)}>=</Txt>
       {t > w ? lumps.slice().reverse().map((u, i) => { const n = 10, x = 1400 + (u.q - u.row / 2) * 70, y = 865 - (n - u.row) * 58, d = w + (n - u.row) * 0.16 + rnd(i) * 0.2; return t < d ? null : <Lump key={i} {...u} x={x} y={L(t, d, d + 0.4, y - 900, y, inn)} />; }) : null}
       <Chip x={1400} y={150} text="1 TON OF COAL" t={t} on={c(0, 'ton')} s={74} bg={INK} fg="#fff" /></g>;
@@ -89,10 +102,10 @@ export const NuclearP1 = (p) => {
   // 1-2 the share of the world's electricity: now, and thirty years ago
   const PIE = c(1, 'today') - 0.25;
   add(PIE, t0(3), () => {
-    const th = t0(2) + 0.1, mv = L(t, th, th + 0.8, 0, 1);
+    const th = c(1, 'which') - 0.15, mv = L(t, th, th + 0.8, 0, 1);
     const pie = (x, y, R, v, on, title, lab) => { const a = (v * 3.6 * L(t, on, on + 0.9, 0, 1)) * Math.PI / 180, ex = x + R * Math.sin(a), ey = y - R * Math.cos(a);
       return <g><circle cx={x} cy={y} r={R} fill={PAPER} stroke={INK} strokeWidth={8} /><path d={`M${x} ${y} L${x} ${y - R} A${R} ${R} 0 0 1 ${ex} ${ey} Z`} fill={OR} stroke={INK} strokeWidth={6} strokeLinejoin="round" /><Chip x={x} y={y + R * 0.45} text={title} t={t} on={on - 0.3} s={56} bg={INK} fg="#fff" /><Txt x={x + R * 0.86} y={y - R * 0.72} s={150} f={OR} a="start" o={L(t, on, on + 0.4, 0, 1)}>{lab(L(t, on, on + 0.9, 0, 1))}</Txt></g>; };
-    return <g>{pie(960 + 420 * mv, 510, 330, 8.8, c(1, 'nine') - 0.2, 'TODAY', (u) => `${Math.round(9 * u)}%`)}{mv > 0.5 ? <g opacity={L(t, th + 0.4, th + 0.8, 0, 1)}>{pie(480, 510, 330, 17.4, c(2, 'share'), 'MID 1990s', (u) => `${Math.round(17 * u)}%`)}</g> : null}
+    return <g>{pie(960 + 420 * mv, 510, 330, 8.8, c(1, 'nine') - 0.2, 'TODAY', (u) => `${Math.round(9 * u)}%`)}{mv > 0.5 ? <g opacity={L(t, th + 0.4, th + 0.8, 0, 1)}>{pie(480, 510, 330, 17.4, c(1, 'half') + 0.1, 'MID 1990s', (u) => `${Math.round(17 * u)}%`)}</g> : null}
       <Txt x={960} y={92} s={62} o={L(t, PIE, PIE + 0.4, 0, 1)}>NUCLEAR'S SHARE OF THE WORLD'S ELECTRICITY</Txt></g>;
   });
 
@@ -155,13 +168,17 @@ export const NuclearP1 = (p) => {
   });
   // 14 France
   const FRA = c(14, 'made') - 0.1;
-  add(FRA, t0(15), () => {
-    const go = c(14, 'go') - 0.1, b = c(14, 'over') - 0.1, e = c(14, 'reactors') + 0.1, n = L(t, b, e, 0, 1, lin);
+  const NEWR = c('D', 'preparing') - 0.45;
+  add(FRA, NEWR, () => {
+    const go = c(14, 'go') - 0.1, b = c(14, 'over') - 0.1, e = c(14, 'reactors') + 0.1, n = L(t, b, e, 0, 1, lin), dy = t0('D'), pc = L(t, c('D', 'around') - 0.1, c('D', 'percent'), 0, 70);
     return <g><Land m={FR} sw={4} fill={(a) => (a === 'FRA' ? '#F9C3A8' : PAPER)} />
       {SITES.map((s, i) => { const [x, y] = FR.proj(s), on = b + (e - b) * (i / SITES.length); return t < on ? null : <Tower key={i} x={x} y={y + 22} k={0.34 * back(cl((t - on) / 0.3))} f={OR} st={INK} />; })}
-      <Chip x={1210} y={130} a="start" text="FRANCE" t={t} on={FRA + 0.15} s={120} bg={INK} fg="#fff" /><Chip x={1210} y={280} a="start" text="GO NUCLEAR. GO FAST." t={t} on={go} s={66} />
-      <g opacity={L(t, b, b + 0.3, 0, 1)}><rect x={1210} y={390} width={600} height={430} fill={PAPER} stroke={INK} strokeWidth={7} /><Txt x={1510} y={650} s={280} f={OR}>{Math.round(56 * n)}</Txt><Txt x={1510} y={765} s={72}>REACTORS IN 15 YEARS</Txt></g></g>;
+      <Chip x={1210} y={130} a="start" text="FRANCE" t={t} on={FRA + 0.15} s={120} bg={INK} fg="#fff" /><Chip x={1210} y={280} a="start" text="GO NUCLEAR. GO FAST." t={t} on={go} off={dy} s={66} />
+      <g opacity={L(t, b, b + 0.3, 0, 1)}><rect x={1210} y={390} width={600} height={430} fill={PAPER} stroke={INK} strokeWidth={7} />{t < dy ? <g><Txt x={1510} y={650} s={280} f={OR}>{Math.round(56 * n)}</Txt><Txt x={1510} y={765} s={72}>REACTORS IN 15 YEARS</Txt></g> : <g><Txt x={1510} y={615} s={240} f={OR}>{`${Math.round(pc)}%`}</Txt><rect x={1250} y={650} width={520} height={46} fill={SAND} stroke={INK} strokeWidth={5} /><rect x={1250} y={650} width={5.2 * pc} height={46} fill={OR} stroke={INK} strokeWidth={5} /><Txt x={1510} y={780} s={62}>OF FRANCE'S ELECTRICITY</Txt></g>}</g>
+      <Chip x={1210} y={280} a="start" text="TODAY" t={t} on={dy + 0.1} s={72} bg={OR} fg="#fff" /></g>;
   });
+  // 15 three names, still hidden
+  add(t0(15), t0(16), () => <g>{[['1979', 'last', 'three'], ['1986', 'most', 'names'], ['2011', 'all', 'changed']].map(([y, w, w2], i) => { const on = c(15, w) - 0.1, q = back(cl((t - c(15, w2) + 0.1) / 0.4)), k = back(cl((t - on) / 0.4)), x = 400 + i * 560; return t < on ? <g key={y}><rect x={x - 220} y={200} width={440} height={520} fill="none" stroke={SAND} strokeWidth={8} /></g> : <g key={y} transform={`translate(${x} 460) scale(${k})`}><rect x={-220} y={-260} width={440} height={520} fill={INK} /><g transform={`translate(0 -30) scale(${q})`}><Txt x={0} y={125} s={330} f={OR}>?</Txt></g><Txt x={0} y={L(q, 0, 1, 50, 215)} s={L(q, 0, 1, 150, 96)} f="#fff">{y}</Txt></g>; })}</g>);
   // 17 the dust over Europe
   const BOOM = c(17, 'running') - 0.1, HOME = c(17, 'followed') + 0.35;
   add(BOOM, HOME, () => {
@@ -179,29 +196,35 @@ export const NuclearP1 = (p) => {
   add(t0(19), t0(20), () => {
     const d = [[-76.7, 40.15, 'THREE MILE ISLAND', 'start'], [30.1, 51.39, 'CHERNOBYL', 'start'], [141, 37.4, 'FUKUSHIMA', 'end']];
     return <g><Land m={WO} sw={2} fill={(a) => (['USA', 'UKR', 'JPN'].includes(a) ? '#F9B497' : PAPER)} />{d.map(([lo, la, n, s], i) => { const [x, y] = WO.proj([lo, la]); return <Pin key={n} x={x} y={y} t={t} on={t0(19) + 0.25 + i * 0.5} text={n} side={s} s={52} />; })}
-      <Chip x={960} y={800} text="NUCLEAR MEANS DANGER" t={t} on={c(19, 'nuclear') - 0.1} s={120} bg={OR} fg="#fff" /></g>;
+      <Chip x={960} y={800} text="NUCLEAR MEANS DANGER" t={t} on={c(19, 'nuclear') - 0.1} off={c(19, 'but', 1) - 0.05} s={120} bg={OR} fg="#fff" /><Chip x={960} y={800} text="BUT IS IT TRUE?" t={t} on={c(19, 'but', 1)} s={120} bg={INK} fg="#fff" /></g>;
   });
   // the end: the question of part 2
-  const END = c(21, 'the', 3) - 0.15;
-  add(END, 1e9, () => { const u = L(t, END, END + 0.6, 0, 1, out); return <g><g transform={`translate(0 ${(1 - u) * 60})`}><Txt x={960} y={300} s={150}>IS IT REALLY</Txt><Txt x={960} y={530} s={250} f={OR}>THAT DANGEROUS?</Txt></g><Chip x={960} y={730} text="PART 2" t={t} on={c(21, 'part') - 0.35} s={130} bg={INK} fg="#fff" /></g>; });
-
-  // words over the film
-  const ch = (k, x, y, text, on, off, s = 78, bg = OR, fg = '#fff') => over.push(<Chip key={k} x={x} y={y} text={text} t={t} on={on} off={off} s={s} bg={bg} fg={fg} />);
-  ch('a', 570, 130, 'ATOMS FOR PEACE', c(4, 'atoms') - 0.1, t0(5), 96); ch('b', 960, 130, '"TOO CHEAP TO METER"', c(5, 'too') - 0.1, t0(6), 92);
-  ch('d', 1450, 130, '47 FLIGHTS', c(7, 'forty') - 0.1, c(7, 'they') - 0.1, 92); ch('e', 1225, 800, '15 YEARS, ABOUT $1 BILLION', c(7, 'fifteen') - 0.1, c(7, 'whole') - 0.1, 70); ch('e2', 1450, 130, 'CANCELLED', c(7, 'cancelled') - 0.2, t0(8), 92, INK);
-  ch('f', 960, 130, "IT'S JUST WATER", c(12, 'just') - 0.2, t0(13), 92); ch('g1', 460, 130, 'MARCH 1979', c(16, '1979') - 0.2, c(16, 'very') - 0.1, 84); ch('g2', 460, 130, 'APRIL 1986', c(17, '1986') - 0.2, BOOM, 84); 
-  ch('g4', 580, 130, 'REACTORS SHUT DOWN', c(18, 'shut') - 0.1, c(18, 'then'), 78);
-  ch('h', 760, 130, 'HUNDREDS OF THOUSANDS LEFT HOME', c(17, 'hundreds') - 0.1, t0(18), 66, INK); ch('h2', 1420, 130, '15-METER WAVE', c(18, 'fifteen') - 0.1, c(18, 'knocked') - 0.2, 88); ch('h3', 1270, 130, 'OVER 100,000 PEOPLE EVACUATED', c(18, 'hundred') - 0.3, t0(19), 66, INK);
-  ch('i1', 520, 130, '445 REACTORS', c(20, '445') - 0.1, t0(21), 92); ch('i2', 520, 262, '32 COUNTRIES', c(20, '32') - 0.1, t0(21), 92, INK); ch('i3', 1350, 130, '9% OF ELECTRICITY', c(20, 'nine') - 0.1, t0(21), 82); ch('i4', 1350, 262, 'HALF THE 1990s SHARE', c(20, 'half') - 0.1, t0(21), 74, INK);
+  const END = c(21, 'asked') - 0.5;
+  add(END, 1e9, () => { const u = L(t, END, END + 0.6, 0, 1, out), alt = c(21, 'maybe') - 0.3, v = L(t, alt, alt + 0.5, 0, 1, out); if (t > alt) return <g><g transform={`translate(0 ${(1 - v) * 60})`} opacity={v}><Txt x={960} y={300} s={150}>OR IS IT</Txt><Txt x={960} y={530} s={250} f={OR}>SOMETHING ELSE?</Txt></g><Chip x={960} y={730} text="PART 2" t={t} on={c(21, 'part') - 0.35} s={130} bg={INK} fg="#fff" /></g>; return <g><g transform={`translate(0 ${(1 - u) * 60})`}><Txt x={960} y={300} s={150}>IS IT REALLY</Txt><Txt x={960} y={530} s={250} f={OR}>THAT DANGEROUS?</Txt></g><Chip x={960} y={730} text="PART 2" t={t} on={c(21, 'part') - 0.35} s={130} bg={INK} fg="#fff" /></g>; });
 
   const SHUT = c(18, 'and') - 0.15, WAVE = c(18, 'then') + 0.2, CORE3 = c(18, 'three') - 0.15, ZDF = 'RECONSTRUCTION: ZDF/TERRA X (CC BY 4.0)';
-  const T = (a, b, src, label, x = {}) => ({a, b, src, label, ...x}), HIR = c(3, 'destroyed') - 0.1, CREW = c(7, 'they') - 0.2, AFT = c(7, 'after') + 0.05, KET = c(8, 'funny') - 0.05, MELT = c(16, 'very') - 0.1, COAL = c(21, 'how') - 0.1, still = {z: [1, 1]};
-  const film = [T(t0(1), PIE, 'wattsbar.mp4', 'NUCLEAR POWER PLANT, TENNESSEE'), T(t0(3), HIR, 'cloud.jpg', 'HIROSHIMA, AUGUST 6, 1945', {pos: '50% 35%'}), T(HIR, t0(4), 'aerial.jpg', 'HIROSHIMA AFTER THE BOMB, 1945'),
+  const HIR = c(3, 'destroyed') - 0.1, CREW = c(7, 'but') - 0.2, AFT = c(7, 'after') + 0.05, KET = c(8, 'very') - 0.7, SUN = c(20, 'but') - 0.12, MELT = c(16, 'very') - 0.1, COAL = c(21, 'how') - 0.1, still = {z: [1, 1]};
+  // words over the film
+  const ch = (k, x, y, text, on, off, s = 78, bg = OR, fg = '#fff', a) => over.push(<Chip key={k} x={x} y={y} text={text} t={t} on={on} off={off} s={s} bg={bg} fg={fg} {...(a ? {a} : {})} />);
+  ch('a', 570, 130, 'ATOMS FOR PEACE', c(4, 'atoms') - 0.1, t0(5), 96); ch('b', 960, 130, '"TOO CHEAP TO METER"', c(5, 'too') - 0.1, c(5, 'well') - 0.1, 92); ch('b2', 960, 130, 'TOO GOOD TO BE TRUE', c(5, 'too', 1) - 0.1, t0(6), 92, INK);
+  ch('o1', 960, 130, 'JUST BOILED WATER?', c('A', 'boiled') - 0.1, c('A', 'this') - 0.1, 92, INK); ch('o2', 960, 130, 'THE MAIN SOURCE OF ELECTRICITY', c('A', 'main') - 0.1, t0('B'), 88); ch('o3', 960, 130, 'DEFINITELY NOT LIKE THIS', c('C', 'definitely') - 0.1, t0(0), 88);
+  ch('k1', 480, 130, 'FANCY', c(8, 'fancy') - 0.1, t0(9), 100); ch('k2', 1420, 130, 'EXPENSIVE', c(8, 'expensive') - 0.1, t0(9), 100, INK);
+  ch('r0', 240, 130, 'MORE ON THE WAY', c('D', 'build') - 0.1, c('D', 'advanced') - 0.5, 80, INK, '#fff', 'start'); ch('r1', 240, 130, 'MORE ADVANCED', c('D', 'advanced') - 0.25, t0(15), 80, OR, '#fff', 'start'); ch('r2', 240, 245, 'MORE EFFICIENT', c('D', 'efficient') - 0.1, t0(15), 80, INK, '#fff', 'start'); ch('r3', 240, 360, 'SAFER', c('D', 'safer') - 0.1, t0(15), 80, OR, '#fff', 'start');
+  ch('c4', 650, 130, 'THE WORST NUCLEAR DISASTER', c(17, 'worst') - 0.1, c(17, 'april') - 0.1, 70, INK);
+  ch('d', 1450, 130, '47 FLIGHTS', c(7, 'forty') - 0.1, c(7, 'but') - 0.2, 92); ch('e', 1225, 800, '15 YEARS, ABOUT $1 BILLION', c(7, 'fifteen') - 0.1, c(7, 'whole') - 0.1, 70); ch('e2', 1450, 130, 'CANCELLED', c(7, 'cancelled') - 0.2, t0(8), 92, INK);
+  ch('f', 960, 130, "IT'S JUST WATER VAPOR", c(12, 'just') - 0.2, t0(13), 92); ch('g1', 460, 130, 'MARCH 1979', c(16, '1979') - 0.2, c(16, 'very') - 0.1, 84); ch('g2', 460, 130, 'APRIL 1986', c(17, '1986') - 0.2, BOOM, 84); 
+  ch('g4', 580, 130, 'REACTORS SHUT DOWN', c(18, 'shut') - 0.1, c(18, 'then'), 78);
+  ch('h', 760, 130, 'HUNDREDS OF THOUSANDS LEFT HOME', c(17, 'hundreds') - 0.1, t0(18), 66, INK); ch('h2', 1420, 130, '15-METER WAVE', c(18, 'fifteen') - 0.1, c(18, 'knocked') - 0.2, 88); ch('h3', 1270, 130, 'OVER 100,000 PEOPLE EVACUATED', c(18, 'hundred') - 0.3, t0(19), 66, INK);
+  ch('i1', 520, 130, '445 REACTORS', c(20, '445') - 0.1, SUN, 92); ch('i2', 520, 262, '32 COUNTRIES', c(20, '32') - 0.1, SUN, 92, INK); ch('i3', 1335, 130, 'NEAR-ZERO EMISSIONS', c(20, 'near') - 0.1, SUN, 82);
+  ch('i4', 960, 130, 'STILL 9% OF ELECTRICITY', c(20, 'nine') - 0.3, t0(21), 88); ch('i5', 960, 130, 'FEAR?', c(21, 'fear') - 0.2, c(21, 'how') - 0.15, 110, INK);
+
+  const T = (a, b, src, label, x = {}) => ({a, b, src, label, ...x});
+  const film = [T(-0.5, t0('B'), 'boil.mp4', ''), T(t0('C'), t0(0), 'witch.mp4', ''), T(NEWR, t0(15), 'epr.jpg', 'NEW-GENERATION REACTOR BEING BUILT, FINLAND'), T(t0(1), PIE, 'wattsbar.mp4', 'NUCLEAR POWER PLANT, TENNESSEE'), T(t0(3), HIR, 'cloud.jpg', 'HIROSHIMA, AUGUST 6, 1945', {pos: '50% 35%'}), T(HIR, t0(4), 'aerial.jpg', 'HIROSHIMA AFTER THE BOMB, 1945'),
     T(t0(4), t0(5), 'ike.mp4', 'UNITED NATIONS, DECEMBER 8, 1953', still), T(t0(5), t0(6), 'atom.mp4', 'CARTOON FILM "A IS FOR ATOM", 1953', still), T(t0(6), t0(7), 'nucleon.jpg', 'FORD NUCLEON, SCALE MODEL, 1950s'), T(t0(7), CREW, 'nb1.jpg', 'NB-36H TEST PLANE, US AIR FORCE'), T(CREW, AFT, 'nb3.jpg', "THE CREW'S LEAD-LINED CABIN"), T(AFT, t0(8), 'nb2.jpg', 'NB-36H WITH ITS ESCORT, 1955'),
-    T(t0(8), KET, 'core.mp4', 'SHIPPINGPORT REACTOR, PENNSYLVANIA, 1950s', still), T(KET, t0(9), 'kettle.mp4', ''), T(t0(12), t0(13), 'steam.mp4', 'WATER VAPOR OVER A NUCLEAR PLANT'), T(t0(13), Y73, 'pump.mp4', ''), T(t0(14), FRA, 'gas1.jpg', 'OREGON, USA, 1973', {pos: '40% 85%'}), T(t0(15), t0(16), 'control.mp4', 'SHIPPINGPORT NUCLEAR PLANT, 1950s', still),
+    T(t0(8), KET, 'core.mp4', 'SHIPPINGPORT REACTOR, PENNSYLVANIA, 1950s', still), T(KET, t0(9), 'kettle.mp4', ''), T(t0(12), t0(13), 'steam.mp4', 'WATER VAPOR OVER A NUCLEAR PLANT'), T(t0(13), Y73, 'pump.mp4', ''), T(t0(14), FRA, 'gas1.jpg', 'OREGON, USA, 1973', {pos: '40% 85%'}),
     T(t0(16), MELT, 'tmi3.jpg', 'THREE MILE ISLAND, APRIL 1979', {pos: '50% 40%'}), T(MELT, t0(17), 'tmi2.jpg', 'THREE MILE ISLAND, SEEN FROM A FARM, APRIL 1979', {pos: '60% 45%', z: [1.05, 1.22]}), T(t0(17), BOOM, 'cher4.jpg', 'REACTOR 4, INSIDE ITS CONCRETE COVER'), T(HOME, t0(18), 'pripyat.jpg', 'PRIPYAT, THE EMPTY CITY'),
-    T(SHUT, WAVE, 'f_shut.mp4', ZDF, still), T(WAVE, CORE3, 'f_wave.mp4', ZDF, still), T(CORE3, t0(19), 'f_melt.mp4', ZDF, still), T(t0(20), t0(21), 'today.mp4', ''), T(t0(21), COAL, 'sunset.mp4', ''), T(COAL, END, 'coal.mp4', 'COAL POWER PLANT')];
-  if (p.check && f === 0) console.log('SHOTS ' + JSON.stringify([...film.map((x) => [x.a, x.b, x.src]), [0, t0(1), 'pellet'], [PIE, t0(3), 'pie'], [t0(9), BOMB, 'fission'], [BOMB, ROD, 'bomb'], [ROD, t0(11), 'rods'], [t0(11), t0(12), 'plant'], [Y73, t0(14), 'oil'], [FRA, t0(15), 'france'], [BOOM, HOME, 'europe'], [t0(18), SHUT, 'japan'], [t0(19), t0(20), 'world'], [END, p.seconds, 'end']].sort((q, w) => q[0] - w[0]).map((x) => [+x[0].toFixed(1), +(x[1] - x[0]).toFixed(1), x[2]])));
+    T(SHUT, WAVE, 'f_shut.mp4', ZDF, still), T(WAVE, CORE3, 'f_wave.mp4', ZDF, still), T(CORE3, t0(19), 'f_melt.mp4', ZDF, still), T(t0(20), SUN, 'today.mp4', ''), T(SUN, COAL, 'sunset.mp4', ''), T(COAL, END, 'coal.mp4', 'COAL POWER PLANT')];
+  if (p.check && f === 0) console.log('SHOTS ' + JSON.stringify([...film.map((x) => [x.a, x.b, x.src]), [t0(0), t0(1), 'pellet'], [PIE, t0(3), 'pie'], [t0(9), BOMB, 'fission'], [BOMB, ROD, 'bomb'], [ROD, t0(11), 'rods'], [t0(11), t0(12), 'plant'], [Y73, t0(14), 'oil'], [FRA, t0(15), 'france'], [BOOM, HOME, 'europe'], [t0(18), SHUT, 'japan'], [t0(19), t0(20), 'world'], [END, p.seconds, 'end']].sort((q, w) => q[0] - w[0]).map((x) => [+x[0].toFixed(1), +(x[1] - x[0]).toFixed(1), x[2]])));
   let cap = null;
   for (const l of S) {
     if (t < l.words[0][1] - 0.1 || t > l.t1 + 0.3) continue;

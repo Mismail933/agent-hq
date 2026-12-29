@@ -9,6 +9,7 @@ for p in [x for x in (F/"art").iterdir() if x.suffix in (".png",".jpg",".mp4")]:
 shutil.copy(Path.home()/".agent-hq-anim/fonts/logo/bebasneue/BebasNeue-Regular.ttf",N/"bebas.ttf")
 v=json.loads((F/"lines.json").read_text(encoding="utf8"));L=v["lines"];tot=round(float(v["total"])+0.8,2)
 for l in L:l.setdefault("t1",l["words"][-1][2])
+for l,i in zip(L,["A","B","C",*range(15),"D",*range(15,22)],strict=True):l["id"]=i
 pf=F/"_props.json";pf.write_text(json.dumps({"seconds":tot,"lines":L,"check":sys.argv[1]!="render"}),encoding="utf8")
 cli=str(A.APP/"node_modules/@remotion/cli/remotion-cli.js")
 def go(*a):

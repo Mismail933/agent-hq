@@ -1,7 +1,7 @@
 """Original music + effects for nuclear part 1: every sound here is synthesised (no samples, no song)."""
 import json,numpy as np,soundfile as sf,subprocess,sys;from pathlib import Path;from numpy.fft import rfft,irfft,rfftfreq
 R=Path(r"C:\Users\USER\Downloads\agent-hq-core\agent-hq-core");sys.path.insert(0,str(R));import shorts
-F=R/"content/project-6/long/nuclear-1";SR=48000;pr=json.loads((F/"_props.json").read_text(encoding="utf8"));T=pr["seconds"];N=int(round(T*SR));LN=pr["lines"];rs=np.random.RandomState(7)
+F=R/"content/project-6/long/nuclear-1";SR=48000;pr=json.loads((F/"_props.json").read_text(encoding="utf8"));T=pr["seconds"];N=int(round(T*SR));LN={l["id"]:l for l in pr["lines"]};rs=np.random.RandomState(7)
 import re
 def c(i,w,n=0):
     k=0
@@ -36,6 +36,7 @@ def fftconvolve(x,h):   # overlap-add in blocks: small memory on this PC
 bpm=76;b=60/bpm;bar=4*b;nb=int(np.ceil(T/bar))
 CHS={"warm":[[38,57,62,66],[43,59,62,67],[35,57,62,66],[45,57,61,64]],"dark":[[38,57,62,65],[34,58,62,65],[43,58,62,67],[33,57,61,64]]}   # D G Bm A | Dm Bb Gm A
 def sec(a):
+    if a<t0(0):return "play"
     if a<t0(1):return "hook"
     if a<t0(3):return "warm"
     if a<t0(4):return "bomb"
@@ -43,7 +44,7 @@ def sec(a):
     if a<t0(8):return "play"
     if a<t0(13):return "how"
     if a<c(14,"made"):return "oil"
-    if a<c(15,"and"):return "play"
+    if a<t0(15):return "play"
     if a<t0(20):return "fall"
     return "end"
 # building blocks, each made once
@@ -82,7 +83,7 @@ L=int(1.9*SR);ir=(band(rs.randn(L,2),250,5200)*np.exp(-np.arange(L)/SR*3.4)[:,No
 for q in(0,1):M[:,q]=M[:,q]*.86+.24*fftconvolve(M[:,q],ir[:,q])[:N]
 tt=np.arange(N,dtype=np.float32)/SR
 g=np.ones(N,np.float32)
-for a,z,lv in((c(15,"and")-.1,t0(16),.3),(c(17,"two")-.2,c(17,"followed")+.5,.55),(c(19,"nuclear")-.3,t0(20),.45)):
+for a,z,lv in((t0(15),t0(16),.5),(c(17,"two")-.2,c(17,"followed")+.5,.55),(c(19,"nuclear")-.3,t0(20),.45)):
     g=np.minimum(g,1-(1-lv)*np.clip((tt-a)/.5,0,1)*np.clip((z+.3-tt)/.3,0,1))
 M*=(g*np.clip(tt/.4,0,1)*np.clip((T-tt)/2,0,1))[:,None]
 def roar(d,a=.15,r=.5,lo=35,hi=900):
@@ -111,11 +112,11 @@ def bub(d):
         a+=rs.rand()*.05;t=np.arange(int(.08*SR))/SR;f=rs.uniform(180,520);y=np.sin(2*np.pi*(f*t+f*4*t*t))*np.exp(-t*50)*rs.uniform(.3,1);i=int(a*SR);x[i:i+len(y)]+=y[:len(x)-i]
     return x
 PO=pop()
-fx(TK,.42,-12);w=c(0,"as")-.1;fx(roar(2.1,.1,.6,90,1600),w+.3,-15);fx(BO,c(0,"ton")-.05,-14)
-fx(TK,c(1,"nine"),-15);fx(TK,c(2,"share"),-15)
+fx(bub(t0("B")-.3),.2,-21);fx(TK,c("A","main")-.1,-14);[fx(PO,c("B",w,k)-.1,-14) for w,k in(("combustion",0),("pressurized",0),("pressurized",1),("turns",0))];fx(roar(2.2,.2,1,200,2500),c("B","combustion")-.1,-21);fx(steam(1.8),c("B","pressurized",1),-23);fx(whoosh(1.3),c("B","turns")-.1,-18);fx(roar(t0(0)-t0("C"),.3,.5,300,3000),t0("C"),-24);fx(TK,c("C","definitely")-.1,-13);fx(TK,c(0,"little")+.1,-12);w=c(0,"as")-.1;fx(roar(2.1,.1,.6,90,1600),w+.3,-15);fx(BO,c(0,"ton")-.05,-14)
+fx(TK,c(1,"nine"),-15);fx(TK,c(1,"half")+.1,-15)
 fx(BO,t0(3)+.2,-9);fx(BO,c(3,"destroyed")-.1,-13)
 fx(TK,c(4,"atoms")-.1,-15);fx(TK,c(5,"too")-.1,-15);fx(roar(4.5,.8,1.4,50,500),t0(7),-20);fx(TK,c(7,"forty")-.1,-15);fx(TK,c(7,"cancelled")-.2,-12)
-fx(hum(4.5),t0(8),-24);fx(bub(t0(9)-c(8,"funny")),c(8,"funny"),-20)
+fx(hum(4.5),t0(8),-24);fx(bub(t0(9)-(c(8,"very")-.7)),(c(8,"very")-.7),-20)
 h=c(9,"splits")-.05;fx(whoosh(.9),c(9,"hit")+.2,-20,-.4);fx(BO,h,-9);fx(CL,h,-19);fx(whoosh(.6),c(9,"throws")-.2,-20,.4)
 g2=c(9,"split",1);[fx(PO,g2+i*.12,-15) for i in range(3)];g3=c(9,"then")-.1;[fx(PO,g3+i*.07,-18,.4) for i in range(9)];fx(TK,c(9,"chain"),-13)
 r=c(10,"runs")-.1;[fx(PO,r+np.sqrt(i)*.12,-20) for i in range(0,40,3)];fx(riser(1.2),r,-20);fx(BO,c(10,"instant"),-7)
@@ -123,10 +124,10 @@ d=c(10,"control")-.1;fx(roar(1.6,.2,.3,80,700),d,-22);fx(CL,d+1.55,-17);fx(hum(2
 fx(bub(4),c(11,"water")-.2,-24);fx(TK,c(11,"325")-.1,-14);fx(steam(2.4),c(11,"steam")-.2,-23);fx(whoosh(1.4),c(11,"spins")-.2,-19);fx(hum(2.2),c(11,"electricity")-.2,-20);fx(steam(4),t0(12),-27)
 fx(BO,c(13,"war")-.1,-10);fx(CL,c(13,"cut")-.05,-14);z=c(13,"price")+.7;[fx(TK,z+i*(c(13,"twelve")-z)/9,-19) for i in range(9)]
 o=c(14,"over")-.1;e=c(14,"reactors")+.1;[fx(PO,o+(e-o)*i/19,-19,-.3) for i in range(19)]
-fx(BO,t0(16),-10);fx(BO,t0(17),-12);x=c(17,"explosion")-.05;fx(BO,x,-6);fx(roar(3,.02,2.2,30,500),x,-13)
+fx(TK,c("D","percent"),-14);[fx(TK,c("D",w)-.1,-15) for w in("advanced","efficient","safer")];[fx(TK,c(15,w)-.1,-14) for w in("last","most","all")];[fx(BO,c(15,w)-.1,-12) for w in("three","names","changed")];fx(TK,c(21,"maybe")-.3,-12);fx(BO,t0(16),-10);fx(BO,t0(17),-12);x=c(17,"explosion")-.05;fx(BO,x,-6);fx(roar(3,.02,2.2,30,500),x,-13)
 q=c(18,"earthquake")-.2;fx(roar(2.6,.3,1,25,140),q,-10);fx(roar(4.6,1.6,1.6,60,1200),c(18,"then")+.2,-14);fx(roar(2.6,.4,1,60,600),c(18,"three"),-18)
 [fx(PO,t0(19)+.33+i*.5,-15) for i in range(3)];fx(BO,c(19,"nuclear")-.1,-9)
-[fx(TK,c(20,w)-.1,-15) for w in("445","32","nine","half")];fx(BO,c(21,"the",3)-.15,-11);fx(TK,c(21,"part")-.35,-11)
+[fx(TK,c(20,w)-.1,-15) for w in("445","32","near","nine")];fx(BO,c(21,"asked")-.5,-11);fx(TK,c(21,"part")-.35,-11)
 # --- mix: the voice leads
 r=subprocess.run([str(shorts.find_ffmpeg()),"-nostdin","-v","error","-i",str(F/"voice.wav"),"-ac","1","-ar",str(SR),"-f","f32le","-"],capture_output=True).stdout;V=np.frombuffer(r,np.float32).copy();V=np.pad(V,(0,max(0,N-len(V))))[:N]
 rm=lambda x:np.sqrt((x[np.abs(x)>.02*np.abs(x).max()]**2).mean());V*=.80/np.abs(V).max();vr=rm(V)
