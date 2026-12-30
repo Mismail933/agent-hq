@@ -1,0 +1,51 @@
+{
+ "date": "2026-12-30",
+ "focus": "tools",
+ "note": "No new idea today. Claude Code is still 2.1.358, API notes still end 12-22, Anthropic news still 12-21. A short sweep, not a deep run.",
+ "research": {
+  "searches": 0,
+  "pages_read": 4,
+  "minutes": 5,
+  "questions": [
+   "Did anything change since 12-29 in Claude Code, the API or Anthropic news that touches claude -p, structured output or our model choices?",
+   "Is any newly rising GitHub repo a fit for our pipeline?"
+  ],
+  "gaps": [
+   "No focus deep-dive and no web searches this run; the sweep showed nothing to justify one.",
+   "Changelog page read only to its first 100k characters (top entries)."
+  ]
+ },
+ "new_today": [],
+ "checked": [
+  {
+   "title": "Claude Code CHANGELOG",
+   "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Top is still 2.1.358."
+  },
+  {
+   "title": "Claude API release notes",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Newest entry 12-22 Resumable Messages beta."
+  },
+  {
+   "title": "Anthropic news",
+   "url": "https://www.anthropic.com/news",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Newest titled post 12-21."
+  },
+  {
+   "title": "GitHub search: claude code skills, pushed after 11-30",
+   "url": "https://api.github.com/search/repositories?q=claude+code+skills+pushed:>2026-11-30&sort=stars&order=desc",
+   "tier": "A",
+   "result": "rejected",
+   "why": "Big general skill/harness repos (ECC, caveman, graphify); none solves a problem of ours."
+  }
+ ],
+ "repo_watch": [],
+ "ideas": []
+}
