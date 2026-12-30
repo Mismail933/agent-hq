@@ -477,6 +477,8 @@ Agents never spend money without the owner's explicit approval.
   slot (a short one freezes). launch.py `tls()`: updates use certifi (Windows' store had expired: every update failed and the office restarted every 2 minutes); `server.update_tries` stops after two failed tries.
   2.84.86 Part 1 v3 (his script + Max): maps/tools/nuclear_max.py = one Eleven v3 take per thought (id, delivery tag, text), nuclear_max_even.py levels the takes, pulls each to one pace (static gain, atempo .87-1.12) and
   writes voice.json with Max's own word times; never rerun nuclear_max.py after it (it overwrites voice.json). Finish cutting art clips before render_nuc.py starts (it copies art/ once). A slowed cartoon: minterpolate at the film's own size (640 px, ~2 min for 17 s).
+  2.84.87 Part 2 (Bassel's go 12-30, free voice): `maps/src/NuclearP2.jsx` + `nuclear2-index.jsx`, drawn with the parts NuclearP1.jsx exports; maps/tools/nuclear2_render.py (`part A-B out.mp4` = only those frames, then splice
+  with ffmpeg trim/concat), nuclear2_sound.py. After a render, measure near-empty frames (std of the picture area, captions left out): a shot whose first object waits for a word is blank for half a second. Copy render code to this repo before any push: an office update restores GitHub's older files.
 - `phone.py` (2.22.0, the owner chose Telegram): his private bot. Token `TELEGRAM_BOT_TOKEN` in .env only (START-HERE asks once,
   `.telegram-skip`; or Spend & limits -> Your phone, `POST /api/phone`; never logged, never shown). Pairing: a 6-digit code shown
   in that card and the START-HERE window; the first chat that sends it is the owner (`~/.agent-hq/telegram.json`: chat, seen

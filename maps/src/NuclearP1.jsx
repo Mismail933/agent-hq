@@ -239,3 +239,6 @@ export const NuclearP1 = (p) => {
     {cap ? <div style={{position: 'absolute', top: 946, width: 1920, display: 'flex', justifyContent: 'center'}}><div style={{background: PAPER, border: `4px solid ${INK}`, padding: '10px 30px 2px', display: 'flex', gap: 18, fontFamily: F1, fontSize: 66, letterSpacing: 1}}>{cap.map((w, i) => { const on = t >= w[1] - 0.05, now = on && (i + 1 >= cap.length || t < cap[i + 1][1] - 0.05); return <span key={i} style={{color: on ? INK : '#A79F90', borderBottom: `7px solid ${now ? OR : 'transparent'}`, lineHeight: 1}}>{w[0].toUpperCase()}</span>; })}</div></div> : null}
   </AbsoluteFill>;
 };
+
+// nuclear kit exports (parts 2 and 3 draw with the same parts)
+export {OR, INK, PAPER, BG, BL, SAND, SEA, F1, cl, io, out, inn, back, lin, L, rnd, tok, Txt, Chip, Film, Lump, Tower, Ball, Nuc, N22, Burst, mapOf, cen, Land, Pin, Defs, EU, WO, JP};
