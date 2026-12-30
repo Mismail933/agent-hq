@@ -475,6 +475,8 @@ Agents never spend money without the owner's explicit approval.
   `starship_max_check.py` measures each take (words, pitch range, pace, end level): re-roll takes ending above -30 dB, level them, slow the rushed ones.
   2.84.84 Part 1 v2 = Bassel's own script (12-29): lines carry ids (new ones A, B, C, D; the old ones keep their numbers) so cues survive inserted lines. After a longer voice, recut every film clip to its new
   slot (a short one freezes). launch.py `tls()`: updates use certifi (Windows' store had expired: every update failed and the office restarted every 2 minutes); `server.update_tries` stops after two failed tries.
+  2.84.86 Part 1 v3 (his script + Max): maps/tools/nuclear_max.py = one Eleven v3 take per thought (id, delivery tag, text), nuclear_max_even.py levels the takes, pulls each to one pace (static gain, atempo .87-1.12) and
+  writes voice.json with Max's own word times; never rerun nuclear_max.py after it (it overwrites voice.json). Finish cutting art clips before render_nuc.py starts (it copies art/ once). A slowed cartoon: minterpolate at the film's own size (640 px, ~2 min for 17 s).
 - `phone.py` (2.22.0, the owner chose Telegram): his private bot. Token `TELEGRAM_BOT_TOKEN` in .env only (START-HERE asks once,
   `.telegram-skip`; or Spend & limits -> Your phone, `POST /api/phone`; never logged, never shown). Pairing: a 6-digit code shown
   in that card and the START-HERE window; the first chat that sends it is the owner (`~/.agent-hq/telegram.json`: chat, seen
