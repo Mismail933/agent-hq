@@ -3152,6 +3152,11 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(200, {"ok": True, "message": clientbot.queue(slug, str(b.get("text") or ""), path=b.get("path"),
                                                                                    caption=str(b.get("caption") or ""), approve=b.get("approve"),
                                                                                    by=str(b.get("by") or "Atlas"))})
+                if parts[3:4] == ["rules"]:   # 2.84.85: the owner's standing decisions the client's bot reads (hq client-rules)
+                    b = self._json_body()
+                    now = clientbot.standing(slug) if b.get("action") == "show" else clientbot.change_rules(
+                        slug, str(b.get("action") or ""), str(b.get("text") or ""), str(b.get("by") or "Atlas"))
+                    return self._send(200, {"ok": True, "rules": now})
                 if parts[3:4] == ["unpair"]:
                     c = clientbot.unpair(slug)
                     return self._send(200, {"ok": True, "message": f"{c['name']}'s Telegram is unpaired. New code: {c['code']}.", **c})

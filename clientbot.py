@@ -90,6 +90,58 @@ def public(c, local=True):
             "waiting": sum(1 for o in outbox() if o["slug"] == c["slug"] and o["state"] == "waiting")}
 
 
+RULE_MAX, RULES_MAX = 400, 30
+
+
+def standing(slug):
+    """The owner's decisions about this client, read by every drafted reply (2.84.85: the bot refused Bassel's prompt requests three
+    times after the owner had said yes, because it had no memory of his decisions)."""
+    return [str(r) for r in (find(slug).get("rules") or [])]
+
+
+def change_rules(slug, action, text="", by="Atlas"):
+    """add "text" | remove <number>. Live at once; every change is logged."""
+    with LOCK:
+        c, text = find(slug), " ".join(str(text or "").split())
+        now = [str(r) for r in (c.get("rules") or [])]
+        if action == "add":
+            if not text:
+                raise ValueError("Write the rule's text.")
+            if len(text) > RULE_MAX:
+                raise ValueError(f"A rule is at most {RULE_MAX} characters.")
+            if text.lower() in (r.lower() for r in now):
+                raise ValueError("That rule is already there.")
+            if len(now) >= RULES_MAX:
+                raise ValueError(f"At most {RULES_MAX} rules: remove one first.")
+            now.append(text)
+        elif action == "remove":
+            if not text.isdigit() or not 1 <= int(text) <= len(now):
+                raise ValueError(f"Give the rule's number (1-{len(now)}).")
+            text = now.pop(int(text) - 1)
+        else:
+            raise ValueError("Use add or remove.")
+        save(c["slug"], rules=now)
+    cp.log(by, "client_rule_" + action, None, {"client": c["name"], "rule": text})
+    return now
+
+
+def rules_note(c):
+    if not c.get("rules"):
+        return ""
+    return ("\n\nTHE STUDIO OWNER'S STANDING DECISIONS FOR THIS CLIENT. They are already approved and win over the general lines above "
+            "(so never refuse or ask again about something they allow; if it needs making or sending, say the team will send it). They "
+            "never allow revealing other clients, costs, passwords or tokens:\n" + "\n".join(f"- {r}" for r in c["rules"]))
+
+
+def video_list(text, room=14000):
+    """The list of videos sent to a client, newest in full; older entries (the file grows at its end) keep their first words."""
+    if len(text) <= room:
+        return text
+    cut = text.find("\n", len(text) - room) + 1 or len(text) - room
+    old = [ln.strip()[:130] for ln in text[:cut].splitlines() if ln.strip()]
+    return "Earlier (short):\n" + "\n".join(old)[-9000:] + "\n\nNewest (in full, the last line is the latest):\n" + text[cut:]
+
+
 def clients(local=True):
     return [public(load(s), local) for s in all_slugs() if load(s)]
 
@@ -431,7 +483,7 @@ def _facts(c):
     idx = ROOT / "content" / f"project-{c['project']}" / "final" / "INDEX.md"
     if idx.exists():
         facts += ("\n\nEvery video the studio has sent him (the team's list; these all exist, talk about them by these names):\n"
-                  + idx.read_text(encoding="utf-8")[:6000])
+                  + video_list(idx.read_text(encoding="utf-8")))
     return meta, facts
 
 
@@ -446,7 +498,7 @@ def draft(slug, text, files=()):
             f"His new message:\n{text or '(no text)'}" + (f"\n(He also sent {len(files)} file(s): {', '.join(Path(f).name for f in files)}; "
                                                            "they are saved for the team.)" if files else ""))
     system = CLIENT_SYSTEM.format(name=c["name"], project=c["project"], pname=meta.get("name") or f"project {c['project']}",
-                                  brief=(meta.get("brief") or "(no brief yet)")[:1500])
+                                  brief=(meta.get("brief") or "(no brief yet)")[:1500]) + rules_note(c)
     try:
         if os.environ.get("HQ_SIMULATE") == "1":   # practice mode: a canned draft, no model run
             got = {"reply": f"Thanks {c['name']}! (practice draft)", "feedback_notes": ["practice note"], "needs_owner": False, "why": "practice"}

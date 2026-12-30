@@ -12,7 +12,7 @@ Atlas's controls for Agent HQ.
                  restart ["why"]     (the office restarts into the newest version once nothing is running; saved jobs resume)
                  atlas-new ["why"]     (a fresh Atlas chat after your current reply; write the handoff in atlas-journal.md first)
                  resume <job id | kind>     (a stopped long job runs again from its last finished step; `status` lists saved_jobs)
-                 client-new "<name>" <project> (owner's word only) | clients | client-say <client> "text" | client-send <client> <file> ["caption"] [--approve <ep>]     (a client's own Telegram bot; everything to him waits for the owner's OK)
+                 client-new "<name>" <project> (owner's word only) | clients | client-say <client> "text" | client-send <client> <file> ["caption"] [--approve <ep>] | client-rules <client> [show|add "text"|remove <n>]     (a client's own Telegram bot; everything to him waits for the owner's OK)
                  design <what> ["brief"] [--name NAME] | design-pick <what> <version> <option> (only on the owner's word) | trace <image> [--colors N] [--bw] | cast-draw <project> <image...> ["notes"] [--new] | cast-draw <project> --resume [v<K>] | cast <project> | cast-check <project> v<K> | cast-use <project> kit|v<K>     (Rana)
                  project-new "<name>" --kind client_music_video ["brief"]     (a client project: ONLY on the owner's explicit word)
                  channel-new "<name>" ["brief"]     (a new channel of long narrated stories: ONLY on the owner's explicit word)
@@ -700,6 +700,9 @@ def main(argv):
                 del rest[i:i + 2]
             code, reply = office(f"/api/clients/{args[0]}/send", {"path": rest[0], "caption": " ".join(rest[1:]), "approve": approve, "by": "Atlas"})
             show(reply.get("message") if code < 300 else f"Not done: {reply.get('error')}")
+        elif cmd == "client-rules":   # hq client-rules <client> [show | add "text" | remove <number>]: the owner's standing decisions, live
+            code, reply = office(f"/api/clients/{args[0]}/rules", {"action": args[1] if len(args) > 1 else "show", "text": " ".join(args[2:]), "by": "Atlas"})
+            show("\n".join(f"{i}. {r}" for i, r in enumerate(reply.get("rules") or [], 1)) or "No standing rules yet." if code < 300 else f"Not done: {reply.get('error')}")
         elif cmd == "design-pick":   # hq design-pick <what> <version> <option>: ONLY when the owner told you which one (his phone reply)
             code, reply = office(f"/api/design/{args[0]}/{int(str(args[1]).lstrip('v'))}/choose", {"option": int(args[2])})
             show(reply.get("message") if code < 300 else f"Not done: {reply.get('error')}")

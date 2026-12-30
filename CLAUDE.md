@@ -349,6 +349,9 @@ Agents never spend money without the owner's explicit approval.
   `draft` with every message numbered with its time, asking for one short reply (remarks -> numbered summary + ask for his go). AUTO: as
   before (each message drafted), keyboard ⏸ Wait mode; switching to auto answers anything still waiting. Also /answer /auto /wait. The
   keyboard + a one-line tip are shown once per mode (store `kb`), also at bot start. Test: scratchpad test_answer_now.py (13 checks).
+  2.84.85 standing decisions: `hq client-rules <client> [show|add "text"|remove <n>]` (POST /api/clients/<slug>/rules, store `rules`, logged) go
+  into every draft and win over CLIENT_SYSTEM's general lines (the bot refused Bassel's prompts 3 times after the owner's yes). `video_list`: the
+  bot read only the first 6,000 characters of final/INDEX.md, i.e. the OLDEST videos; now the newest in full + the older ones short.
   2.69.1: his voice notes/audio are transcribed on arrival (`clientbot.transcribe`: faster-whisper in the shorts venv, rule
   client.voice_model, default base.en = already on this PC), saved as <file>.txt beside it, and the text goes into messages.jsonl, the
   owner's live copy and Atlas's draft as "(voice note, transcribed) ...".
