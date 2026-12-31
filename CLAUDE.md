@@ -479,6 +479,8 @@ Agents never spend money without the owner's explicit approval.
   writes voice.json with Max's own word times; never rerun nuclear_max.py after it (it overwrites voice.json). Finish cutting art clips before render_nuc.py starts (it copies art/ once). A slowed cartoon: minterpolate at the film's own size (640 px, ~2 min for 17 s).
   2.84.87 Part 2 (Bassel's go 12-30, free voice): `maps/src/NuclearP2.jsx` + `nuclear2-index.jsx`, drawn with the parts NuclearP1.jsx exports; maps/tools/nuclear2_render.py (`part A-B out.mp4` = only those frames, then splice
   with ffmpeg trim/concat), nuclear2_sound.py. After a render, measure near-empty frames (std of the picture area, captions left out): a shot whose first object waits for a word is blank for half a second. Copy render code to this repo before any push: an office update restores GitHub's older files.
+  2.84.88 Part 2 v2 (Bassel's own script 12-31): lines are found by id (ids.txt; new ones P, Q, E, A, M), so inserted lines never shift the cues. `c(line, 'word')` matches word STARTS ('no' finds 'Now'): give the nth. A full render needs `--timeout=180000`
+  (the film reader timed out at 38 s on a busy PC).
 - `phone.py` (2.22.0, the owner chose Telegram): his private bot. Token `TELEGRAM_BOT_TOKEN` in .env only (START-HERE asks once,
   `.telegram-skip`; or Spend & limits -> Your phone, `POST /api/phone`; never logged, never shown). Pairing: a 6-digit code shown
   in that card and the START-HERE window; the first chat that sends it is the owner (`~/.agent-hq/telegram.json`: chat, seen

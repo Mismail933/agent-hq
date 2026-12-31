@@ -1,16 +1,16 @@
 """Original music + effects for nuclear part 2: every sound here is synthesised (no samples, no song)."""
 import json,numpy as np,soundfile as sf,subprocess,sys;from pathlib import Path;from numpy.fft import rfft,irfft,rfftfreq
 R=Path(r"C:\Users\USER\Downloads\agent-hq-core\agent-hq-core");sys.path.insert(0,str(R));import shorts
-F=R/"content/project-6/long/nuclear-2";SR=48000;pr=json.loads((F/"_props.json").read_text(encoding="utf8"));T=pr["seconds"];N=int(round(T*SR));LN={l["id"]:l for l in pr["lines"]};rs=np.random.RandomState(12)
+F=R/"content/project-6/long/nuclear-2";SR=48000;pr=json.loads((F/"_props.json").read_text(encoding="utf8"));T=pr["seconds"];N=int(round(T*SR));LN={str(l["id"]):l for l in pr["lines"]};rs=np.random.RandomState(12)
 import re
 def c(i,w,n=0):
     k=0
-    for x in LN[i]["words"]:
+    for x in LN[str(i)]["words"]:
         if re.sub("[^a-z0-9]","",x[0].lower()).startswith(w):
             if k==n:return x[1]
             k+=1
     raise SystemExit((i,w))
-t0=lambda i:LN[i]["t0"]-.12
+t0=lambda i:LN[str(i)]["t0"]-.12
 def band(x,lo,hi,sl=.25):
     X=rfft(x,axis=0);f=rfftfreq(len(x),1/SR);g=1/(1+(lo/np.maximum(f,1))**6)/(1+(f/hi)**6);return irfft(X*(g[:,None] if x.ndim==2 else g),len(x),axis=0)
 M=np.zeros((N,2),np.float32);FX=np.zeros((N,2),np.float32)
@@ -37,6 +37,8 @@ bpm=76;b=60/bpm;bar=4*b;nb=int(np.ceil(T/bar))
 CHS={"warm":[[38,57,62,66],[43,59,62,67],[35,57,62,66],[45,57,61,64]],"dark":[[38,57,62,65],[34,58,62,65],[43,58,62,67],[33,57,61,64]]}   # D G Bm A | Dm Bb Gm A
 def sec(a):
     if a<t0(2):return "hook"
+    if a<t0("P"):return "oil"
+    if a<t0("A"):return "play"
     if a<t0(4):return "oil"
     if a<t0(7):return "fall"
     if a<t0(9):return "how"
@@ -45,7 +47,8 @@ def sec(a):
     if a<t0(17):return "warm"
     if a<t0(19):return "bomb"
     if a<t0(21):return "how"
-    if a<t0(22):return "oil"
+    if a<t0("M"):return "oil"
+    if a<t0(22):return "how"
     return "end"
 # building blocks, each made once
 def pluck(m):
@@ -116,21 +119,24 @@ def tk(l,db=-14):[fx(TK,c(i,w,k)-.1,db) for i,w,k in l]
 def bo(l,db=-11):[fx(BO,c(i,w,k)-.1,db) for i,w,k in l]
 def wind(d):return roar(d,.8,1.2,120,900)
 def water(d):return roar(d,.5,.8,200,4500)
-fx(wind(5.8),.1,-22);bo([(0,"sixty",0)],-10);tk([(0,"not",0)],-12);bo([(1,"smoke",0)],-9);fx(whoosh(.5),c(1,"its",1)-.1,-18)
+fx(wind(5.8),.1,-22);bo([(0,"seventy",0)],-10);tk([(0,"not",0)],-12);bo([(1,"smoke",0)],-9);fx(whoosh(.5),c(1,"its",1)-.1,-18)
 tk([(2,"coal",0),(2,"oil",0),(2,"gas",0),(2,"large",0)],-15);fx(whoosh(1.2),c(2,"tiny"),-21);tk([(2,"blood",0)],-12);bo([(2,"five",0)],-9);z=c(2,"ten")-.15;[fx(PO,z+i*.09,-17) for i in range(10)]
-fx(wind(5.5),c(2,"no")-.1,-25);tk([(2,"explosion",0),(2,"sirens",0),(2,"breaking",0)],-15);[fx(CL,x,-20) for x in(t0(3)+.1,c(3,"killed")-.1)]
+fx(wind(5.5),c(2,"no")-.1,-25);tk([(2,"explosion",0),(2,"sirens",0),(2,"breaking",0)],-15)
 tk([(4,"two",0),(4,"twenty",0)],-13);fx(wind(5),c(4,"travelled")-.4,-20);[fx(whoosh(.9),c(4,w)-.2,-19) for w in("four","sixteen")];tk([(4,"never",0)],-13)
-fx(water(4),t0(5),-24);bo([(5,"three",0)],-12);bo([(5,"one",0)],-10);tk([(5,"debated",0)]);z=c(6,"two")-.2;[fx(TK,z+i*.13,-20) for i in range(10)];fx(whoosh(1.3),c(6,"evacuation")-.5,-20);tk([(6,"old",0)]);bo([(6,"running",0)],-12)
+fx(water(4),t0(5),-24);bo([(5,"three",0)],-12);bo([(5,"one",0)],-10);tk([(5,"debated",0)]);z=c(6,"two")-.2;[fx(TK,z+i*.13,-20) for i in range(10)];fx(whoosh(1.3),c(6,"evacuation")-.5,-20);tk([(6,"most",0)]);bo([(6,"running",0)],-12)
 [fx(PO,t0(7)+.4+i*.35,-16) for i in range(4)];[fx(whoosh(.7),c(8,w)-.1,-17) for w in("coal","oil","gas")];tk([(8,"zero",0)],-10);tk([(8,"998",0)],-11);tk([(8,"about",1)])
 fx(water(4.4),t0(9),-22);fx(whoosh(1.5),c(9,"typhoon")-.2,-17);bo([(9,"broke",0)],-8);z=c(9,"dozens")-.1;[fx(PO,z+i*.07,-19) for i in range(18)];fx(water(5.6),c(9,"at")-.15,-19);bo([(9,"twenty",0)],-12)
-tk([(11,"doesnt",0),(11,"remembers",0),(11,"mile",0),(11,"more",0)]);fx(wind(4),c(11,"think")-1,-26);fx(roar(6.5,.6,.8,40,500),c(11,"driving")+.4,-24);bo([(11,"big",0)],-10);fx(whoosh(.5),c(11,"plane",1)-.45,-16);fx(roar(4,.6,.8,40,500),c(11,"car",1)-.3,-24)
-fx(whoosh(.8),c(12,"plane")-.5,-16);fx(whoosh(.8),c(12,"car")-.5,-16);tk([(13,"see",0),(13,"smell",0),(13,"feel",0)]);[fx(PO,c(13,w)-.1,-14) for w in("ground","air","sky","banana")];fx(roar(3.4,.6,1.2,80,1200),c(13,"one")+.6,-20);bo([(13,"few",0)],-11)
-tk([(14,"perfectly",0)]);bo([(14,"no",0)],-10);fx(CL,c(14,"two")-.1,-20);fx(CL,c(14,"two")+.25,-21)
+fx(roar(3,.4,1,40,500),t0("P"),-24);bo([("P","crashes",0)],-10);tk([("P","planet",0)]);fx(roar(4,.6,.8,40,500),c("P","but"),-24);fx(roar(4.5,.6,.8,40,500),c("P","and")+.2,-24);tk([("P","someone",0),("P","three",0)],-13);z=c("P","thats");[fx(PO,z+i*.07,-19) for i in range(20)];tk([("P","no",1)],-12)
+tk([("Q","doesnt",0),("Q","remembers",0)]);bo([("Q","big",0)],-10);fx(whoosh(.9),c("Q","disappear")-.2,-18);fx(whoosh(.8),c("E","car")-.5,-16);fx(whoosh(.8),c("E","nuclear")-.1,-16)
+tk([("A","nuclear",0)]);z=c("A","three")-.1;fx(BO,c("A","bomb")-.6,-13);[fx(CL,z+i*.35,-21) for i in range(3)];tk([("A","image",0)]);fx(whoosh(1.4),c("A","every")-.2,-18);tk([("A","highest",0)],-12);z=c("A","what")-.1;e=c("A","gas");[fx(CL,z+(e-z)*i/7,-19) for i in range(7)];bo([("A","gas",0)],-9)
+bo([(10,"bomb",0)],-9);tk([(10,"scared",0),(10,"caution",0),(10,"exactly",0)]);fx(hum(7),c(10,"well"),-27);h=c(10,"crash")-.05;fx(roar(2.2,1.6,.3,60,900),h-2,-17);fx(BO,h,-6);fx(CL,h+.02,-12);tk([(10,"others",0)])
+tk([(13,"see",0),(13,"smell",0),(13,"feel",0),(13,"always",0)]);[fx(PO,c(13,w)-.1,-14) for w in("soil","air","banana")];fx(roar(3.4,.6,1.2,80,1200),c(13,"one")+.6,-20);bo([(13,"few",0)],-11)
+tk([(14,"perfectly",0)]);bo([(14,"of",0)],-10);fx(CL,c(14,"two")-.1,-20);fx(CL,c(14,"two")+.25,-21)
 bo([(15,"waste",0)],-13);fx(hum(9),t0(15),-27);z=c(15,"four")-.2;[fx(CL,z+i*.32,-24) for i in range(5)];fx(roar(1.6,.2,.9,30,300),c(15,"mountain")-.3,-14);fx(whoosh(.7),c(15,"but"),-18);tk([(15,"heavy",0),(15,"small",0),(15,"america",0)]);fx(whoosh(1),c(15,"fit")-.2,-18);fx(roar(1.1,.1,.5,40,500),c(15,"stacked")-.2,-17)
-tk([(16,"except",0)],-12);fx(roar(3,.5,1,40,700),c(16,"more")-.4,-19);z=c(16,"put",1)-.1;[fx(TK,z+i*.13+.3,-17) for i in range(8)];fx(CL,c(16,"close")+.2,-12);bo([(16,"leave",0)],-13);tk([(16,"october",0),(16,"farms",0),(16,"writing",0)]);bo([(16,"neanderthals",0)],-13);tk([(16,"someone",0)],-12)
+tk([(16,"except",0)],-12);fx(roar(3,.5,1,40,700),c(16,"more")-.4,-19);z=c(16,"put",1)-.1;[fx(TK,z+i*.13+.3,-17) for i in range(8)];fx(CL,c(16,"close")+.2,-12);bo([(16,"leave",0)],-13);tk([(16,"october",0)],-12)
 bo([(17,"bomb",0)],-6);fx(roar(4.5,.05,3,30,500),c(17,"bomb")-.1,-13);fx(bub(.8),c(17,"five")-.2,-18);fx(bub(1.2),c(17,"ninety")-.2,-15);tk([(17,"same",1)]);bo([(17,"tested",0)],-8);tk([(17,"1974",0),(17,"canada",0)]);bo([(17,"atoms",0)],-12)
 tk([(18,"nuclear",0)]);z=c(18,"new")+.15;[fx(PO,z+i*.25,-15) for i in range(3)];tk([(18,"nervous",0)],-13);tk([(19,"yes",0),(19,"not",0),(19,"safest",0)],-13)
-tk([(20,"fear",0),(20,"but",0),(20,"if",0)]);bo([(20,"why",0)],-11);fx(CL,c(21,"built")-.1,-21);tk([(21,"seven",0)]);bo([(21,"thirty",0)],-11);bo([(21,"money",0)],-9);fx(hum(8),t0(22),-26);tk([(22,"signing",0)]);bo([(22,"why",0)],-9);tk([(22,"part",0)],-11)
+tk([(20,"fear",0),(20,"but",0),(20,"if",0)]);bo([(20,"why",0)],-11);fx(CL,c(21,"built")-.1,-21);tk([(21,"seven",0)]);bo([(21,"thirty",0)],-11);bo([(21,"money",0)],-9);fx(wind(5),t0("M"),-26);tk([("M","every",0),("M","means",0)]);fx(roar(1,.1,.5,40,500),c("M","nuclear")-.15,-17);fx(whoosh(1.1),c("M","who")-.1,-15);bo([("M","who",0)],-9);fx(hum(8),t0(22),-26);tk([(22,"signing",0)]);bo([(22,"why",0)],-9);tk([(22,"part",0)],-11)
 # --- mix: the voice leads
 r=subprocess.run([str(shorts.find_ffmpeg()),"-nostdin","-v","error","-i",str(F/"voice.wav"),"-ac","1","-ar",str(SR),"-f","f32le","-"],capture_output=True).stdout;V=np.frombuffer(r,np.float32).copy();V=np.pad(V,(0,max(0,N-len(V))))[:N]
 rm=lambda x:np.sqrt((x[np.abs(x)>.02*np.abs(x).max()]**2).mean());V*=.80/np.abs(V).max();vr=rm(V)
