@@ -3,17 +3,17 @@
   "claude-code-changelog": {
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
    "last_seen": "2.1.358",
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "api-release-notes": {
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
    "last_seen": "12-22 Resumable Messages beta",
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "anthropic-news": {
    "url": "https://www.anthropic.com/news",
    "last_seen": "12-21 Opus 5.6/Sonnet 5.6; nothing after",
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   "youtube-ypp-help": {
    "url": "https://support.google.com/youtube/answer/72851",

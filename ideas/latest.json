@@ -1,49 +1,47 @@
 {
- "date": "2026-12-30",
- "focus": "tools",
- "note": "No new idea today. Claude Code is still 2.1.358, API notes still end 12-22, Anthropic news still 12-21. A short sweep, not a deep run.",
+ "date": "2026-12-31",
+ "focus": "agents",
+ "note": "No new idea today. Claude Code is still 2.1.358, API notes still end 12-22 (Resumable Messages beta), Anthropic news still 12-21. New-year short sweep, not a deep run.",
  "research": {
-  "searches": 0,
+  "searches": 1,
   "pages_read": 4,
   "minutes": 5,
   "questions": [
-   "Did anything change since 12-29 in Claude Code, the API or Anthropic news that touches claude -p, structured output or our model choices?",
-   "Is any newly rising GitHub repo a fit for our pipeline?"
+   "Did Claude Code, the API or Anthropic news change anything for claude -p, schemas or caching since 12-30?"
   ],
   "gaps": [
-   "No focus deep-dive and no web searches this run; the sweep showed nothing to justify one.",
-   "Changelog page read only to its first 100k characters (top entries)."
+   "No deep focus research; no YouTube policy check today"
   ]
  },
  "new_today": [],
  "checked": [
   {
    "title": "Claude Code CHANGELOG",
-   "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+   "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
    "tier": "A",
    "result": "nothing new",
-   "why": "Top is still 2.1.358."
-  },
-  {
-   "title": "Claude API release notes",
-   "url": "https://platform.claude.com/docs/en/release-notes/overview",
-   "tier": "A",
-   "result": "nothing new",
-   "why": "Newest entry 12-22 Resumable Messages beta."
+   "why": "Top is 2.1.358 again"
   },
   {
    "title": "Anthropic news",
    "url": "https://www.anthropic.com/news",
    "tier": "A",
    "result": "nothing new",
-   "why": "Newest titled post 12-21."
+   "why": "Newest post 12-21"
   },
   {
-   "title": "GitHub search: claude code skills, pushed after 11-30",
-   "url": "https://api.github.com/search/repositories?q=claude+code+skills+pushed:>2026-11-30&sort=stars&order=desc",
+   "title": "API release notes",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
    "tier": "A",
-   "result": "rejected",
-   "why": "Big general skill/harness repos (ECC, caveman, graphify); none solves a problem of ours."
+   "result": "nothing new",
+   "why": "Newest entry 12-22"
+  },
+  {
+   "title": "GitHub search: claude code subagents",
+   "url": "https://api.github.com/search/repositories?q=claude+code+subagents+pushed:>2026-12-01&sort=stars&order=desc",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Only large general collections (wshobson/agents already watched)"
   }
  ],
  "repo_watch": [],

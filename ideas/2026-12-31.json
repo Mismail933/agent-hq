@@ -1,0 +1,49 @@
+{
+ "date": "2026-12-31",
+ "focus": "agents",
+ "note": "No new idea today. Claude Code is still 2.1.358, API notes still end 12-22 (Resumable Messages beta), Anthropic news still 12-21. New-year short sweep, not a deep run.",
+ "research": {
+  "searches": 1,
+  "pages_read": 4,
+  "minutes": 5,
+  "questions": [
+   "Did Claude Code, the API or Anthropic news change anything for claude -p, schemas or caching since 12-30?"
+  ],
+  "gaps": [
+   "No deep focus research; no YouTube policy check today"
+  ]
+ },
+ "new_today": [],
+ "checked": [
+  {
+   "title": "Claude Code CHANGELOG",
+   "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Top is 2.1.358 again"
+  },
+  {
+   "title": "Anthropic news",
+   "url": "https://www.anthropic.com/news",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Newest post 12-21"
+  },
+  {
+   "title": "API release notes",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Newest entry 12-22"
+  },
+  {
+   "title": "GitHub search: claude code subagents",
+   "url": "https://api.github.com/search/repositories?q=claude+code+subagents+pushed:>2026-12-01&sort=stars&order=desc",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Only large general collections (wshobson/agents already watched)"
+  }
+ ],
+ "repo_watch": [],
+ "ideas": []
+}
