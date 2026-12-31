@@ -481,6 +481,8 @@ Agents never spend money without the owner's explicit approval.
   with ffmpeg trim/concat), nuclear2_sound.py. After a render, measure near-empty frames (std of the picture area, captions left out): a shot whose first object waits for a word is blank for half a second. Copy render code to this repo before any push: an office update restores GitHub's older files.
   2.84.88 Part 2 v2 (Bassel's own script 12-31): lines are found by id (ids.txt; new ones P, Q, E, A, M), so inserted lines never shift the cues. `c(line, 'word')` matches word STARTS ('no' finds 'Now'): give the nth. A full render needs `--timeout=180000`
   (the film reader timed out at 38 s on a busy PC).
+  2.84.89 Part 2 v3 (Max), Part 3 (`NuclearP3.jsx`, free voice, long/nuclear-3/) and the water battery Short (`WaterShort.jsx` + `water-index.jsx`, vertical 1080x1920, long/fs-water-battery/). render_nuc.py modes: `gif N` = a test of every Nth frame
+  (look at it before any render), `render`; sound = nuc_sound.py. "Biggest batteries are water" is about energy stored, not power. The owner's phone refused an 18 MB copy 4 times; about 10 MB went through.
 - `phone.py` (2.22.0, the owner chose Telegram): his private bot. Token `TELEGRAM_BOT_TOKEN` in .env only (START-HERE asks once,
   `.telegram-skip`; or Spend & limits -> Your phone, `POST /api/phone`; never logged, never shown). Pairing: a 6-digit code shown
   in that card and the START-HERE window; the first chat that sends it is the owner (`~/.agent-hq/telegram.json`: chat, seen

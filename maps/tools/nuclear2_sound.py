@@ -48,7 +48,7 @@ def sec(a):
     if a<t0(19):return "bomb"
     if a<t0(21):return "how"
     if a<t0("M"):return "oil"
-    if a<t0(22):return "how"
+    if a<c("M","stay"):return "how"
     return "end"
 # building blocks, each made once
 def pluck(m):
@@ -86,7 +86,7 @@ L=int(1.9*SR);ir=(band(rs.randn(L,2),250,5200)*np.exp(-np.arange(L)/SR*3.4)[:,No
 for q in(0,1):M[:,q]=M[:,q]*.86+.24*fftconvolve(M[:,q],ir[:,q])[:N]
 tt=np.arange(N,dtype=np.float32)/SR
 g=np.ones(N,np.float32)
-for a,z,lv in((c(5,"officially")-.2,c(5,"worker"),.4),(t0(6),t0(7),.7),(c(9,"have")-.2,t0(10),.45),(t0(17),c(17,"same"),.6),(c(21,"maybe",1)-.4,t0(22),.4)):
+for a,z,lv in((c(5,"officially")-.2,c(5,"worker"),.4),(t0(6),t0(7),.7),(c(9,"have")-.2,t0(10),.45),(t0(17),c(17,"same"),.6),(c(21,"maybe",1)-.4,t0("M"),.4)):
     g=np.minimum(g,1-(1-lv)*np.clip((tt-a)/.5,0,1)*np.clip((z+.3-tt)/.3,0,1))
 M*=(g*np.clip(tt/.4,0,1)*np.clip((T-tt)/2,0,1))[:,None]
 def roar(d,a=.15,r=.5,lo=35,hi=900):
@@ -136,7 +136,7 @@ bo([(15,"waste",0)],-13);fx(hum(9),t0(15),-27);z=c(15,"four")-.2;[fx(CL,z+i*.32,
 tk([(16,"except",0)],-12);fx(roar(3,.5,1,40,700),c(16,"more")-.4,-19);z=c(16,"put",1)-.1;[fx(TK,z+i*.13+.3,-17) for i in range(8)];fx(CL,c(16,"close")+.2,-12);bo([(16,"leave",0)],-13);tk([(16,"october",0)],-12)
 bo([(17,"bomb",0)],-6);fx(roar(4.5,.05,3,30,500),c(17,"bomb")-.1,-13);fx(bub(.8),c(17,"five")-.2,-18);fx(bub(1.2),c(17,"ninety")-.2,-15);tk([(17,"same",1)]);bo([(17,"tested",0)],-8);tk([(17,"1974",0),(17,"canada",0)]);bo([(17,"atoms",0)],-12)
 tk([(18,"nuclear",0)]);z=c(18,"new")+.15;[fx(PO,z+i*.25,-15) for i in range(3)];tk([(18,"nervous",0)],-13);tk([(19,"yes",0),(19,"not",0),(19,"safest",0)],-13)
-tk([(20,"fear",0),(20,"but",0),(20,"if",0)]);bo([(20,"why",0)],-11);fx(CL,c(21,"built")-.1,-21);tk([(21,"seven",0)]);bo([(21,"thirty",0)],-11);bo([(21,"money",0)],-9);fx(wind(5),t0("M"),-26);tk([("M","every",0),("M","means",0)]);fx(roar(1,.1,.5,40,500),c("M","nuclear")-.15,-17);fx(whoosh(1.1),c("M","who")-.1,-15);bo([("M","who",0)],-9);fx(hum(8),t0(22),-26);tk([(22,"signing",0)]);bo([(22,"why",0)],-9);tk([(22,"part",0)],-11)
+tk([(20,"fear",0),(20,"but",0),(20,"if",0)]);bo([(20,"why",0)],-11);fx(CL,c(21,"built")-.1,-21);tk([(21,"seven",0)]);bo([(21,"thirty",0)],-11);bo([(21,"money",0)],-9);fx(wind(5),t0("M"),-26);tk([("M","every",0),("M","means",0)]);fx(roar(1,.1,.5,40,500),c("M","nuclear")-.15,-17);fx(whoosh(1.1),c("M","who")-.1,-15);bo([("M","who",0)],-9);bo([("M","stay",0)],-10);tk([("M","part",0)],-11)
 # --- mix: the voice leads
 r=subprocess.run([str(shorts.find_ffmpeg()),"-nostdin","-v","error","-i",str(F/"voice.wav"),"-ac","1","-ar",str(SR),"-f","f32le","-"],capture_output=True).stdout;V=np.frombuffer(r,np.float32).copy();V=np.pad(V,(0,max(0,N-len(V))))[:N]
 rm=lambda x:np.sqrt((x[np.abs(x)>.02*np.abs(x).max()]**2).mean());V*=.80/np.abs(V).max();vr=rm(V)

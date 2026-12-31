@@ -241,4 +241,4 @@ export const NuclearP1 = (p) => {
 };
 
 // nuclear kit exports (parts 2 and 3 draw with the same parts)
-export {OR, INK, PAPER, BG, BL, SAND, SEA, F1, cl, io, out, inn, back, lin, L, rnd, tok, Txt, Chip, Film, Lump, Tower, Ball, Nuc, N22, Burst, mapOf, cen, Land, Pin, Defs, EU, WO, JP};
+export {OR, INK, PAPER, BG, BL, SAND, SEA, F1, cl, io, out, inn, back, lin, L, rnd, tok, Txt, Chip, Film, Flow, Pipe, Lump, Tower, Ball, Nuc, N22, Burst, mapOf, cen, Land, Pin, Defs, EU, WO, JP};
