@@ -1,16 +1,19 @@
 {
- "date": "2026-12-31",
- "focus": "agents",
- "note": "No new idea today. Claude Code is still 2.1.358, API notes still end 12-22 (Resumable Messages beta), Anthropic news still 12-21. New-year short sweep, not a deep run.",
+ "date": "2027-01-01",
+ "focus": "results",
+ "note": "No new idea today. Claude Code is still 2.1.358, API notes still end 12-22, Anthropic news still 12-21. The YouTube Partner Program changes (Shorts revenue sharing needs 10M Shorts views in 90 days from 2027-02-01) were already in earlier reports. Short sweep, not a deep run.",
  "research": {
-  "searches": 1,
-  "pages_read": 4,
-  "minutes": 5,
+  "searches": 3,
+  "pages_read": 6,
+  "minutes": 8,
   "questions": [
-   "Did Claude Code, the API or Anthropic news change anything for claude -p, schemas or caching since 12-30?"
+   "Did YouTube publish anything new on Shorts or the Partner Program since the last check?",
+   "Did any rising repo for Claude Code agents or Shorts automation change our picture?"
   ],
   "gaps": [
-   "No deep focus research; no YouTube policy check today"
+   "No deep focus research; fewer than the 15 searches and 8 pages the job asks for",
+   "Changelog read only to its first 100k characters",
+   "YouTube Help Center and Creator Insider not opened today"
   ]
  },
  "new_today": [],
@@ -20,28 +23,56 @@
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
    "tier": "A",
    "result": "nothing new",
-   "why": "Top is 2.1.358 again"
+   "why": "Latest is still 2.1.358"
+  },
+  {
+   "title": "Claude API release notes",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Newest entry 12-22 (Resumable Messages beta)"
   },
   {
    "title": "Anthropic news",
    "url": "https://www.anthropic.com/news",
    "tier": "A",
    "result": "nothing new",
-   "why": "Newest post 12-21"
+   "why": "Newest post 12-21 (Opus 5.6 / Sonnet 5.6)"
   },
   {
-   "title": "API release notes",
-   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "title": "YouTube blog: Partner Program updates 2027",
+   "url": "https://blog.youtube/news-and-events/youtube-partner-program-updates-2027-new-opportunities-earn/",
    "tier": "A",
    "result": "nothing new",
-   "why": "Newest entry 12-22"
+   "why": "10M Shorts views in 90 days for Shorts revenue sharing, new applicants 8,000 h or 20M Shorts views, all from 2027-02-01. No acceptance deadline and no originality rule in this post. Press reports of a 31 Jan terms deadline are secondary."
   },
   {
-   "title": "GitHub search: claude code subagents",
-   "url": "https://api.github.com/search/repositories?q=claude+code+subagents+pushed:>2026-12-01&sort=stars&order=desc",
+   "title": "Press summary search on YPP 2027",
+   "url": "https://searchenginejournal.com/youtube-updates-partner-program-terms-shorts-payout-rules/585331",
+   "tier": "B",
+   "result": "nothing new",
+   "why": "Consistent with the official post; adds the 31 Jan terms deadline and activity rules, not confirmed by YouTube's post"
+  },
+  {
+   "title": "GitHub search: claude code agents, pushed since 12-01",
+   "url": "https://api.github.com/search/repositories?q=claude+code+agents+pushed:>2026-12-01&sort=stars&order=desc",
    "tier": "A",
    "result": "nothing new",
-   "why": "Only large general collections (wshobson/agents already watched)"
+   "why": "Top results are ones already on watch (ECC, caveman) or general agent tools with no fit to our pipeline"
+  },
+  {
+   "title": "GitHub search: youtube shorts automation, pushed since 12-01",
+   "url": "https://api.github.com/search/repositories?q=youtube+shorts+automation+pushed:>2026-12-01&sort=stars&order=desc",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "Generic faceless-video generators; our own pipeline is far ahead. yutu already watched"
+  },
+  {
+   "title": "Search: Claude Code prompt caching news Dec 2026",
+   "url": "https://code.claude.com/docs/en/prompt-caching",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "No December caching release found"
   }
  ],
  "repo_watch": [],

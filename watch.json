@@ -3,17 +3,17 @@
   "claude-code-changelog": {
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
    "last_seen": "2.1.358",
-   "checked": "2026-12-31"
+   "checked": "2027-01-01"
   },
   "api-release-notes": {
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
    "last_seen": "12-22 Resumable Messages beta",
-   "checked": "2026-12-31"
+   "checked": "2027-01-01"
   },
   "anthropic-news": {
    "url": "https://www.anthropic.com/news",
    "last_seen": "12-21 Opus 5.6/Sonnet 5.6; nothing after",
-   "checked": "2026-12-31"
+   "checked": "2027-01-01"
   },
   "youtube-ypp-help": {
    "url": "https://support.google.com/youtube/answer/72851",
@@ -119,7 +119,7 @@
   "youtube-ypp-blog-2027": {
    "url": "https://blog.youtube/news-and-events/youtube-partner-program-updates-2027-new-opportunities-earn/",
    "last_seen": "2026-08-10: new applicants 8,000 h / 20M; Shorts revenue needs 10M per 90 days from 2027-02-01; no deadline or activity rules in the post",
-   "checked": "2026-11-04"
+   "checked": "2027-01-01"
   },
   "youtube-synthetic-content-help": {
    "url": "https://support.google.com/youtube/answer/14328491",
