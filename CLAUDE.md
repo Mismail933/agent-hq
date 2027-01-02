@@ -483,6 +483,7 @@ Agents never spend money without the owner's explicit approval.
   (the film reader timed out at 38 s on a busy PC).
   2.84.89 Part 2 v3 (Max), Part 3 (`NuclearP3.jsx`, free voice, long/nuclear-3/) and the water battery Short (`WaterShort.jsx` + `water-index.jsx`, vertical 1080x1920, long/fs-water-battery/). render_nuc.py modes: `gif N` = a test of every Nth frame
   (look at it before any render), `render`; sound = nuc_sound.py. "Biggest batteries are water" is about energy stored, not power. The owner's phone refused an 18 MB copy 4 times; about 10 MB went through.
+  2.84.90 the water battery Short v2 (Bassel's own script 2027-01-02, loops on "because..."): a drawn demand graph instead of stock football. Never render or run a voice while Chrome uploads to Drive: on 8 GB Chrome crashes and the upload is lost.
 - `phone.py` (2.22.0, the owner chose Telegram): his private bot. Token `TELEGRAM_BOT_TOKEN` in .env only (START-HERE asks once,
   `.telegram-skip`; or Spend & limits -> Your phone, `POST /api/phone`; never logged, never shown). Pairing: a 6-digit code shown
   in that card and the START-HERE window; the first chat that sends it is the owner (`~/.agent-hq/telegram.json`: chat, seen

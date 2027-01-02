@@ -7,7 +7,7 @@ N=Path.home()/".agent-hq-anim/maps-public-water/nuc";N.mkdir(parents=True,exist_
 for p in [x for x in (F/"art").iterdir() if x.suffix in (".png",".jpg",".mp4")]:
     if p.name[0]!="_":shutil.copy(p,N/p.name)
 shutil.copy(Path.home()/".agent-hq-anim/fonts/logo/bebasneue/BebasNeue-Regular.ttf",N/"bebas.ttf")
-v=json.loads((F/"lines.json").read_text(encoding="utf8"));L=v["lines"];tot=round(float(v["total"])+1.3,2)
+v=json.loads((F/"lines.json").read_text(encoding="utf8"));L=v["lines"];tot=48.8
 for l in L:l.setdefault("t1",l["words"][-1][2])
 I=[str(i) for i in range(len(L))]
 for i,l in zip(I,L):l['id']=i

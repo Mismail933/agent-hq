@@ -36,7 +36,7 @@ def fftconvolve(x,h):   # overlap-add in blocks: small memory on this PC
 bpm=92;b=60/bpm;bar=4*b;nb=int(np.ceil(T/bar))
 CHS={"warm":[[38,57,62,66],[43,59,62,67],[35,57,62,66],[45,57,61,64]],"dark":[[38,57,62,65],[34,58,62,65],[43,58,62,67],[33,57,61,64]]}   # D G Bm A | Dm Bb Gm A
 def sec(a):
-    for z,n in((t0(1),"hook"),(t0(2),"oil"),(t0(4),"play"),(t0(5),"fall"),(c(5,"in"),"how"),(t0(6),"play"),(t0(7),"how")):
+    for z,n in((t0(1),"how"),(t0(2),"play"),(t0(3),"oil"),(t0(4),"play"),(t0(5),"fall"),(c(6,"in"),"how"),(c(6,"jumped"),"play"),(99,"play")):
         if a<z:return n
     return "end"
 # building blocks, each made once
@@ -75,9 +75,9 @@ L=int(1.9*SR);ir=(band(rs.randn(L,2),250,5200)*np.exp(-np.arange(L)/SR*3.4)[:,No
 for q in(0,1):M[:,q]=M[:,q]*.86+.24*fftconvolve(M[:,q],ir[:,q])[:N]
 tt=np.arange(N,dtype=np.float32)/SR
 g=np.ones(N,np.float32)
-for a,z,lv in((c(6,"in",2)-.2,t0(7),.4),(c(5,"the",1)-.2,c(5,"millions"),.4)):
+for a,z,lv in((c(6,"and")-.1,c(6,"jumped"),.4),):
     g=np.minimum(g,1-(1-lv)*np.clip((tt-a)/.5,0,1)*np.clip((z+.3-tt)/.3,0,1))
-M*=(g*np.clip(tt/.4,0,1)*np.clip((T-tt)/2,0,1))[:,None]
+M*=(g*np.clip(tt/.06,0,1)*np.clip((T-tt)/.12,0,1))[:,None]
 def roar(d,a=.15,r=.5,lo=35,hi=900):
     n=int(d*SR);x=band(rs.randn(n,2),lo,hi);x/=np.abs(x).max();t=np.arange(n)/SR;cr=1+.5*np.interp(t,np.arange(0,d+.03,.03),rs.rand(len(np.arange(0,d+.03,.03))));return x*(np.clip(t/a,0,1)*np.clip((d-t)/r,0,1)*cr)[:,None]
 def clank():
@@ -108,11 +108,11 @@ def tk(l,db=-14):[fx(TK,c(i,w,k)-.1,db) for i,w,k in l]
 def bo(l,db=-11):[fx(BO,c(i,w,k)-.1,db) for i,w,k in l]
 def wind(d):return roar(d,.8,1.2,120,900)
 def water(d):return roar(d,.5,.8,200,4500)
-fx(water(6.2),.1,-22);fx(BO,.2,-10);tk([(0,"every",0),(0,"pumps",0)],-13);bo([(0,"back",0)],-9);fx(hum(6),t0(1),-26);tk([(1,"hard",0),(1,"at",0)],-13)
-tk([(2,"two",0),(2,"one",0),(2,"one",1),(2,"at",0)],-13);u=c(2,"pumps")-.35;fx(hum(2.4),u,-19);fx(bub(2.2),u,-17);d=c(3,"when")-.3;fx(whoosh(1),d,-17);w=c(3,"water")-.15;fx(water(4.6),w,-16);fx(roar(3.5,.4,1,40,400),w,-19);[fx(PO,c(3,"electricity")-.2+i*.14,-12) for i in range(3)]
-z=c(4,"uses")-.2;[fx(PO,z+i*.13,-14) for i in range(4)];z=c(4,"gives")-.3;[fx(PO,z+i*.13,-14) for i in range(4)];bo([(4,"quarter",0)],-9);fx(CL,c(4,"lost")-.05,-17)
-fx(roar(8,.6,1,300,2600),t0(5),-23);tk([(5,"why",0),(5,"in",0),(5,"england",0)],-13);z=c(5,"the",1)-.1;fx(steam(6.5),z,-20);tk([(5,"millions",0)]);bo([(5,"2800",0)],-8)
-bo([(6,"mountain",0)],-12);s0=c(6,"go")-.2;e0=c(6,"seconds")+.15;fx(TK,s0,-12);fx(riser(e0-s0),s0,-17);fx(hum(e0-s0+.6),s0,-21);fx(BO,e0,-6);fx(water(6),t0(7),-22);tk([(7,"biggest",0),(7,"not",0)],-13);bo([(7,"water",0)],-7)
+fx(water(4.4),0,-22);tk([(0,"made",0)],-13);bo([(0,"water",0)],-8);fx(water(4.6),t0(1),-22);tk([(1,"every",0),(1,"pumps",0)],-13);bo([(1,"back",0)],-10);fx(hum(5),t0(2),-26);tk([(2,"tough",0),(2,"overnight",0)],-13)
+u=c(3,"cheap")-.3;d=c(3,"then")-.35;w=c(3,"drops")-.15;tk([(3,"two",0),(3,"lakes",0)],-13);fx(hum(d-u+.3),u,-19);fx(bub(d-u),u,-17);fx(whoosh(.9),d,-17);fx(water(t0(4)-w+.3),w,-16);fx(roar(3,.4,1,40,400),w,-19);[fx(PO,c(3,"turbines")-.1+i*.14,-13) for i in range(3)]
+z=t0(4);[fx(PO,z+.05+i*.08,-15) for i in range(4)];[fx(PO,z+.45+i*.08,-15) for i in range(4)];bo([(4,"quarter",0)],-9);fx(CL,c(4,"trip")-.05,-20)
+tk([(5,"why",0),(5,"sudden",0),(6,"in",0),(6,"penalty",0)],-13);[fx(PO,c(6,"kettles")-.2+i*.09,-15) for i in range(7)];j=c(6,"jumped")-.1;fx(steam(3.6),c(6,"hit")-.1,-20);fx(riser(1.0),j-1.0,-18);fx(BO,j,-7)
+bo([(7,"mountain",0)],-12);s0=c(7,"surge")-.2;e0=c(7,"twelve")+.15;fx(TK,s0,-12);fx(riser(e0-s0),s0,-18);fx(hum(min(e0-s0+.6,T-s0)),s0,-21);fx(BO,e0,-8)
 # --- mix: the voice leads
 r=subprocess.run([str(shorts.find_ffmpeg()),"-nostdin","-v","error","-i",str(F/"voice.wav"),"-ac","1","-ar",str(SR),"-f","f32le","-"],capture_output=True).stdout;V=np.frombuffer(r,np.float32).copy();V=np.pad(V,(0,max(0,N-len(V))))[:N]
 rm=lambda x:np.sqrt((x[np.abs(x)>.02*np.abs(x).max()]**2).mean());V*=.80/np.abs(V).max();vr=rm(V)
