@@ -3,17 +3,17 @@
   "claude-code-changelog": {
    "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
    "last_seen": "2.1.358",
-   "checked": "2027-01-01"
+   "checked": "2027-01-02"
   },
   "api-release-notes": {
    "url": "https://platform.claude.com/docs/en/release-notes/overview",
    "last_seen": "12-22 Resumable Messages beta",
-   "checked": "2027-01-01"
+   "checked": "2027-01-02"
   },
   "anthropic-news": {
    "url": "https://www.anthropic.com/news",
    "last_seen": "12-21 Opus 5.6/Sonnet 5.6; nothing after",
-   "checked": "2027-01-01"
+   "checked": "2027-01-02"
   },
   "youtube-ypp-help": {
    "url": "https://support.google.com/youtube/answer/72851",
@@ -155,6 +155,11 @@
    "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/later-models",
    "last_seen": "schema may never match after 5.5; stop_reason schema_enforcement_failed; billed",
    "checked": "2026-12-22"
+  },
+  "claude-code-headless": {
+   "url": "https://code.claude.com/docs/en/headless",
+   "last_seen": "--bare needs API key (no OAuth); will become default for -p in future; ENABLE_CLAUDEAI_MCP_SERVERS=false / disableClaudeAiConnectors",
+   "checked": "2027-01-02"
   }
  },
  "repos": {
@@ -180,17 +185,17 @@
    "note": "MIT role-prompt library; reference only."
   },
   "getagentseal/codeburn": {
-   "stars": 11903,
-   "last_commit": "2026-11-23",
+   "stars": 12236,
+   "last_commit": "2027-01-01",
    "verdict": "skip",
-   "checked": "2026-11-25",
+   "checked": "2027-01-02",
    "note": "duplicates usage table"
   },
   "edonadei/caliper": {
-   "stars": 236,
-   "last_commit": "2026-11-17",
+   "stars": 253,
+   "last_commit": "2027-01-01",
    "verdict": "watch",
-   "checked": "2026-11-19",
+   "checked": "2027-01-02",
    "note": "with/without skills token test; relevant to idea 2026-11-25-1 measurement"
   },
   "shaharia-lab/agento": {

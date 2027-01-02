@@ -1,0 +1,171 @@
+{
+ "date": "2027-01-02",
+ "focus": "tokens",
+ "note": "One idea today, and it is cheap to check: our tool-less workers may be sending hundreds of thousands of hidden tokens per run if your Claude account has connectors. Measure first, then a 2-line fix. Thin day otherwise; research was lighter than usual (6 searches).",
+ "research": {
+  "searches": 6,
+  "pages_read": 13,
+  "minutes": 15,
+  "questions": [
+   "Do our `claude -p` workers (workers.run, --tools \"\" for tool-less agents) load claude.ai connectors on the subscription login, and what does it cost in input tokens?",
+   "Is `--bare` usable for us to cut startup context?",
+   "Did Claude Code or API releases since 12-22 change anything we rely on (-p, --json-schema, caching)?"
+  ],
+  "gaps": [
+   "I could not see our real usage table, so I cannot say if YOUR account has connectors: the idea is built as measure-first.",
+   "Official docs have no page on connectors inside -p runs; the numbers come from one GitHub issue (B) and a blog that summarises it (B/C).",
+   "Only 6 searches this run (target 15): YouTube policy check found nothing newer than Oct 2026; no new GitHub repo read in depth."
+  ]
+ },
+ "new_today": [
+  "Claude Code 2.1.354: fixed prompt-cache misses after restart in claude -p caused by a chart hint in the system prompt; fixed --json-schema returning no structured_output when background work starts a later turn (2.1.353); new `earlier_results` in json output (2.1.353)",
+  "Claude Code 2.1.354: --json-schema no longer reports success when the content filter stopped the reply (regression from 2.1.353)",
+  "API 12-21: Opus 5.6 $4/$20, Sonnet 5.6 $2/$10 per MTok; new stop reason schema_enforcement_failed; 12-22 Resumable Messages beta",
+  "Latest Claude Code is 2.1.358 (Windows auto-mode rm fix only); nothing on anthropic.com/news after 12-21 relevant to us"
+ ],
+ "checked": [
+  {
+   "title": "Claude Code CHANGELOG",
+   "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+   "tier": "A",
+   "result": "used",
+   "why": "2.1.353/354 fixes touch our -p + --json-schema + caching path"
+  },
+  {
+   "title": "Claude API release notes",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "same as yesterday (12-22 latest)"
+  },
+  {
+   "title": "Anthropic news",
+   "url": "https://www.anthropic.com/news",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "nothing after 12-21"
+  },
+  {
+   "title": "Claude Code headless docs (--bare)",
+   "url": "https://code.claude.com/docs/en/headless",
+   "tier": "A",
+   "result": "used",
+   "why": "--bare never reads OAuth/keychain, so it cannot work on our subscription workers (rejected)"
+  },
+  {
+   "title": "Claude Code env-vars reference",
+   "url": "https://code.claude.com/docs/en/env-vars",
+   "tier": "A",
+   "result": "used",
+   "why": "ENABLE_CLAUDEAI_MCP_SERVERS=false documented; disableClaudeAiConnectors setting"
+  },
+  {
+   "title": "GitHub issue anthropics/claude-code#106413",
+   "url": "https://github.com/anthropics/claude-code/issues/106413",
+   "tier": "B",
+   "result": "used",
+   "why": "measured 429k -> 2.9k input tokens; closed by stale bot, no maintainer reply"
+  },
+  {
+   "title": "startdebugging.net: cut claude -p input tokens from connectors",
+   "url": "https://startdebugging.net/2026/11/how-to-cut-claude-p-input-tokens-from-claude-ai-connectors/",
+   "tier": "C",
+   "result": "used",
+   "why": "summary of the issue; only used to find it"
+  },
+  {
+   "title": "dev.to rulestack: what headless claude -p loads",
+   "url": "https://dev.to/rulestack/claude-p-what-headless-claude-code-actually-loads-and-when-bare-is-the-right-call-182c",
+   "tier": "C",
+   "result": "rejected",
+   "why": "one anecdote (150k tokens), no bare numbers"
+  },
+  {
+   "title": "Claude Code prompt caching docs (via search)",
+   "url": "https://code.claude.com/docs/en/prompt-caching",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "could not open the Cache lifetime section this run; kept last week's note"
+  },
+  {
+   "title": "GitHub search: claude code token cost",
+   "url": "https://api.github.com/search/repositories?q=claude+code+token+cost",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "codeburn, caliper already tracked; no new candidate"
+  },
+  {
+   "title": "GitHub search: claude code skills/subagents",
+   "url": "https://api.github.com/search/repositories?q=claude+code+skills+subagents",
+   "tier": "A",
+   "result": "nothing new",
+   "why": "big hubs only (agents, buildwithclaude)"
+  },
+  {
+   "title": "GitHub search: youtube shorts automation ffmpeg",
+   "url": "https://api.github.com/search/repositories?q=youtube+shorts+automation+ffmpeg",
+   "tier": "A",
+   "result": "rejected",
+   "why": "tiny or generic pipelines; we already have shorts.py/animate.py"
+  },
+  {
+   "title": "YouTube Shorts policy news search",
+   "url": "https://searchengineland.com/youtube-ai-shorts-duplicate-content-460353",
+   "tier": "C",
+   "result": "nothing new",
+   "why": "only Jul/Oct 2025-26 items already in watch.json"
+  }
+ ],
+ "repo_watch": [
+  {
+   "name": "getagentseal/codeburn",
+   "url": "https://github.com/getagentseal/codeburn",
+   "licence": "MIT",
+   "stars": 12236,
+   "last_commit": "2027-01-01",
+   "verdict": "watch",
+   "fit": "reads local usage to show cost per task; our usage table already does this",
+   "why": "very active; would only matter if we want a second opinion on token totals"
+  },
+  {
+   "name": "edonadei/caliper",
+   "url": "https://github.com/edonadei/caliper",
+   "licence": "MIT",
+   "stars": 253,
+   "last_commit": "2027-01-01",
+   "verdict": "watch",
+   "fit": "tests an agent with and without skills/MCPs and shows token cost: the same question as today's idea",
+   "why": "small, not read in depth, not needed for a 2-line fix"
+  }
+ ],
+ "ideas": [
+  {
+   "id": "2027-01-02-1",
+   "title": "Stop hidden connector tokens in our tool-less workers (measure, then 2-line fix)",
+   "area": "tokens",
+   "problem": "workers.run builds `--tools \",\".join(tools)`; for agents with no tools (e.g. Vera, Omar weekly, Israa's script review, Serge's submit-only runs) that is `--tools \"\"`. On a subscription login, `claude -p` fetches every claude.ai connector on the account. With `--tools \"\"` the ToolSearch tool is gone, so connector tool definitions load in full instead of as names only. One measured case: 429,388 input tokens for a one-line call vs 2,854 with connectors off (issue #106413, B). If your Claude account has connectors (Gmail, Drive, Slack...), each of our ~dozens of daily worker runs may carry this. We never set --strict-mcp-config or ENABLE_CLAUDEAI_MCP_SERVERS (grep of *.py finds neither).",
+   "proposal": "Step 1 (free, 5 min): query hq.db `usage` for the last week and look at input+cache tokens per run of a tool-less agent (Vera, Omar). Anything above ~20k for a one-paragraph task means the problem is real. Step 2: in workers.py `run()`, build the environment as `env = atlas_engine._env(); env['ENABLE_CLAUDEAI_MCP_SERVERS'] = 'false'` and pass `env=env` to subprocess.run (one line), and add `'--strict-mcp-config'` to `cmd` (second line). Both only touch workers; Atlas's own engine (atlas_engine.py) is left alone because Atlas may use connectors. Step 3: add a log field `input_tokens` to the model_call event and warn (`prompt_near_limit`-style event `usage_high`) when a run over 60k input tokens happens, as the issue thread suggests. workers.py is protected from Ghassan: the Builder does it.",
+   "gain": "Subscription allowance: the per-agent daily caps (SUBSCRIPTION_DAILY_VALUE_USD, e.g. Sage 6.00, Calina 6.00) are measured in API-equivalent value, so hidden input tokens eat the allowance you pay for. If connectors are present, expect worker runs to drop from hundreds of thousands to low thousands of input tokens, and fewer 'allowance used up' stops. If there are no connectors, gain is ~0 and we lose nothing.",
+   "test": "Normal: run Vera once before and once after in practice-off mode on one real idea; compare `usage` input tokens and total_cost_usd in the json output; pass = same verdict schema returned and tokens equal or lower. Edge: an agent with tools (Sage web_search/web_fetch) still works, because the built-in tools are not MCP. Failure case: Claude Code refuses --strict-mcp-config (enterprise MCP config, seen on 2.1.331): run must fall back to env var only; pass = worker still returns, and a `fallback` note is logged rather than the agent going to the paid API.",
+   "effort": "S",
+   "confidence": "moderate",
+   "confidence_why": "Rests on one B-grade measured issue plus the A-grade env-vars doc for ENABLE_CLAUDEAI_MCP_SERVERS; weakest link: we do not know if the owner's account has connectors, hence measure-first.",
+   "risks": "Connectors the workers might rely on would stop loading (none of our worker prompts mention connectors). Issue #106413 was closed by a stale bot with no maintainer reply, so behaviour could change in a later Claude Code version; the token ceiling warning guards against that. `--bare` is NOT an option: it never reads OAuth credentials, so it would break every subscription worker.",
+   "links": [
+    {
+     "title": "Issue #106413: connectors add ~426k tokens to claude -p",
+     "url": "https://github.com/anthropics/claude-code/issues/106413"
+    },
+    {
+     "title": "Claude Code env vars (ENABLE_CLAUDEAI_MCP_SERVERS)",
+     "url": "https://code.claude.com/docs/en/env-vars"
+    },
+    {
+     "title": "Headless docs: --bare needs an API key",
+     "url": "https://code.claude.com/docs/en/headless"
+    }
+   ],
+   "builds_on": ""
+  }
+ ]
+}
